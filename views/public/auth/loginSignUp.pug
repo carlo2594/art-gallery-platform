@@ -55,6 +55,9 @@ block content
                         i.fas.fa-unlock-alt.me-2
                         span Forgot your password?
 
+                  if mode === 'signUp' && turnstileSiteKey
+                    .cf-turnstile.my-3.d-flex.justify-content-center(data-sitekey=turnstileSiteKey, data-theme="light")
+                    script(src="https://challenges.cloudflare.com/turnstile/v0/api.js", async, defer)
                   if mode === 'signUp'
                     button.btn.btn-primary.w-100.py-2.mt-3.mb-3.login-signin-btn(type="submit") Register
                   else
