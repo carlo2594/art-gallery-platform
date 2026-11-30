@@ -1,0 +1,47 @@
+# Scheduled maintenance jobs (replaces the old Render cron jobs)
+name: Scheduled maintenance jobs
+
+on:
+  schedule:
+    - cron: '0 */12 * * *'   # refresh artwork view counts every 12 hours (UTC)
+    - cron: '0 0 * * *'      # purge artworks trashed 7+ days ago, daily at 00:00 UTC
+  workflow_dispatch:         # lets you run the jobs by hand from the Actions tab
+    inputs:
+      job:
+        description: 'Which job to run'
+        type: choice
+        options: [both, refresh-views, purge-trashed]
+        default: both
+
+env:
+  NODE_ENV: production
+  DATABASE: ${{ secrets.DATABASE }}
+  DATABASE_PASSWORD: ${{ secrets.DATABASE_PASSWORD }}
+  DB_NAME: ${{ secrets.DB_NAME }}
+
+jobs:
+  refresh-views:
+    if: github.event.schedule == '0 */12 * * *' || (github.event_name == 'workflow_dispatch' && inputs.job != 'purge-trashed')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run views:refresh
+
+  purge-trashed:
+    if: github.event.schedule == '0 0 * * *' || (github.event_name == 'workflow_dispatch' && inputs.job != 'refresh-views')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run artworks:purge-trashed
