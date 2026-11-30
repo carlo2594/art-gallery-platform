@@ -26,11 +26,44 @@ async function sendEmail({ to, subject, text, html }) {
 /* ------------------------------------------------------------------ */
 /*  Signup                                                            */
 /* ------------------------------------------------------------------ */
+// Cloudflare Turnstile: verifica que el registro no venga de un bot.
+// Si TURNSTILE_SECRET_KEY no está configurada (p. ej. en desarrollo), se omite.
+async function verifyTurnstile(req) {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) return true;
+  const token = req.body && req.body['cf-turnstile-response'];
+  if (!token || typeof token !== 'string') return false;
+  try {
+    const params = new URLSearchParams({ secret, response: token });
+    if (req.ip) params.append('remoteip', req.ip);
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      body: params
+    });
+    const data = await r.json();
+    return data.success === true;
+  } catch (err) {
+    console.error('Turnstile verification error:', err.message);
+    return false;
+  }
+}
+
 exports.signup = catchAsync(async (req, res) => {
   const { email } = req.body;
   const desiredReturnTo = getSafeInternalPath(
     req.body?.next || req.body?.returnTo || req.query?.returnTo || req.query?.next
   );
+
+  // Bloquear registros automáticos (bots)
+  if (!(await verifyTurnstile(req))) {
+    if (wantsHTML(req)) {
+      const url = new URL(`${req.protocol}://${req.get('host')}/signup`);
+      url.searchParams.set('error', 'Please complete the security check and try again.');
+      if (desiredReturnTo) url.searchParams.set('returnTo', desiredReturnTo);
+      return res.redirect(303, url.toString());
+    }
+    throw new AppError('Security check failed. Please try again.', 400);
+  }
 
   // nombre por defecto del local-part si no mandan name
   let name;
