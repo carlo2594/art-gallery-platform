@@ -14,6 +14,9 @@ const globalErrorHandler  = require('@controllers/errorController');
 
 const app = express();
 
+// Render runs behind a proxy: trust it so req.ip and rate limiting see the real client IP
+app.set('trust proxy', 1);
+
 /* --------------------- Middlewares globales --------------------- */
 
 // Habilitar cache de vistas en producción
@@ -37,6 +40,9 @@ app.use(
 app.use(compression());
 app.use(cookieParser());
 app.use(attachUserToViews);
+// Parsers: must run BEFORE xss/sanitize so the request body actually gets cleaned
+app.use(express.json({ limit: '10kb' }));
+app.use(express.urlencoded({ extended: true, limit: '10kb' })); // necesario para procesar formularios HTML
 app.use(xss());
 app.use(sanitize);
 
@@ -46,6 +52,7 @@ app.use((req, res, next) => {
     const envUrl = process.env.FRONTEND_URL;
     const hostUrl = `${req.protocol}://${req.get('host')}`;
     res.locals.siteUrlPrefix = (envUrl && /^https?:\/\//i.test(envUrl)) ? envUrl : hostUrl;
+    res.locals.turnstileSiteKey = process.env.TURNSTILE_SITE_KEY || '';
   } catch (_) {
     // noop
   }
@@ -78,9 +85,6 @@ app.use('/bootstrap', express.static(path.join(__dirname, 'node_modules', 'boots
 
 // admin.js estático concatenado en /public/js/admin.js
 
-// Parsers
-app.use(express.json({ limit: '10kb' }));
-app.use(express.urlencoded({ extended: true, limit: '10kb' })); // necesario para procesar formularios HTML
 
 /* ----------------------- Rutas principales ---------------------- */
 require('./routes')(app);
