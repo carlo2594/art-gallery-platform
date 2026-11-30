@@ -9,7 +9,7 @@ const router = express.Router();
 router.post('/signup', rateLimiter, authController.signup); 
 router.post('/login',  rateLimiter, authController.login);
 router.post('/logout', authController.logout);
-router.post('/password/forgot', authController.forgotPassword);
-router.post('/password/reset', authController.resetPassword);
+router.post('/password/forgot', rateLimiter, authController.forgotPassword);
+router.post('/password/reset', rateLimiter, authController.resetPassword);
 
 module.exports = router;
