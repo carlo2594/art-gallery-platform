@@ -1,33 +1,47 @@
-﻿extends /layouts/public
+extends /layouts/public
 
 //- Estilos de la Home migrados a /css/style.css
 block headExtra
+  link(rel='preload' as='image' href='/img/ox-hero-sample.jpg')
 
 block content
-  section.hero.home-hero
-    .container.hero-container
-      .row.p-4.pb-0.pe-lg-0.pt-lg-5.align-items-center.hero-row
-        .col-lg-7.p-3.p-lg-5.pt-lg-3.hero-content.hero-text.hero-col-text
-          p.lead.hero-description.hero-description-text
-            | Galería del Ox nace de un proyecto familiar y se convierte en un espacio vivo de inspiración, expresión y conexión.
-            br
-            br
-            | Desde obras originales hasta experiencias sensoriales, cada rincón de la galería está pensado para celebrar la diversidad creativa.
-          a.btn.btn-primary.btn-lg.px-4.me-md-2.fw-bold.text-uppercase.hero-cta-btn.mt-3(href="/artworks") Ver el arte
-        .col-lg-5.d-flex.justify-content-end.align-items-center.hero-image-container.hero-col-image
-          picture
-            source(srcset="/img/Ox-hero-image-landing.webp", type="image/webp")
-            img.hero-image.collectors-hero-image.hero-img-main(
-              src="/img/Ox-hero-image-landing.jpg",
-              alt="Galería del Ox",
-              loading="eager",
-              fetchpriority="high",
-              decoding="async"
-            )
+  //- Hero: la obra del buey se "pinta" sola (public/js/home-hero.js)
+  section.ox-hero#oxHero(aria-label='Obra destacada')
+    .ox-hero__stage
+      canvas.ox-hero__paint(aria-hidden='true')
+      picture
+        source(type='image/webp' srcset='/img/ox-hero-900.webp 900w, /img/ox-hero-1600.webp 1600w, /img/ox-hero-2400.webp 2400w' sizes='100vw')
+        img.ox-hero__img(
+          src='/img/ox-hero-1600.jpg'
+          alt='Pintura de un buey en tonos rojos y morados sobre un fondo de pinceladas de colores'
+          width='1600'
+          height='915'
+          fetchpriority='high'
+          decoding='async'
+          data-sample='/img/ox-hero-sample.jpg')
+      canvas.ox-hero__brush(aria-hidden='true')
+      .ox-hero__veil(aria-hidden='true')
 
-  
+    .ox-hero__content
+      p.ox-hero__eyebrow Arte original · Costa Rica
+      h1.ox-hero__title
+        span.ox-hero__line Cada obra, una historia
+        span.ox-hero__line que te elige
+      p.ox-hero__lead Galería del Ox nace de un proyecto familiar y se convierte en un espacio vivo de inspiración, expresión y conexión.
+      .ox-hero__actions
+        a.ox-hero__btn.ox-hero__btn--primary(href='/artworks') Explorar obras
+        a.ox-hero__btn.ox-hero__btn--ghost(href='/exhibitions') Ver exposiciones
+
+    p.ox-hero__hint(aria-hidden='true')
+      span.ox-hero__hint-dot
+      | Pasa el cursor sobre la obra
+
+    a.ox-hero__scroll(href='#homeExhibitions' aria-label='Bajar')
+      span.ox-hero__scroll-line(aria-hidden='true')
+      span Desliza
+
   //- Exposiciones recientes (3) usando estilo Bootstrap featurette
-  section.my-5.home-exhibitions
+  section.my-5.home-exhibitions#homeExhibitions
     .container.marketing
       h2.section-heading.display-5.text-center.mb-4 Exposiciones Imperdibles
       if latestExhibitions && latestExhibitions.length
@@ -89,3 +103,4 @@ block content
 block scriptsExtra
   //- Efectos de texto para exposiciones de la Home
   script(src='/js/home-effects.js?v=' + assetVersion)
+  script(src='/js/home-hero.js?v=' + assetVersion)
