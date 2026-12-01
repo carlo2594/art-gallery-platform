@@ -80,7 +80,7 @@ html.no-js(lang=__pageLang data-i18n-v=(typeof i18nVersion !== 'undefined' ? i18
 
     if !hideNavbar
       //- Navbar: Expande a partir de lg (colapsa < 992px)
-      nav.navbar.navbar-expand-xxl.main-navbar(aria-label='Navbar principal')
+      nav.navbar.navbar-expand-lg.main-navbar(aria-label='Navbar principal')
         .container-fluid.navbar-container
           //- Marca (logo + título)
           a.navbar-brand.d-flex.align-items-center.navbar-logo-link.order-1(href='/')
@@ -129,7 +129,7 @@ html.no-js(lang=__pageLang data-i18n-v=(typeof i18nVersion !== 'undefined' ? i18
             +langSwitch('me-2')
             if currentUser
               //- Desktop: dropdown clásico
-              .dropdown.d-none.d-xxl-block
+              .dropdown.d-none.d-lg-block
                 a.nav-link.dropdown-toggle.nav-user-avatar#userMenuDesktopToggle(
                   href='#'
                   role='button'
@@ -164,7 +164,7 @@ html.no-js(lang=__pageLang data-i18n-v=(typeof i18nVersion !== 'undefined' ? i18
                       button.dropdown-item(type='submit' aria-label='Cerrar sesión') Cerrar sesión
 
               //- Mobile: menú tipo hamburguesa con las opciones de usuario
-              button.nav-link.nav-user-avatar.nav-user-avatar-btn.d-flex.d-xxl-none.border-0.bg-transparent.p-0#userMenuMobileToggle(
+              button.nav-link.nav-user-avatar.nav-user-avatar-btn.d-flex.d-lg-none.border-0.bg-transparent.p-0#userMenuMobileToggle(
                 type='button'
                 data-bs-toggle='collapse'
                 data-bs-target='#navUserMobile'
@@ -195,7 +195,7 @@ html.no-js(lang=__pageLang data-i18n-v=(typeof i18nVersion !== 'undefined' ? i18
 
       //- Menú de usuario mobile (estilo hamburguesa)
       if currentUser
-        .collapse.navbar-collapse.d-xxl-none#navUserMobile.text-center
+        .collapse.navbar-collapse.d-lg-none#navUserMobile.text-center
           ul.navbar-nav.flex-column.mx-auto.mb-2.fs-5
             li.nav-item
               a.nav-link.nav-user-menu-link(
