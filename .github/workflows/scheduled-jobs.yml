@@ -1,10 +1,11 @@
 # Scheduled maintenance jobs (replaces the old Render cron jobs)
+# Odd minutes on purpose: GitHub often delays or drops jobs scheduled exactly on the hour.
 name: Scheduled maintenance jobs
 
 on:
   schedule:
-    - cron: '0 */12 * * *'   # refresh artwork view counts every 12 hours (UTC)
-    - cron: '0 0 * * *'      # purge artworks trashed 7+ days ago, daily at 00:00 UTC
+    - cron: '17 */12 * * *'   # refresh artwork view counts every 12 hours (00:17 and 12:17 UTC)
+    - cron: '43 6 * * *'      # purge artworks trashed 7+ days ago, daily at 06:43 UTC (00:43 Costa Rica)
   workflow_dispatch:         # lets you run the jobs by hand from the Actions tab
     inputs:
       job:
@@ -21,7 +22,7 @@ env:
 
 jobs:
   refresh-views:
-    if: github.event.schedule == '0 */12 * * *' || (github.event_name == 'workflow_dispatch' && inputs.job != 'purge-trashed')
+    if: github.event.schedule == '17 */12 * * *' || (github.event_name == 'workflow_dispatch' && inputs.job != 'purge-trashed')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -34,7 +35,7 @@ jobs:
       - run: npm run views:refresh
 
   purge-trashed:
-    if: github.event.schedule == '0 0 * * *' || (github.event_name == 'workflow_dispatch' && inputs.job != 'refresh-views')
+    if: github.event.schedule == '43 6 * * *' || (github.event_name == 'workflow_dispatch' && inputs.job != 'refresh-views')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
