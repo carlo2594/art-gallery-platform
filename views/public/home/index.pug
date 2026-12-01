@@ -148,27 +148,36 @@ block content
                         span.ox-sala__more-dates= `${__fmt(__xs)} – ${__fmt(__xe)} ${__xe.getFullYear()}`
 
   //- CTA coleccionistas
-  section.join-artists.position-relative
-    picture
-      source(srcset="/img/join-artists-bg.webp", type="image/webp")
-      img.join-artists-bg.img-fluid.rounded-4(src="/img/join-artists-bg.jpg", alt="Unete como coleccionista")
-    .join-artists-card.card.position-absolute.top-50.start-50.translate-middle.shadow-lg.w-75.w-md-50.w-lg-40
-      .card-body.text-center.px-2.px-md-4.py-1.py-md-3.d-flex.flex-column.justify-content-center.align-items-center
-        i.fas.fa-gem.text-primary.mb-1.mb-md-3.collectors-icon
-        h1.card-title.fw-bold.mb-1.mb-md-3.collectors-title &iquest;Eres coleccionista?
-        p.card-text.mb-1.mb-md-3.collectors-description &Uacute;nete a nuestra comunidad exclusiva de coleccionistas.
-        .feature-list.mb-1.mb-md-3
-          .d-flex.align-items-center.justify-content-center.mb-1
-            i.fas.fa-check.text-success.me-1.me-md-3.collectors-check-icon
-            span.fw-medium.collectors-check-text Acceso anticipado a obras
-          .d-flex.align-items-center.justify-content-center.mb-1
-            i.fas.fa-check.text-success.me-1.me-md-3.collectors-check-icon
-            span.fw-medium.collectors-check-text Asesoría personalizada
-          .d-flex.align-items-center.justify-content-center.mb-1
-            i.fas.fa-check.text-success.me-1.me-md-3.collectors-check-icon
-            span.fw-medium.collectors-check-text Certificados de autenticidad
-        a.btn.btn-primary.rounded-pill.fw-bold.d-flex.align-items-center.justify-content-center.text-center.collectors-cta-btn(href="/signup") 
-          span Crear cuenta gratuita
+  //- Coleccionistas: obra completa + invitación (sin tarjeta difuminada)
+  section.ox-collect(aria-labelledby='oxCollectTitle')
+    .ox-collect__art
+      picture
+        source(srcset='/img/join-artists-bg.webp' type='image/webp')
+        img.ox-collect__img(src='/img/join-artists-bg.jpg' alt='Paisaje de montañas y nubes, pintura original' loading='lazy' decoding='async')
+    .ox-collect__body
+      p.ox-collect__eyebrow Para coleccionistas
+      h2.ox-collect__title#oxCollectTitle
+        span.ox-collect__line Colecciona arte original
+        span.ox-collect__line costarricense
+      p.ox-collect__lead Obras únicas de artistas nacionales, elegidas con cuidado y acompañadas de su historia.
+      ol.ox-collect__list
+        li
+          span.ox-collect__num(aria-hidden='true') I
+          span Acceso anticipado a obras
+        li
+          span.ox-collect__num(aria-hidden='true') II
+          span Asesoría personalizada
+        li
+          span.ox-collect__num(aria-hidden='true') III
+          span Certificados de autenticidad
+      .ox-collect__actions
+        if currentUser
+          a.ox-hero__btn.ox-hero__btn--primary(href='/artworks') Explorar obras
+        else
+          a.ox-hero__btn.ox-hero__btn--primary(href='/signup') Crear cuenta gratuita
+          a.ox-collect__link(href='/artworks')
+            | Ver obras disponibles
+            span(aria-hidden='true')  →
 
 block scriptsExtra
   //- Efectos de texto para exposiciones de la Home

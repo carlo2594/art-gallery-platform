@@ -1,32 +1,29 @@
-footer.footer.mt-5
-  .container-xxl 
-    // 👇 agrega gy-3 (gutter vertical) a la fila
-    .row.d-flex.align-items-center.py-5.mb-0.gy-3
-      .col-12.col-lg-4.d-flex.justify-content-center
-        a.d-flex.align-items-center.footer-logo-link(
-          href='https://www.instagram.com/galeriadelox/'
-          target='_blank'
-          rel='noopener noreferrer'
-          aria-label='Instagram de Galería del Ox'
-        )
-          i.fa-brands.fa-instagram.fa-2x
-
-      // 👇 agrega gap-2 para separar la frase del copyright
-      .col-12.col-lg-4.d-flex.justify-content-center.align-items-center.flex-column.text-center.gap-2
-        p.footer-quote “Cada obra, una historia que te elige”
-        p.mb-0 © 2025 Galería del Ox. Todos los derechos reservados.
-
-      .col-12.col-lg-4.d-flex.justify-content-center
-        ul.nav.justify-content-center
-          li.nav-item
-            a.nav-link.px-2.text-body-secondary(href='/about') ¿Quiénes somos?
-          li.nav-item
-            a.nav-link.px-2.text-body-secondary(href='/artworks') Obras
-          li.nav-item
-            a.nav-link.px-2.text-body-secondary(href='/artists') Artistas
-          li.nav-item
-            a.nav-link.px-2.text-body-secondary(href='/exhibitions') Exposiciones
-          li.nav-item
-            a.nav-link.px-2.text-body-secondary(href='/contact') Contacto
-          li.nav-item.d-flex.align-items-center
-            +langSwitch('px-2')
+//- Footer: marca + exploración + contacto, y barra inferior con año automático
+footer.footer.ox-footer
+  .ox-footer__inner
+    .ox-footer__top
+      .ox-footer__brand
+        a.ox-footer__logo(href='/' aria-label='Galería del Ox, inicio')
+          img(src='/Logos/GOX_LOGO_06.png' alt='' width='40' height='40')
+          span.ox-footer__name Galería del Ox
+        p.ox-footer__quote “Cada obra, una historia que te elige”
+        p.ox-footer__place Heredia, Costa Rica
+      nav.ox-footer__col(aria-label='Explorar')
+        h2.ox-footer__heading Explorar
+        ul
+          li: a(href='/artworks') Obras
+          li: a(href='/artists') Artistas
+          li: a(href='/exhibitions') Exposiciones
+          li: a(href='/about') ¿Quiénes somos?
+      nav.ox-footer__col(aria-label='Galería')
+        h2.ox-footer__heading Galería
+        ul
+          li: a(href='/contact') Contacto
+          li: a(href='/become-artist') Para artistas
+          li
+            a(href='https://www.instagram.com/galeriadelox/' target='_blank' rel='noopener noreferrer')
+              i.fa-brands.fa-instagram(aria-hidden='true')
+              |  Instagram
+    .ox-footer__bottom
+      p © #{new Date().getFullYear()} Galería del Ox. Todos los derechos reservados.
+      +langSwitch('ox-footer__lang')
