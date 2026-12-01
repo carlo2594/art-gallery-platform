@@ -4,62 +4,62 @@ block content
   .container.py-5
     - const isAdmin = (typeof currentUserHasRole === 'function' && currentUser) ? currentUserHasRole('admin') : false
     h1.h3.mb-4.d-flex.justify-content-between.align-items-center
-      span Exhibitions
+      span Exposiciones
       if isAdmin
         button.btn.btn-success.btn-sm(type='button', data-bs-toggle='modal', data-bs-target='#adminCreateExhibition')
           i.fas.fa-plus.me-1
-          | Add exhibition
+          | Agregar exposicion
 
     // Filtros y busqueda
     form.row.gy-2.gx-2.align-items-center.mb-3(method='GET')
       .col-sm-8.col-md-6
-        input.form-control(type='text', name='q', placeholder='Search by title, slug or creator', value=q || '')
+        input.form-control(type='text', name='q', placeholder='Buscar por titulo, slug o creador', value=q || '')
       .col-sm-6.col-md-3
         select.form-select(name='when')
-          option(value='') Moment: All
-          option(value='current' selected=when === 'current') In progress
-          option(value='upcoming' selected=when === 'upcoming') Upcoming
-          option(value='past' selected=when === 'past') Finished
+          option(value='') Momento: Todos
+          option(value='current' selected=when === 'current') En curso
+          option(value='upcoming' selected=when === 'upcoming') Proximas
+          option(value='past' selected=when === 'past') Finalizadas
       .col-sm-6.col-md-3
         select.form-select(name='status')
-          option(value='') Status: All
-          option(value='draft' selected=statusFilter === 'draft') Eraser
-          option(value='published' selected=statusFilter === 'published') Published
-          option(value='archived' selected=statusFilter === 'archived') Archived
+          option(value='') Estado: Todos
+          option(value='draft' selected=statusFilter === 'draft') Borrador
+          option(value='published' selected=statusFilter === 'published') Publicada
+          option(value='archived' selected=statusFilter === 'archived') Archivada
       .col-sm-6.col-md-3
         select.form-select(name='loc')
-          option(value='') Location: All
-          option(value='physical' selected=locType === 'physical') Physics
+          option(value='') Ubicacion: Todas
+          option(value='physical' selected=locType === 'physical') Fisica
           option(value='virtual' selected=locType === 'virtual') Virtual
       .col-sm-6.col-md-3
         select.form-select(name='sort')
-          option(value='recent' selected=!sort || sort === 'recent') Recent first
-          option(value='start_asc' selected=sort === 'start_asc') Home: closer
-          option(value='start_desc' selected=sort === 'start_desc') Home: further away
-          option(value='end_asc' selected=sort === 'end_asc') End: closer
-          option(value='end_desc' selected=sort === 'end_desc') End: further away
-          option(value='title_asc' selected=sort === 'title_asc') Title A-Z
+          option(value='recent' selected=!sort || sort === 'recent') Recientes primero
+          option(value='start_asc' selected=sort === 'start_asc') Inicio: mas cercanas
+          option(value='start_desc' selected=sort === 'start_desc') Inicio: mas lejanas
+          option(value='end_asc' selected=sort === 'end_asc') Fin: mas cercanas
+          option(value='end_desc' selected=sort === 'end_desc') Fin: mas lejanas
+          option(value='title_asc' selected=sort === 'title_asc') Titulo A-Z
       .col-auto
-        button.btn.btn-primary(type='submit') Search
+        button.btn.btn-primary(type='submit') Buscar
       if q || when || statusFilter || sort || locType
         .col-auto
-          a.btn.btn-outline-secondary(href='?') Clean
+          a.btn.btn-outline-secondary(href='?') Limpiar
 
     if exhibitions && exhibitions.length
       .table-responsive
         table.table.table-striped.table-hover.align-middle
           thead
             tr
-              th title
-              th State
-              th Created by
-              th Location
-              th Artworks
-              th Start
+              th Titulo
+              th Estado
+              th Creada por
+              th Ubicacion
+              th Obras
+              th Inicio
               th Fin
-              th Preview
-              th Add works
-              th Edit
+              th Vista previa
+              th Agregar obras
+              th Editar
           tbody
             each e in exhibitions
               - const st = e.status || 'draft'
@@ -69,10 +69,10 @@ block content
                 td
                   span.badge(class=st === 'published' ? 'text-bg-success' : (st === 'archived' ? 'text-bg-dark' : 'text-bg-secondary'))= st
                 td= e.createdBy && (e.createdBy.name || e.createdBy.email) || '""'
-                td= place? (place === 'physical' ? 'Physical' : 'Virtual') : '""'
+                td= loc ? (loc === 'physical' ? 'Fisica' : 'Virtual') : '""'
                 td= Array.isArray(e.artworks) ? e.artworks.length : (e.artworksCount || '""')
-                td= e.startDate ? new Date(e.startDate).toLocaleDateString('es-ES') : '""'
-                td= e.endDate ? new Date(e.endDate).toLocaleDateString('es-ES') : '""'
+                td= e.startDate ? new Date(e.startDate).toLocaleDateString((typeof dateLocale !== 'undefined' ? dateLocale : 'es-ES')) : '""'
+                td= e.endDate ? new Date(e.endDate).toLocaleDateString((typeof dateLocale !== 'undefined' ? dateLocale : 'es-ES')) : '""'
                 // Columna Vista previa
                 td
                   a.btn.btn-sm.btn-outline-secondary(href=`/admin/exhibitions/${e._id}` target='_blank')
@@ -83,41 +83,41 @@ block content
                   if isAdmin
                     button.btn.btn-sm.btn-outline-success(type='button', data-bs-toggle='modal', data-bs-target=`#adminAddArtworks-${e._id}`)
                       i.fas.fa-plus.me-1
-                      | Add
+                      | Agregar
                     include ../modals/_exhibitionAddArtworksModal.pug
                 // Columna Editar (modal por fila) + eliminar
                 td
                   button.btn.btn-sm.btn-outline-primary(type='button', data-bs-toggle='modal', data-bs-target=`#adminEditExhibition-${e._id}`)
                     i.fas.fa-pen-to-square.me-1
-                    | Edit
+                    | Editar
                   include ../modals/_exhibitionEditModal.pug
                   if isAdmin
                     button.btn.btn-sm.btn-outline-danger.ms-2(type='button', data-bs-toggle='modal', data-bs-target=`#confirmDeleteExhibition-${e._id}`)
                       i.fas.fa-trash-can.me-1
-                      | Eliminate
+                      | Eliminar
                     - const modalId = `confirmDeleteExhibition-${e._id}`
-                    - const modalTitle = `Delete exposure - ${e.title || e.name}`
-                    - const modalMessage = 'This action will remove the exposure permanently. Type "DELETE" to confirm.'
+                    - const modalTitle = `Eliminar exposicion - ${e.title || e.name}`
+                    - const modalMessage = 'Esta accion eliminara la exposicion de forma permanente. Escribe "ELIMINAR" para confirmar.'
                     - const actionUrl = `/api/v1/exhibitions/${e._id}`
                     - const httpMethod = 'DELETE'
-                    - const confirmText = 'ELIMINATE'
-                    - const confirmBtnLabel = 'Eliminate'
+                    - const confirmText = 'ELIMINAR'
+                    - const confirmBtnLabel = 'Eliminar'
                     - const removeSelector = `#exhRow-${e._id}`
                     include ../modals/_confirmDeleteModal.pug
     else
-      .alert.alert-info There are no exhibitions
+      .alert.alert-info No hay exposiciones
 
     if typeof totalPages !== 'undefined' && totalPages > 1
-      nav.mt-4(aria-label='Exhibition pagination')
+      nav.mt-4(aria-label='Paginacion de exposiciones')
         ul.pagination.justify-content-center
           - const prevDisabled = page <= 1
           - const nextDisabled = page >= totalPages
           li.page-item(class=prevDisabled ? 'disabled' : '')
             a.page-link(href=`?page=${page-1}${qsPrefix || ''}` aria-label='Anterior') Anterior
           li.page-item.disabled
-            span.page-link= `Page ${page} the ${totalPages}`
+            span.page-link= `Pagina ${page} de ${totalPages}`
           li.page-item(class=nextDisabled ? 'disabled' : '')
-            a.page-link(href=`?page=${page+1}${qsPrefix || ''}` aria-label='Following') Following
+            a.page-link(href=`?page=${page+1}${qsPrefix || ''}` aria-label='Siguiente') Siguiente
 
     if isAdmin
       include ../modals/_exhibitionCreateModal.pug

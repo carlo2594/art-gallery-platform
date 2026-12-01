@@ -337,7 +337,7 @@ document.addEventListener('DOMContentLoaded', function () {
       try {
         var res = await fetch('/api/v1/artworks', { method: 'POST', body: fd, credentials: 'include' });
         if (!res.ok) {
-          var errMsg = 'Crear fallÃ³';
+          var errMsg = 'Crear falló';
           try { var errJson = await res.json(); errMsg = (errJson && (errJson.message || (errJson.error && (errJson.error.message || errJson.error.code)) )) || errMsg; } catch(_){ }
           throw new Error(errMsg);
         }
@@ -407,7 +407,7 @@ document.addEventListener('DOMContentLoaded', function () {
           body: fd,
           credentials: 'include'
         });
-        if (!res.ok) throw new Error('Guardar fallÃ³');
+        if (!res.ok) throw new Error('Guardar falló');
         var data = null; try { data = await res.json(); } catch (_) {}
         // Update preview if returned
         if (data && data.data && data.data.imageUrl) {
@@ -995,8 +995,8 @@ document.addEventListener('DOMContentLoaded', function(){
         }
         var locTypeTxt = locType ? (locType === 'physical' ? 'Fisica' : 'Virtual') : '';
         var locCell = row.querySelector('td:nth-child(4)'); if (locCell) locCell.textContent = locType ? locTypeTxt : locCell.textContent;
-        var sdCell = row.querySelector('td:nth-child(6)'); if (sdCell && startDate) { try { sdCell.textContent = new Date(startDate).toLocaleDateString('es-ES'); } catch(_){} }
-        var edCell = row.querySelector('td:nth-child(7)'); if (edCell && endDate) { try { edCell.textContent = new Date(endDate).toLocaleDateString('es-ES'); } catch(_){} }
+        var sdCell = row.querySelector('td:nth-child(6)'); if (sdCell && startDate) { try { sdCell.textContent = new Date(startDate).toLocaleDateString(window.oxLang === 'en' ? 'en-US' : 'es-ES'); } catch(_){} }
+        var edCell = row.querySelector('td:nth-child(7)'); if (edCell && endDate) { try { edCell.textContent = new Date(endDate).toLocaleDateString(window.oxLang === 'en' ? 'en-US' : 'es-ES'); } catch(_){} }
       }
       if (window.showAdminToast) showAdminToast('Cambios guardados','success');
       // close modal
@@ -1234,7 +1234,7 @@ document.addEventListener('DOMContentLoaded', function(){
     if (!artworks.length){
       const empty = document.createElement('div');
       empty.className = 'text-center py-4 text-muted';
-      empty.textContent = 'Esta exposiciÃ³n no tiene obras.';
+      empty.textContent = 'Esta exposición no tiene obras.';
       list.appendChild(empty);
       return;
     }
@@ -1462,7 +1462,7 @@ document.addEventListener('DOMContentLoaded', function(){
     if (!modal || !id) return;
     const checks = qsa(modal, '.artwork-remove-list input[type="checkbox"]:checked');
     if (!checks.length) return;
-    if (!confirm('¿Quitar las obras seleccionadas de la exposiciÃ³n?')) return;
+    if (!confirm('¿Quitar las obras seleccionadas de la exposición?')) return;
 
     const oldHTML = btn.innerHTML; btn.disabled = true; btn.textContent = 'Quitando...';
     try {
@@ -1509,7 +1509,7 @@ document.addEventListener('DOMContentLoaded', function(){
         }
       }
 
-      if (window.showAdminToast) showAdminToast('Obras removidas de la exposiciÃ³n', 'success');
+      if (window.showAdminToast) showAdminToast('Obras removidas de la exposición', 'success');
       // Reordenar lista de Agregar tras cambios
       resortAddList(modal);
       // Si la lista quedÃ³ vacÃ­a, render mensaje
@@ -1517,7 +1517,7 @@ document.addEventListener('DOMContentLoaded', function(){
       if (remList && !remList.querySelector('.list-group-item')){
         const empty = document.createElement('div');
         empty.className = 'text-center py-4 text-muted';
-        empty.textContent = 'Esta exposiciÃ³n no tiene obras.';
+        empty.textContent = 'Esta exposición no tiene obras.';
         remList.innerHTML = '';
         remList.appendChild(empty);
       }

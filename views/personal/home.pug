@@ -7,44 +7,44 @@ block content
   .container.py-4
     // Saludo simple
     .d-flex.align-items-center.mb-4.gap-3
-      - const uname = (locals.currentUser && (locals.currentUser.firstName || locals.currentUser.name)) || 'Artist'
+      - const uname = (locals.currentUser && (locals.currentUser.firstName || locals.currentUser.name)) || 'Artista'
       .avatar-circle.d-flex.align-items-center.justify-content-center(style="width:64px;height:64px;border-radius:50%;background:#EEE;color:#555;font-weight:700")
         = uname.charAt(0).toUpperCase()
       .flex-grow-1
-        h2.mb-0 Welcome back, #{uname}
-        p.text-muted.mb-0 Explore what's new and pick up where you left off
+        h2.mb-0 Bienvenido de nuevo, #{uname}
+        p.text-muted.mb-0 Explora novedades y retoma donde lo dejaste
 
     // Obras recientes (prioridad alta)
     section.mb-5
       .d-flex.align-items-center.justify-content-between.mb-2
-        h3.mb-0 Recent works
-        a.btn.btn-sm.btn-outline-secondary(href="/artworks") See all
+        h3.mb-0 Obras recientes
+        a.btn.btn-sm.btn-outline-secondary(href="/artworks") Ver todo
       if recentWorks && recentWorks.length
         - var artworks = recentWorks.slice(0, 6)
         - var gridId = 'grid-recent'
         - var firstEagerCount = 2
         include /public/artworks/_artworkGrid.pug
       else
-        p.text-muted There are no recent works yet.
+        p.text-muted Aún no hay obras recientes.
 
     // Populares (prioridad media/baja)
     section.mb-5
       .d-flex.align-items-center.justify-content-between.mb-2
-        h3.mb-0 Popular this week
-        a.btn.btn-sm.btn-outline-secondary(href="/artworks?sort=popular") See all
+        h3.mb-0 Populares esta semana
+        a.btn.btn-sm.btn-outline-secondary(href="/artworks?sort=popular") Ver todo
       if popularWorks && popularWorks.length
         - var artworks = popularWorks.slice(0, 6)
         - var gridId = 'grid-popular'
         - var firstEagerCount = 0
         include /public/artworks/_artworkGrid.pug
       else
-        p.text-muted No popular data for now.
+        p.text-muted Sin datos populares por ahora.
 
     // Exposiciones próximas
     section.mb-5
       .d-flex.align-items-center.justify-content-between.mb-2
-        h3.mb-0 Upcoming exhibitions
-        a.btn.btn-sm.btn-outline-secondary(href="/exhibitions") See all
+        h3.mb-0 Próximas exposiciones
+        a.btn.btn-sm.btn-outline-secondary(href="/exhibitions") Ver todo
       if upcomingExhibitions && upcomingExhibitions.length
         - var exs = upcomingExhibitions.slice(0, 3)
         - var carouselId = 'carouselExhibitions'
@@ -73,12 +73,12 @@ block content
                               hr.my-2.opacity-50
                               .row.g-3
                                 .col-12.col-lg-6
-                                  .small.text-white-75.mb-1 Dates
+                                  .small.text-white-75.mb-1 Fechas
                                   - let sD = ex.startDate ? new Date(ex.startDate) : null
                                   - let eD = ex.endDate ? new Date(ex.endDate) : null
                                   - if (sD && isNaN(sD.getTime())) sD = null
                                   - if (eD && isNaN(eD.getTime())) eD = null
-                                  - const months = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']
+                                  - const months = (typeof lang !== 'undefined' && lang === 'en') ? ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] : ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']
                                   - const fmt = (d) => `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`
                                   - const rangeText = (function(){
                                   -   if (sD && eD) {
@@ -94,16 +94,16 @@ block content
                                   -   }
                                   -   return ''
                                   - })()
-                                  .h6.mb-0= rangeText || 'To be defined'
+                                  .h6.mb-0= rangeText || 'Por definir'
                                 .col-12.col-lg-6
-                                  .small.text-white-75.mb-1 Place
+                                  .small.text-white-75.mb-1 Lugar
                                   .h6.mb-0.exhibition-detail__venue
                                     if ex.location && (ex.location.address || ex.location.url)
-                                      span.text-white= ex.location.address || 'Virtual exhibition'
+                                      span.text-white= ex.location.address || 'Exposición virtual'
                                     else if ex.location && ex.location.type
-                                      span.text-white= ex.location.type === 'virtual' ? 'Virtual exhibition': 'To be defined'
+                                      span.text-white= ex.location.type === 'virtual' ? 'Exposición virtual' : 'Por definir'
                                     else
-                                      span.text-white To be defined
+                                      span.text-white Por definir
                         //- Se omite la lista de artistas en el carrusel de home para simplificar
             if exs.length > 1
               button.carousel-control-prev(type='button', data-bs-target=`#${carouselId}`, data-bs-slide='prev')
@@ -111,15 +111,15 @@ block content
                 span.visually-hidden Anterior
               button.carousel-control-next(type='button', data-bs-target=`#${carouselId}`, data-bs-slide='next')
                 span.carousel-control-next-icon(aria-hidden='true')
-                span.visually-hidden Following
+                span.visually-hidden Siguiente
       else
-        p.text-muted There are no upcoming exhibitions.
+        p.text-muted No hay exposiciones próximas.
 
     // Artistas destacados
     section.mb-4
       .d-flex.align-items-center.justify-content-between.mb-2
-        h3.mb-0 Featured artists
-        a.btn.btn-sm.btn-outline-secondary(href="/artists") See all
+        h3.mb-0 Artistas destacados
+        a.btn.btn-sm.btn-outline-secondary(href="/artists") Ver todos
       if featuredArtists && featuredArtists.length
         .row.row-cols-2.row-cols-md-4.row-cols-lg-6.g-3
           each a in featuredArtists
@@ -131,6 +131,6 @@ block content
                   .rounded-circle.mb-2.d-inline-flex.align-items-center.justify-content-center(style='width:80px;height:80px;background:#EEE;color:#666;font-weight:700')= (a.name||'A').charAt(0).toUpperCase()
                 div.fw-semibold= a.name
                 if typeof a.followersCount !== 'undefined'
-                  div.text-muted.small #{a.followersCount} followers
+                  div.text-muted.small #{a.followersCount} seguidores
       else
-        p.text-muted We will soon be highlighting artists here.
+        p.text-muted Pronto destacaremos artistas aquí.

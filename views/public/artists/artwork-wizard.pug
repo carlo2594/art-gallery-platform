@@ -1,8 +1,8 @@
 extends /layouts/public
-- var hideNavbar = true
-- var hideFooter = true
 
 block headExtra
+  - var hideNavbar = true
+  - var hideFooter = true
   link(rel='stylesheet', href='https://unpkg.com/cropperjs@1.6.1/dist/cropper.min.css')
   link(rel='stylesheet', href='/css/artist-wizard.css')
 
@@ -13,19 +13,19 @@ block content
         .row.mb-4
           .col-12.col-lg-8.mx-auto.d-flex.justify-content-between.align-items-start
             .artist-wizard-header-text
-              h1.display-4.fw-bold.mb-2.artist-wizard-title New work
+              h1.display-4.fw-bold.mb-2.artist-wizard-title Nueva obra
               if artist && artist.name
-                p.lead.mb-0.text-muted= `Create a new work for ${artist.name}`
+                p.lead.mb-0.text-muted= `Crear una nueva obra para ${artist.name}`
               else
-                p.lead.mb-0.text-muted Create a new work
+                p.lead.mb-0.text-muted Crea una nueva obra
             a.btn-close.btn-close-dark(
               href='/artists/panel'
-              aria-label='Volver to the artist panel
+              aria-label='Volver al panel de artista'
             )
         .row
           .col-12.col-lg-8.mx-auto
             // Texto y barra de progreso del flujo
-            p#artistWizardStepTitle.text-uppercase.small.fw-semibold.mb-1.artist-wizard-step-title Step 1 of 4 – Basic information
+            p#artistWizardStepTitle.text-uppercase.small.fw-semibold.mb-1.artist-wizard-step-title Paso 1 de 4 – Información básica
             .progress.mb-4
               .progress-bar.bg-primary#artistWizardProgressBar(
                 role='progressbar'
@@ -38,16 +38,16 @@ block content
             .artist-wizard-steps.d-flex.justify-content-between.mb-4
               .artist-wizard-step(data-step='1')
                 i.fas.fa-info-circle.artist-wizard-step-icon
-                span.artist-wizard-step-label Basic information
+                span.artist-wizard-step-label Información básica
               .artist-wizard-step(data-step='2')
                 i.fas.fa-ruler-combined.artist-wizard-step-icon
-                span.artist-wizard-step-label Dimensions
+                span.artist-wizard-step-label Dimensiones
               .artist-wizard-step(data-step='3')
                 i.fas.fa-palette.artist-wizard-step-icon
-                span.artist-wizard-step-label Technique and price
+                span.artist-wizard-step-label Técnica y precio
               .artist-wizard-step(data-step='4')
                 i.fas.fa-image.artist-wizard-step-icon
-                span.artist-wizard-step-label Image
+                span.artist-wizard-step-label Imagen
 
             #artistArtworkWizardAlerts.mb-3
 
@@ -56,36 +56,36 @@ block content
 
               // Paso 1: título y descripción
               .artist-wizard-pane(data-step='1')
-                h2.h4.mb-3.artist-wizard-section-title Basic information
+                h2.h4.mb-3.artist-wizard-section-title Información básica
                 .mb-3
-                  label.form-label(for='wizardTitle') Title of the work *
+                  label.form-label(for='wizardTitle') Título de la obra *
                   .d-flex.align-items-center.justify-content-between.mb-1
                     small.text-muted.mb-0#wizardTitleCounter 0/50
                   input#wizardTitle.form-control(
                     type='text',
                     name='title',
                     required,
-                    placeholder='Título of the work',
+                    placeholder='Título de la obra',
                     maxlength='50'
                   )
                 .mb-3
-                  label.form-label(for='wizardDescription') Description
+                  label.form-label(for='wizardDescription') Descripción
                   .d-flex.align-items-center.justify-content-between.mb-1
                     small.text-muted.mb-0#wizardDescriptionCounter 0/200
                   textarea#wizardDescription.form-control(
                     name='description',
                     rows='4',
-                    placeholder='Describe briefly the work (optional)',
+                    placeholder='Describe brevemente la obra (opcional)',
                     maxlength='200'
                   )
 
                 .d-flex.justify-content-between.mt-4
-                  a.btn.btn-outline-secondary(href='/artists/panel') Return to panel
-                  button.btn.btn-primary(type='button', data-wizard-next='2') Following
+                  a.btn.btn-outline-secondary(href='/artists/panel') Volver al panel
+                  button.btn.btn-primary(type='button', data-wizard-next='2') Siguiente
 
               // Paso 2: dimensiones y fecha
               .artist-wizard-pane.d-none(data-step='2')
-                h2.h4.mb-3.artist-wizard-section-title Dimensions and date
+                h2.h4.mb-3.artist-wizard-section-title Dimensiones y fecha
                 .row.g-3
                   .col-md-6
                     label.form-label(for='wizardWidth') Ancho (cm) *
@@ -98,7 +98,7 @@ block content
                       placeholder='Ej. 80.5'
                     )
                   .col-md-6
-                    label.form-label(for='wizardHeight') High (cm) *
+                    label.form-label(for='wizardHeight') Alto (cm) *
                     input#wizardHeight.form-control(
                       type='number',
                       name='height_cm',
@@ -108,39 +108,39 @@ block content
                       placeholder='Ej. 60.25'
                     )
                 .mt-3
-                  label.form-label(for='wizardCompletedAt') Year of work
+                  label.form-label(for='wizardCompletedAt') Año de la obra
                   - var currentYear = new Date().getFullYear()
                   - var years = []
                   - for (var y = currentYear; y >= 1800; y--) years.push(y)
                   select#wizardCompletedAt.form-select(name='completedAt')
-                    option(value='') Select the year
+                    option(value='') Selecciona el año
                     each y in years
                       option(value=y selected=(artwork && artwork.completedAtYear === y ? true : false))= y
 
                 .d-flex.justify-content-between.mt-4
                   button.btn.btn-outline-secondary(type='button', data-wizard-prev='1') Anterior
-                  button.btn.btn-primary(type='button', data-wizard-next='3') Following
+                  button.btn.btn-primary(type='button', data-wizard-next='3') Siguiente
 
               // Paso 3: técnica y precio
               .artist-wizard-pane.d-none(data-step='3')
-                h2.h4.mb-3.artist-wizard-section-title Technique and price
+                h2.h4.mb-3.artist-wizard-section-title Técnica y precio
                 .row.g-3
                   .col-12
-                    label.form-label(for='wizardTechnique') Technique *
-                    input#wizardTechnique.form-control(type='text', name='technique', required, placeholder='Oil, acrylic, etc.')
+                    label.form-label(for='wizardTechnique') Técnica *
+                    input#wizardTechnique.form-control(type='text', name='technique', required, placeholder='Óleo, acrílico, etc.')
                 .mt-3
                   label.form-label(for='wizardAmount') Precio (USD)
                   input#wizardAmount.form-control(type='number', name='amount', min='0', step='0.01', placeholder='0.00')
-                  small.text-muted.mt-1 The price is saved in US dollars.
+                  small.text-muted.mt-1 El precio se guarda en dólares estadounidenses.
 
                 .d-flex.justify-content-between.mt-4
                   button.btn.btn-outline-secondary(type='button', data-wizard-prev='2') Anterior
-                  button.btn.btn-primary(type='button', data-wizard-next='4') Following
+                  button.btn.btn-primary(type='button', data-wizard-next='4') Siguiente
 
               // Paso 4: imagen
               .artist-wizard-pane.d-none(data-step='4')
                 .mb-3
-                  label.form-label(for='wizardImage') Main image *
+                  label.form-label(for='wizardImage') Imagen principal *
                   .artist-image-dropzone#artistImageDropzone
                     input#wizardImage.form-control(
                       type='file'
@@ -151,44 +151,44 @@ block content
                     .artist-image-upload-shell
                       .artist-image-upload-overlay.d-none#artistImageUploadOverlay
                         i.fas.fa-spinner.fa-spin.me-2
-                        span Processing image...
+                        span Procesando imagen...
                       .artist-image-cropper-wrapper.d-none#artistWizardCropperWrapper
-                        img#artistWizardCropperImg.img-fluid.rounded(alt='Crop preview' decoding='async' loading='lazy')
+                        img#artistWizardCropperImg.img-fluid.rounded(alt='Vista previa del recorte' decoding='async' loading='lazy')
                       img#wizardImagePreview.artist-image-preview.img-thumbnail(
                         src=''
-                        alt='Vista preview of the work'
+                        alt='Vista previa de la obra'
                         hidden
                       )
                       .artist-image-dropzone-instructions
                         i.fas.fa-cloud-upload-alt.me-2
-                        span Drag the image here or 
-                        button#wizardImageTrigger.btn.btn-link.p-0(type='button') find it on your device
+                        span Arrastra la imagen aquí o 
+                        button#wizardImageTrigger.btn.btn-link.p-0(type='button') búscalo en tu dispositivo
                   .artist-image-cropper-helper.text-muted.small.mt-2
-                    strong Adjust the crop: 
-                    | use the box to define the frame (horizontal, vertical or square).
+                    strong Ajusta el recorte:&nbsp;
+                    | usa el recuadro para definir el encuadre (horizontal, vertical o cuadrado).
                   .d-flex.flex-wrap.gap-2.mt-3
-                    button#artistWizardApplyCrop.btn.btn-primary.btn-sm(type='button' disabled) Apply crop
-                    button#artistWizardChangeImage.btn.btn-outline-secondary.btn-sm(type='button') Change image
+                    button#artistWizardApplyCrop.btn.btn-primary.btn-sm(type='button' disabled) Aplicar recorte
+                    button#artistWizardChangeImage.btn.btn-outline-secondary.btn-sm(type='button') Cambiar imagen
 
                 .d-flex.justify-content-between.mt-4
                   button.btn.btn-outline-secondary(type='button', data-wizard-prev='3') Anterior
                   .d-flex.gap-2
-                    button#wizardSubmit.btn.btn-success(type='button', disabled) Send work for review
+                    button#wizardSubmit.btn.btn-success(type='button', disabled) Enviar obra para revisión
 
     // Modal de confirmación de envío
     #artistSubmitConfirmModal.modal.fade(tabindex='-1' aria-labelledby='artistSubmitConfirmLabel' aria-hidden='true')
       .modal-dialog.modal-dialog-centered
         .modal-content
           .modal-header
-            h5#artistSubmitConfirmLabel.modal-title Confirm shipment
-            button.btn-close(type='button', data-bs-dismiss='modal', aria-label='Close')
+            h5#artistSubmitConfirmLabel.modal-title Confirmar envío
+            button.btn-close(type='button', data-bs-dismiss='modal', aria-label='Cerrar')
           .modal-body
-            p.mb-2 Do you want to submit this work for review?
-            p.text-muted.small.mb-0 Once submitted, you will not be able to edit the work or the information you uploaded. If you need to make changes later, you will need to delete this request and create a new one.
+            p.mb-2 ¿Quieres enviar esta obra para revisión?
+            p.text-muted.small.mb-0 Una vez enviada, no podrás editar la obra ni la información que subiste. Si necesitas hacer cambios después, tendrás que eliminar esta solicitud y crear una nueva.
           .modal-footer.d-flex.flex-column.flex-md-row.gap-2.justify-content-between
-            button#artistSubmitKeepEditingBtn.btn.btn-outline-secondary(type='button', data-bs-dismiss='modal') Continue editing
-            button#artistSubmitSaveDraftBtn.btn.btn-outline-secondary(type='button') Save to draft
-            button#artistSubmitConfirmBtn.btn.btn-success(type='button') Send work
+            button#artistSubmitKeepEditingBtn.btn.btn-outline-secondary(type='button', data-bs-dismiss='modal') Seguir editando
+            button#artistSubmitSaveDraftBtn.btn.btn-outline-secondary(type='button') Guardar en borrador
+            button#artistSubmitConfirmBtn.btn.btn-success(type='button') Enviar obra
 
 block scriptsExtra
   script(src='https://unpkg.com/cropperjs@1.6.1/dist/cropper.min.js')

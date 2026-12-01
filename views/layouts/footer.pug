@@ -7,24 +7,26 @@ footer.footer.mt-5
           href='https://www.instagram.com/galeriadelox/'
           target='_blank'
           rel='noopener noreferrer'
-          aria-label='Ox Gallery on Instagram'
+          aria-label='Instagram de Galería del Ox'
         )
           i.fa-brands.fa-instagram.fa-2x
 
       // 👇 agrega gap-2 para separar la frase del copyright
       .col-12.col-lg-4.d-flex.justify-content-center.align-items-center.flex-column.text-center.gap-2
-        p.footer-quote “Each work, a story that chooses you”
-        p.mb-0 &copy; 2025 Ox Gallery. All rights reserved.
+        p.footer-quote “Cada obra, una historia que te elige”
+        p.mb-0 © 2025 Galería del Ox. Todos los derechos reservados.
 
       .col-12.col-lg-4.d-flex.justify-content-center
         ul.nav.justify-content-center
           li.nav-item
-            a.nav-link.px-2.text-body-secondary(href='/about') About us
+            a.nav-link.px-2.text-body-secondary(href='/about') ¿Quiénes somos?
           li.nav-item
-            a.nav-link.px-2.text-body-secondary(href='/artworks') Artworks
+            a.nav-link.px-2.text-body-secondary(href='/artworks') Obras
           li.nav-item
-            a.nav-link.px-2.text-body-secondary(href='/artists') Artists
+            a.nav-link.px-2.text-body-secondary(href='/artists') Artistas
           li.nav-item
-            a.nav-link.px-2.text-body-secondary(href='/exhibitions') Exhibitions
+            a.nav-link.px-2.text-body-secondary(href='/exhibitions') Exposiciones
           li.nav-item
-            a.nav-link.px-2.text-body-secondary(href='/contact') Contact
+            a.nav-link.px-2.text-body-secondary(href='/contact') Contacto
+          li.nav-item.d-flex.align-items-center
+            +langSwitch('px-2')

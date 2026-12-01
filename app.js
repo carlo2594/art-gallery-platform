@@ -5,6 +5,8 @@ const helmet        = require('helmet');
 const compression   = require('compression');
 const cookieParser  = require('cookie-parser');
 const attachUserToViews = require('./middlewares/attachUserToViews');
+const i18n          = require('./middlewares/i18n');
+const { RAW: I18N_DICTS, SUPPORTED: I18N_LANGS } = require('./utils/i18n');
 const morgan        = require('morgan');
 
 const sanitize            = require('@middlewares/sanitize');
@@ -57,6 +59,19 @@ app.use(
 // Compresión HTTP para respuestas más ligeras
 app.use(compression());
 app.use(cookieParser());
+// Idioma (es/en): elige el idioma y traduce páginas y mensajes de la API
+app.use(i18n);
+
+// Diccionario para el navegador (traduce el texto que agregan los scripts)
+const I18N_VERSION = require('crypto').createHash('sha1').update(JSON.stringify(I18N_DICTS)).digest('hex').slice(0, 10);
+app.use((req, res, next) => { res.locals.i18nVersion = I18N_VERSION; next(); });
+app.get('/i18n/:lang.json', (req, res) => {
+  const lang = String(req.params.lang || '').toLowerCase();
+  if (!I18N_LANGS.includes(lang)) return res.status(404).end();
+  res.set('Cache-Control', 'public, max-age=31536000, immutable');
+  res.type('application/json').send(JSON.stringify(I18N_DICTS[lang] || {}));
+});
+
 app.use(attachUserToViews);
 // Parsers: must run BEFORE sanitize so the request body actually gets cleaned
 app.use(express.json({ limit: '10kb' }));

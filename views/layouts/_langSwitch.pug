@@ -1,0 +1,23 @@
+//- views/layouts/_langSwitch.pug
+//- Selector de idioma ES | EN. Uso: +langSwitch('clase-extra')
+mixin langSwitch(extraClass)
+  - const __lang = (typeof lang !== 'undefined' && lang) ? lang : 'es'
+  - const __urls = (typeof langUrls !== 'undefined' && langUrls) ? langUrls : { es: '?lang=es', en: '?lang=en' }
+  nav.lang-switch(class=extraClass aria-label='Idioma')
+    a.lang-switch__link(
+      translate='no'
+      href=__urls.es
+      hreflang='es'
+      lang='es'
+      class=__lang === 'es' ? 'is-active' : ''
+      aria-current=__lang === 'es' ? 'true' : false
+      title='Español') ES
+    span.lang-switch__sep(aria-hidden='true') |
+    a.lang-switch__link(
+      translate='no'
+      href=__urls.en
+      hreflang='en'
+      lang='en'
+      class=__lang === 'en' ? 'is-active' : ''
+      aria-current=__lang === 'en' ? 'true' : false
+      title='English') EN
