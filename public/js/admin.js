@@ -1,7 +1,17 @@
-﻿
+
 ;/* ==== admin-users.js ==== */
 
 'use strict';
+
+// Escapa texto antes de insertarlo como HTML (evita XSS con nombres/emails de usuarios)
+function escapeHtml(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 function formatUserRolesLabel(user){
   if (!user) return 'rol desconocido';
   var roles = Array.isArray(user.roles) && user.roles.length ? user.roles.slice() : [];
@@ -66,7 +76,7 @@ document.addEventListener('DOMContentLoaded', function(){
       if (!val) { a.style.display='none'; toggleSubmit(false); return; }
       var data = await lookup(val);
       if (data && data.exists && data.user){
-        a.innerHTML = 'Este correo ya está registrado: <b>' + (data.user.name || 'Usuario') + '</b> (' + formatUserRolesLabel(data.user) + ')';
+        a.innerHTML = 'Este correo ya está registrado: <b>' + escapeHtml(data.user.name || 'Usuario') + '</b> (' + formatUserRolesLabel(data.user) + ')';
         a.style.display = '';
         toggleSubmit(true);
       } else {
@@ -86,7 +96,7 @@ document.addEventListener('DOMContentLoaded', function(){
       var email = (emailEl && emailEl.value || '').trim();
       if (!email) return;
       var data = await lookup(email);
-      if (data && data.exists){ e.preventDefault(); ensureAlert(); alertEl.innerHTML = 'Este correo ya está registrado: <b>' + (data.user && data.user.name || 'Usuario') + '</b> (' + formatUserRolesLabel(data.user) + ')'; alertEl.style.display=''; toggleSubmit(true); }
+      if (data && data.exists){ e.preventDefault(); ensureAlert(); alertEl.innerHTML = 'Este correo ya está registrado: <b>' + escapeHtml(data.user && data.user.name || 'Usuario') + '</b> (' + formatUserRolesLabel(data.user) + ')'; alertEl.style.display=''; toggleSubmit(true); }
     });
   })();
 
@@ -130,7 +140,7 @@ document.addEventListener('DOMContentLoaded', function(){
       if (!email){ a.style.display='none'; toggleSubmit(modalEl, false); return; }
       var data = await lookup(email);
       if (data && data.exists && data.user && String(data.user._id) !== String(currentId)){
-        a.innerHTML = 'Este correo ya está registrado: <b>' + (data.user.name || 'Usuario') + '</b> (' + formatUserRolesLabel(data.user) + ')';
+        a.innerHTML = 'Este correo ya está registrado: <b>' + escapeHtml(data.user.name || 'Usuario') + '</b> (' + formatUserRolesLabel(data.user) + ')';
         a.style.display = '';
         toggleSubmit(modalEl, true);
       } else {
@@ -260,7 +270,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var hidden = container.querySelector('input[name="artist"]');
     var selectedBox = container.querySelector('.admin-artworks-artist-selected');
     function clearList(){ if (list){ list.innerHTML=''; list.style.display='none'; } }
-    function selectArtist(u){ if (!hidden) return; hidden.value = u._id; if (selectedBox){ selectedBox.innerHTML = '<span class="badge text-bg-light">' + (u.name||u.email) + ' &middot; ' + (u.email||'') + '</span>'; } if (input) input.value = ''; clearList(); }
+    function selectArtist(u){ if (!hidden) return; hidden.value = u._id; if (selectedBox){ selectedBox.innerHTML = '<span class="badge text-bg-light">' + escapeHtml(u.name||u.email) + ' &middot; ' + escapeHtml(u.email||'') + '</span>'; } if (input) input.value = ''; clearList(); }
     var lastController = null;
     function search(q){
       if (!q || q.length < 2) { clearList(); return; }
@@ -272,7 +282,7 @@ document.addEventListener('DOMContentLoaded', function () {
       fetch(url, options).then(function(res){ if(!res.ok) throw new Error('search failed'); return res.json(); }).then(function(data){
         var users = (data && data.data && data.data.users) || [];
         if (!Array.isArray(users) || users.length === 0) { clearList(); return; }
-        list.innerHTML = users.map(function(u){ return '<button type="button" class="list-group-item list-group-item-action" data-id="'+u._id+'" data-name="'+(u.name||'')+'" data-email="'+(u.email||'')+'">' + (u.name || u.email) + (u.email ? ' <small class="text-muted">&middot; ' + u.email + '</small>' : '') + '</button>'; }).join('');
+        list.innerHTML = users.map(function(u){ return '<button type="button" class="list-group-item list-group-item-action" data-id="'+u._id+'" data-name="'+escapeHtml(u.name||'')+'" data-email="'+escapeHtml(u.email||'')+'">' + escapeHtml(u.name || u.email) + (u.email ? ' <small class="text-muted">&middot; ' + escapeHtml(u.email) + '</small>' : '') + '</button>'; }).join('');
         list.style.display = 'block';
       }).catch(function(err){ console.error(err); clearList(); });
     }
