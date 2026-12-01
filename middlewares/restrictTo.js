@@ -12,7 +12,10 @@ module.exports = (...roles) => {
       const message = 'No tienes permiso para esta acción';
 
       if (wantsHtml) {
-        return res.status(403).render('public/unauthorized', { title: 'Acceso no autorizado', message });
+        return res.status(403).render('public/error/index', {
+          title: 'Access denied',
+          msg: "You don't have permission to view this page."
+        });
       }
       return res.status(403).json({ message });
     } catch (e) {
