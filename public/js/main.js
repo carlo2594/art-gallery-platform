@@ -1569,7 +1569,7 @@ document.addEventListener('DOMContentLoaded', function(){
       destroyAdminAvatarCropper(modalEl);
       if (!file) return;
       if (typeof Cropper !== 'function') {
-        if (window.showAdminToast) showAdminToast('La herramienta de recorte no se carg? correctamente. Recarga la p?gina.', 'warning');
+        if (window.showAdminToast) showAdminToast('La herramienta de recorte no se cargó correctamente. Recarga la página.', 'warning');
         return;
       }
       const wrapper = modalEl.querySelector('.admin-users-avatar-cropper-wrapper');

@@ -1260,7 +1260,7 @@ exports.getArtistCreateArtworkWizard = catchAsync(async (req, res, next) => {
   }
   if (!hasRole(currentUser, 'artist')) {
     return res.status(403).render('public/auth/unauthorized', {
-      title: 'Acceso no autorizado � Galer�a del Ox',
+      title: 'Acceso no autorizado · Galería del Ox',
       message: 'Debes ser artista para crear una obra.'
     });
   }

@@ -1,14 +1,17 @@
 ﻿//- views/layouts/admin.pug
+include ./_langSwitch.pug
 doctype html
-html(lang='es')
+html(lang=(typeof lang !== 'undefined' && lang) ? lang : 'es' data-i18n-v=(typeof i18nVersion !== 'undefined' ? i18nVersion : ''))
   head
     meta(charset='utf-8')
     meta(name='viewport', content='width=device-width, initial-scale=1')
-    title #{title ? title + ' · Admin · Ox Gallery' : 'Admin · Ox Gallery'}
+    title #{title ? title + ' · Admin · Galería del Ox' : 'Admin · Galería del Ox'}
     link(rel='stylesheet', href='/bootstrap/css/bootstrap.min.css')
     link(rel='stylesheet', href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css')
     link(rel='stylesheet', href='/css/style.css')
     link(rel='stylesheet', href='https://unpkg.com/cropperjs@1.6.1/dist/cropper.min.css')
+    //- Idioma: traduce el texto que agregan los scripts (toasts, modales, confirmaciones)
+    script(src='/js/i18n.js?v=' + (typeof i18nVersion !== 'undefined' ? i18nVersion : ''))
     //- Cargar axios y shim temprano para que inline scripts lo usen
     script(src='https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js')
     script(src='/js/http.js')
@@ -17,38 +20,39 @@ html(lang='es')
       //- Sidebar
       aside.admin-sidebar.d-flex.flex-column.flex-shrink-0.p-3
         a.d-flex.align-items-center.mb-3.mb-md-0.me-md-auto.text-decoration-none(href='/')
-          img.logo-navbar.me-2(src='/Logos/GOX_LOGO_06.png', alt='Ox Gallery', width='32', height='32')
-          span.fs-5.fw-bold.text-uppercase Ox Gallery
+          img.logo-navbar.me-2(src='/Logos/GOX_LOGO_06.png', alt='Galería del Ox', width='32', height='32')
+          span.fs-5.fw-bold.text-uppercase Galería del Ox
         hr
         ul.nav.nav-pills.flex-column.mb-auto
           li.nav-item.mb-2
             a.nav-link.admin-nav-link(href='/admin' aria-current='page')
               i.fas.fa-house.me-2
-              | Start
+              | Inicio
           li.mb-2
             a.nav-link.admin-nav-link(href='/admin/users?role=artist')
               i.fas.fa-user.me-2
-              | Artists
+              | Artistas
           li.mb-2
             a.nav-link.admin-nav-link(href='/admin/collectors')
               i.fas.fa-users.me-2
-              | Collectors
+              | Coleccionistas
           li.mb-2
             a.nav-link.admin-nav-link(href='/admin/artist-applications')
               i.fas.fa-id-card.me-2
-              | Artist requests
+              | Solicitudes artistas
           li.mb-2
             a.nav-link.admin-nav-link(href='/admin/artworks')
               i.fas.fa-image.me-2
-              | Artworks
+              | Obras
           li.mb-2
             a.nav-link.admin-nav-link(href='/admin/exhibitions')
               i.fas.fa-landmark.me-2
-              | Exhibitions
+              | Exposiciones
         hr
-        a.btn.btn-outline-primary.ox-back-btn.w-100.mt-auto(href='/' aria-label='Return')
+        +langSwitch('justify-content-center mb-3 mt-auto')
+        a.btn.btn-outline-primary.ox-back-btn.w-100(href='/' aria-label='Volver')
           i.fas.fa-arrow-left.me-2
-          | Return
+          | Volver
 
       //- Main content
       main.admin-main.flex-grow-1.p-4
@@ -73,7 +77,9 @@ html(lang='es')
           var btn = modal.querySelector('.confirm-delete-submit');
           if(!btn) return;
           var val = (input.value||'').trim();
-          btn.disabled = (val !== must);
+          // Acepta la palabra en el idioma mostrado (ELIMINAR / DELETE)
+          var shown = window.oxT ? window.oxT(must) : must;
+          btn.disabled = !(val === must || val === shown);
         });
         document.addEventListener('click', function(e){
           var btn = e.target.closest && e.target.closest('.confirm-delete-submit');
@@ -83,19 +89,19 @@ html(lang='es')
           var action = modal.getAttribute('data-action');
           var method = (modal.getAttribute('data-method')||'DELETE').toUpperCase();
           if(!action) return;
-          var old = btn.textContent; btn.disabled = true; btn.textContent = 'Eliminating...';
+          var old = btn.textContent; btn.disabled = true; btn.textContent = 'Eliminando...';
           var opts = { method: method, credentials: 'include' };
           fetch(action, opts).then(function(res){
             if(!res.ok) return res.json().catch(function(){ return {}; }).then(function(d){ throw new Error(d.message || (d.error && (d.error.message || d.error.code)) || 'Error'); });
             return res.json().catch(function(){ return {}; });
           }).then(function(){
-            if (window.showAdminToast) showAdminToast('Deleted', 'success');
+            if (window.showAdminToast) showAdminToast('Eliminado', 'success');
             try {
               var sel = modal.getAttribute('data-remove-selector');
               if (sel) { var el = document.querySelector(sel); if (el) el.remove(); }
               if (window.bootstrap && bootstrap.Modal) bootstrap.Modal.getOrCreateInstance(modal).hide();
             } catch(_){ }
-          }).catch(function(err){ console.error(err); if (window.showAdminToast) showAdminToast(err && err.message || 'Could not delete', 'danger'); })
+          }).catch(function(err){ console.error(err); if (window.showAdminToast) showAdminToast(err && err.message || 'No se pudo eliminar', 'danger'); })
           .finally(function(){ btn.disabled = false; btn.textContent = old; });
         });
       })();
@@ -134,13 +140,13 @@ html(lang='es')
           e.preventDefault();
           var id = btn.getAttribute('data-user-id');
           if(!id) return;
-          if(!confirm('Reset password for this user?')) return;
+          if(!confirm('¿Resetear contraseña para este usuario?')) return;
           var old = btn.textContent;
           btn.disabled = true; btn.classList.add('disabled'); btn.textContent = 'Reseteando...';
           var done = function(){ btn.disabled=false; btn.classList.remove('disabled'); btn.textContent = old; };
           var url = '/api/v1/users/' + encodeURIComponent(id) + '/reset-password';
           var success = function(){
-            if (window.showAdminToast) showAdminToast('Password reset.','success');
+            if (window.showAdminToast) showAdminToast('Contraseña reseteada.','success');
             var modalEl = btn.closest && btn.closest('.modal');
             if (modalEl && window.bootstrap && bootstrap.Modal) bootstrap.Modal.getOrCreateInstance(modalEl).hide();
           };
@@ -165,16 +171,16 @@ html(lang='es')
             if (window.showAdminToast) showAdminToast(msg, 'warning'); else alert(msg);
             return;
           }
-          if(!confirm('Save selected roles for this user?')) return;
+          if(!confirm('¿Guardar los roles seleccionados para este usuario?')) return;
           var old = btn.textContent;
-          btn.disabled = true; btn.classList.add('disabled'); btn.textContent = 'Saving...';
+          btn.disabled = true; btn.classList.add('disabled'); btn.textContent = 'Guardando...';
           var done = function(){ btn.disabled=false; btn.classList.remove('disabled'); btn.textContent = old; };
           var url = '/api/v1/users/' + encodeURIComponent(id) + '/role';
           var success = function(){
-            if (window.showAdminToast) showAdminToast('Roles updated', 'success');
+            if (window.showAdminToast) showAdminToast('Roles actualizados', 'success');
             if (modalEl && window.bootstrap && bootstrap.Modal) bootstrap.Modal.getOrCreateInstance(modalEl).hide();
           };
-          var failure = function(){ if (window.showAdminToast) showAdminToast('Could not update roles','danger'); };
+          var failure = function(){ if (window.showAdminToast) showAdminToast('No se pudieron actualizar los roles','danger'); };
           var payload = { roles: roles };
           if (window.axios) {
             axios.patch(url, payload).then(function(){ success(); }).catch(function(err){ console.error(err); failure(); }).finally(done);
@@ -198,14 +204,14 @@ html(lang='es')
           var id = btn.getAttribute('data-user-id');
           var action = btn.getAttribute('data-action'); // 'deactivate' | 'reactivate'
           if(!id || !action) return;
-          var confirmMsg = action === 'deactivate' ?'Deactivate this account?': 'Reactivate this account?';
+          var confirmMsg = action === 'deactivate' ? '¿Desactivar esta cuenta?' : '¿Reactivar esta cuenta?';
           if(!confirm(confirmMsg)) return;
           var old = btn.textContent;
-          btn.disabled = true; btn.classList.add('disabled'); btn.textContent = 'Updating...';
+          btn.disabled = true; btn.classList.add('disabled'); btn.textContent = 'Actualizando...';
           var done = function(){ btn.disabled=false; btn.classList.remove('disabled'); btn.textContent = old; };
           var url = '/api/v1/users/' + encodeURIComponent(id) + '/' + (action === 'deactivate' ? 'deactivate' : 'reactivate');
           var success = function(){
-            if (window.showAdminToast) showAdminToast('Updated status','success');
+            if (window.showAdminToast) showAdminToast('Estado actualizado','success');
             var modalEl = btn.closest && btn.closest('.modal');
             if (modalEl && window.bootstrap && bootstrap.Modal) bootstrap.Modal.getOrCreateInstance(modalEl).hide();
             var row = btn.closest && btn.closest('tr');
@@ -214,21 +220,21 @@ html(lang='es')
             if (badge) {
               badge.classList.remove('text-bg-success','text-bg-secondary');
               badge.classList.add(isDeactivate ? 'text-bg-secondary' : 'text-bg-success');
-              badge.textContent = isDeactivate ? 'Idle' : 'Asset';
+              badge.textContent = isDeactivate ? 'Inactivo' : 'Activo';
             }
             if (isDeactivate) {
               btn.setAttribute('data-action','reactivate');
               btn.classList.remove('btn-outline-secondary');
               btn.classList.add('btn-success');
-              btn.innerText = 'Reactivate account';
+              btn.innerText = 'Reactivar cuenta';
             } else {
               btn.setAttribute('data-action','deactivate');
               btn.classList.remove('btn-success');
               btn.classList.add('btn-outline-secondary');
-              btn.innerText = 'Deactivate account';
+              btn.innerText = 'Desactivar cuenta';
             }
           };
-          var failure = function(){ if (window.showAdminToast) showAdminToast('Could not update status','danger');};
+          var failure = function(){ if (window.showAdminToast) showAdminToast('No se pudo actualizar el estado','danger'); };
           if (window.axios) {
             axios.patch(url).then(function(){ success(); }).catch(function(err){ console.error(err); failure(); }).finally(done);
           } else {

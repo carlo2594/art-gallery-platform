@@ -1,16 +1,18 @@
 //- views/layouts/public.pug
+include ./_langSwitch.pug
 doctype html
-html.no-js(lang='en')
+- const __pageLang = (typeof lang !== 'undefined' && lang) ? lang : 'es'
+html.no-js(lang=__pageLang data-i18n-v=(typeof i18nVersion !== 'undefined' ? i18nVersion : ''))
   head
-    title #{title || 'Ox Gallery'}
+    title #{title || 'Galería del Ox'}
     meta(charset='utf-8')
     meta(http-equiv='X-UA-Compatible' content='IE=edge,chrome=1')
     meta(name='viewport' content='width=device-width, initial-scale=1')
 
     //- SEO base
-    - var __siteName = 'Ox Gallery'
+    - var __siteName = 'Galería del Ox'
     - var __metaTitle = (typeof metaTitle !== 'undefined' && metaTitle) ? metaTitle : (title || __siteName)
-    - var __defaultDesc = 'Ox Gallery: a living space of inspiration, expression and connection. Original art, exhibitions and community.'
+    - var __defaultDesc = 'Galería del Ox: un espacio vivo de inspiración, expresión y conexión. Arte original, exposiciones y comunidad.'
     - var __metaDescription = (typeof metaDescription !== 'undefined' && metaDescription) ? metaDescription : __defaultDesc
     meta(name='description' content=__metaDescription)
 
@@ -31,6 +33,9 @@ html.no-js(lang='en')
 
     //- Modernizr
     script(src='/js/modernizr.custom.js')
+
+    //- Idioma: traduce el texto que agregan los scripts (toasts, modales, confirmaciones)
+    script(src='/js/i18n.js?v=' + (typeof i18nVersion !== 'undefined' ? i18nVersion : ''))
 
     //- Cargar axios y shim temprano para que inline scripts lo usen
     script(src='https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js')
@@ -53,7 +58,8 @@ html.no-js(lang='en')
     meta(property='og:url' content=__metaUrl)
     meta(property='og:type' content=__metaType)
     meta(property='og:site_name' content=__siteName)
-    meta(property='og:locale' content='en_US')
+    meta(property='og:locale' content=__pageLang === 'en' ? 'en_US' : 'es_ES')
+    meta(property='og:locale:alternate' content=__pageLang === 'en' ? 'es_ES' : 'en_US')
 
     meta(name='twitter:card' content='summary_large_image')
     meta(name='twitter:title' content=__metaTitle)
@@ -70,16 +76,16 @@ html.no-js(lang='en')
     if !hideGlobalOverlay
       #page-loading-overlay.page-loading-overlay
         .loading-spinner
-        .loading-text Loading…
+        .loading-text Cargando…
 
     if !hideNavbar
       //- Navbar: Expande a partir de lg (colapsa < 992px)
-      nav.navbar.navbar-expand-xxl.main-navbar(aria-label='Primary navigation')
+      nav.navbar.navbar-expand-xxl.main-navbar(aria-label='Navbar principal')
         .container-fluid.navbar-container
           //- Marca (logo + título)
           a.navbar-brand.d-flex.align-items-center.navbar-logo-link.order-1(href='/')
-            img.logo-navbar(src='/Logos/GOX_LOGO_06.png' alt='Ox Gallery')
-            h1.ms-1.text-uppercase.fw-bold.navbar-title Ox Gallery
+            img.logo-navbar(src='/Logos/GOX_LOGO_06.png' alt='Galería del Ox')
+            h1.ms-1.text-uppercase.fw-bold.navbar-title Galería del Ox
 
           //- Contenido colapsable (buscador + links)
           .collapse.navbar-collapse#navbarsExample05.text-center.order-3.order-lg-2
@@ -88,38 +94,39 @@ html.no-js(lang='en')
               action='/search'
               method='GET'
               role='search'
-              aria-label='Search')
+              aria-label='Buscar')
               input.form-control.searchbar-input(
                 type='search'
                 name='q'
-                placeholder='Search'
-                aria-label='Search')
+                placeholder='Buscar'
+                aria-label='Buscar')
 
             //- Links principales — centrados en mobile, a la derecha en desktop
             ul.navbar-nav.navbar-links.mx-auto.mx-lg-0.ms-lg-auto.mb-2.mb-lg-0.fs-5
               li.nav-item
-                a.nav-link.me-lg-3(href='/artworks') Artworks
+                a.nav-link.me-lg-3(href='/artworks') Obras
               li.nav-item
-                a.nav-link.me-lg-3(href='/artists') Artists
+                a.nav-link.me-lg-3(href='/artists') Artistas
               li.nav-item
-                a.nav-link.me-lg-3(href='/exhibitions') Exhibitions
+                a.nav-link.me-lg-3(href='/exhibitions') Exposiciones
 
               if currentUserIsArtist
                 li.nav-item
-                  a.nav-link.me-lg-3(href='/artists/panel' aria-label='Artist dashboard') Artist dashboard
+                  a.nav-link.me-lg-3(href='/artists/panel' aria-label='Panel de artista') Panel de artista
 
               if currentUser
                 li.nav-item
-                  a.nav-link.me-lg-3(href='/activity') My Activity
+                  a.nav-link.me-lg-3(href='/activity') Actividad
 
               if !currentUser
                 li.nav-item
-                  a.nav-link(href='/login' aria-label='Log in') Log in
+                  a.nav-link(href='/login' aria-label='Iniciar sesión') Iniciar sesión
                 li.nav-item
-                  a.nav-link.nav-link-registrarse(href='/signup' aria-label='Sign up') Sign up
+                  a.nav-link.nav-link-registrarse(href='/signup' aria-label='Registrarse') Registrarse
 
           //- Iconos (avatar + hamburguesa) agrupados a la derecha
           .navbar-icons.d-flex.align-items-center.ms-auto.order-2.order-lg-3
+            +langSwitch('me-2')
             if currentUser
               //- Desktop: dropdown clásico
               .dropdown.d-none.d-xxl-block
@@ -128,11 +135,11 @@ html.no-js(lang='en')
                   role='button'
                   data-bs-toggle='dropdown'
                   aria-expanded='false'
-                  aria-label='User menu')
+                  aria-label='Menú de usuario')
                   if currentUser && currentUser.profileImage
                     img.nav-user-avatar-img.rounded-circle(
                       src=currentUser.profileImage
-                      alt=currentUser.name || 'Profile photo'
+                      alt=currentUser.name || 'Foto de perfil'
                       width='40'
                       height='40'
                       loading='lazy'
@@ -144,17 +151,17 @@ html.no-js(lang='en')
                   li
                     a.dropdown-item.nav-user-menu-link.mb-2(
                       href='/edit-profile'
-                      aria-label='Edit account') Edit account
+                      aria-label='Editar cuenta') Editar cuenta
                   if currentUserIsAdmin
                     li
                       a.dropdown-item.nav-user-menu-link.mb-2(
                         href='/admin'
-                        aria-label='Admin dashboard') Admin dashboard
+                        aria-label='Panel de administrador') Panel de administrador
                   li
                     hr.dropdown-divider.my-2
                   li
                     form(action='/api/v1/auth/logout' method='POST')
-                      button.dropdown-item(type='submit' aria-label='Sign out') Sign out
+                      button.dropdown-item(type='submit' aria-label='Cerrar sesión') Cerrar sesión
 
               //- Mobile: menú tipo hamburguesa con las opciones de usuario
               button.nav-link.nav-user-avatar.nav-user-avatar-btn.d-flex.d-xxl-none.border-0.bg-transparent.p-0#userMenuMobileToggle(
@@ -163,11 +170,11 @@ html.no-js(lang='en')
                 data-bs-target='#navUserMobile'
                 aria-controls='navUserMobile'
                 aria-expanded='false'
-                aria-label='User menu')
+                aria-label='Menú de usuario')
                 if currentUser && currentUser.profileImage
                   img.nav-user-avatar-img.rounded-circle(
                     src=currentUser.profileImage
-                    alt=currentUser.name || 'Profile photo'
+                    alt=currentUser.name || 'Foto de perfil'
                     width='40'
                     height='40'
                     loading='lazy'
@@ -183,7 +190,7 @@ html.no-js(lang='en')
               data-bs-target='#navbarsExample05'
               aria-controls='navbarsExample05'
               aria-expanded='false'
-              aria-label='Open menu')
+              aria-label='Abrir menú')
               span.navbar-toggler-icon
 
       //- Menú de usuario mobile (estilo hamburguesa)
@@ -193,17 +200,20 @@ html.no-js(lang='en')
             li.nav-item
               a.nav-link.nav-user-menu-link(
                 href='/edit-profile'
-                aria-label='Edit account') Edit account
+                aria-label='Editar cuenta') Editar cuenta
             if currentUserIsAdmin
               li.nav-item
                 a.nav-link.nav-user-menu-link(
                   href='/admin'
-                  aria-label='Admin dashboard') Admin dashboard
+                  aria-label='Panel de administrador') Panel de administrador
             li.nav-item.mt-2
               form(action='/api/v1/auth/logout' method='POST')
                 button.btn.btn-outline-danger.nav-user-logout-btn(
                   type='submit'
-                  aria-label='Log out') Log out
+                  aria-label='Cerrar sesión') Cerrar sesión
+
+    if hideNavbar
+      +langSwitch('lang-switch--floating')
 
     .main-content
       block content
@@ -213,84 +223,84 @@ html.no-js(lang='en')
       #navMainOverlay.lightbox.nav-overlay(
         role='dialog'
         aria-modal='true'
-        aria-label='Navigation menu')
+        aria-label='Menú de navegación')
         button.lightbox__close.nav-overlay__close(
           type='button'
-          aria-label='Close navigation menu')
+          aria-label='Cerrar menú de navegación')
           svg(viewBox='0 0 24 24' fill='none' aria-hidden='true')
             path(
               d='M18.3 5.7a1 1 0 0 1 0 1.4L13.4 12l4.9 4.9a1 1 0 1 1-1.4 1.4L12 13.4l-4.9 4.9a1 1 0 0 1-1.4-1.4l4.9-4.9-4.9-4.9A1 1 0 1 1 7.1 4.3L12 9.2l4.9-4.9a1 1 0 0 1 1.4 0Z'
               fill='currentColor')
-          span.sr-only Close
+          span.sr-only Cerrar
         .lightbox__inner.nav-overlay__inner
           .nav-overlay__content
             form.nav-overlay__search-form(
               action='/search'
               method='GET'
               role='search'
-              aria-label='Search')
+              aria-label='Buscar')
               input.form-control.nav-overlay__search-input(
                 type='search'
                 name='q'
-                placeholder='Search'
-                aria-label='Search')
+                placeholder='Buscar'
+                aria-label='Buscar')
             ul.nav-overlay__list
               li
-                a.nav-overlay__link(href='/artworks') Artworks
+                a.nav-overlay__link(href='/artworks') Obras
               li
-                a.nav-overlay__link(href='/artists') Artists
+                a.nav-overlay__link(href='/artists') Artistas
               li
-                a.nav-overlay__link(href='/exhibitions') Exhibitions
+                a.nav-overlay__link(href='/exhibitions') Exposiciones
               if currentUserIsArtist
                 li
                   a.nav-overlay__link(
                     href='/artists/panel'
-                    aria-label='Artist dashboard') Artist dashboard
+                    aria-label='Panel de artista') Panel de artista
               if currentUser
                 li
                   a.nav-overlay__link(
                     href='/activity'
-                    aria-label='Recent activity') My Activity
+                    aria-label='Actividad reciente') Actividad
               if !currentUser
                 li
                   a.nav-overlay__link(
                     href='/login'
-                    aria-label='Log in') Log in
+                    aria-label='Iniciar sesión') Iniciar sesión
                 li
                   a.nav-overlay__link(
                     href='/signup'
-                    aria-label='Sign up') Sign up
+                    aria-label='Registrarse') Registrarse
 
       if currentUser
         #navUserOverlay.lightbox.nav-overlay(
           role='dialog'
           aria-modal='true'
-          aria-label='User menu')
+          aria-label='Menú de usuario')
           button.lightbox__close.nav-overlay__close(
             type='button'
-            aria-label='Close user menu')
+            aria-label='Cerrar menú de usuario')
             svg(viewBox='0 0 24 24' fill='none' aria-hidden='true')
               path(
                 d='M18.3 5.7a1 1 0 0 1 0 1.4L13.4 12l4.9 4.9a1 1 0 1 1-1.4 1.4L12 13.4l-4.9 4.9a1 1 0 0 1-1.4-1.4l4.9-4.9-4.9-4.9A1 1 0 1 1 7.1 4.3L12 9.2l4.9-4.9a1 1 0 0 1 1.4 0Z'
                 fill='currentColor')
-            span.sr-only Close
+            span.sr-only Cerrar
           .lightbox__inner.nav-overlay__inner
             .nav-overlay__content
               ul.nav-overlay__list
                 li
                   a.nav-overlay__link(
                     href='/edit-profile'
-                    aria-label='Edit account') Edit account
+                    aria-label='Editar cuenta') Editar cuenta
                 if currentUserIsAdmin
                   li
                     a.nav-overlay__link(
                       href='/admin'
-                      aria-label='Admin dashboard') Admin dashboard
+                      aria-label='Panel de administrador') Panel de administrador
                 li
                   form(action='/api/v1/auth/logout' method='POST')
                     button.btn.btn-outline-danger.nav-user-logout-btn(
                       type='submit'
-                      aria-label='Log out') Log out
+                      aria-label='Cerrar sesión') Cerrar sesión
 
     //- Footer opcional
     if !hideFooter

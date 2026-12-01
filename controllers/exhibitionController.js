@@ -121,47 +121,47 @@ exports.addArtwork = catchAsync(async (req, res, next) => {
   const { id } = req.params;
   const { artworkId } = req.body;
   if (!isValidObjectId(id) || !isValidObjectId(artworkId)) {
-    return next(new AppError('ID invA�lido.', 400));
+    return next(new AppError('ID inválido.', 400));
   }
   const exhibition = await Exhibition.findById(id);
-  if (!exhibition) return next(new AppError('ExposiciA3n no encontrada.', 404));
+  if (!exhibition) return next(new AppError('Exposición no encontrada.', 404));
   const artwork = await Artwork.findById(artworkId);
   if (!artwork) return next(new AppError('Obra no encontrada.', 404));
 
-  // Agrega la obra a la exposiciA3n (sin duplicados)
+  // Agrega la obra a la exposición (sin duplicados)
   exhibition.artworks = arrayUnique([...(exhibition.artworks || []), artworkId]);
   await exhibition.save();
-  // Agrega la exposiciA3n a la obra (sin duplicados)
+  // Agrega la exposición a la obra (sin duplicados)
   artwork.exhibitions = arrayUnique([...(artwork.exhibitions || []), id]);
   await artwork.save();
 
   // Actualiza participantes segun artistas de obras
   try { await syncParticipantsFromArtworks(exhibition); } catch(_){ }
 
-  res.status(200).json({ status: 'success', message: 'Obra agregada a la exposiciA3n.', exhibition });
+  res.status(200).json({ status: 'success', message: 'Obra agregada a la exposición.', exhibition });
 });// PATCH /exhibitions/:id/remove-artwork
 exports.removeArtwork = catchAsync(async (req, res, next) => {
   const { id } = req.params;
   const { artworkId } = req.body;
   if (!isValidObjectId(id) || !isValidObjectId(artworkId)) {
-    return next(new AppError('ID invA�lido.', 400));
+    return next(new AppError('ID inválido.', 400));
   }
   const exhibition = await Exhibition.findById(id);
-  if (!exhibition) return next(new AppError('ExposiciA3n no encontrada.', 404));
+  if (!exhibition) return next(new AppError('Exposición no encontrada.', 404));
   const artwork = await Artwork.findById(artworkId);
   if (!artwork) return next(new AppError('Obra no encontrada.', 404));
 
-  // Quita la obra de la exposiciA3n
+  // Quita la obra de la exposición
   exhibition.artworks = (exhibition.artworks || []).filter(a => String(a) !== String(artworkId));
   await exhibition.save();
-  // Quita la exposiciA3n de la obra
+  // Quita la exposición de la obra
   artwork.exhibitions = (artwork.exhibitions || []).filter(e => String(e) !== String(id));
   await artwork.save();
 
   // Actualiza participantes segun artistas de obras
   try { await syncParticipantsFromArtworks(exhibition); } catch(_){ }
 
-  res.status(200).json({ status: 'success', message: 'Obra removida de la exposiciA3n.', exhibition });
+  res.status(200).json({ status: 'success', message: 'Obra removida de la exposición.', exhibition });
 });
 
 

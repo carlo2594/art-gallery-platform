@@ -7,7 +7,7 @@ block content
       .row
         .col-md-6
           dl
-            dt Mail
+            dt Correo
             dd= user.email
             dt Roles
             dd
@@ -17,14 +17,14 @@ block content
                   - const badgeClass = roleValue === 'admin' ? 'text-bg-danger' : (roleValue === 'artist' ? 'text-bg-success' : 'text-bg-secondary')
                   span.badge.me-1.text-uppercase(class=badgeClass)= roleValue
               else
-                span.text-muted -- No roles --
-            dt Asset
-            dd= (user.active === false ? 'No' : 'Yes')
-            dt Created
+                span.text-muted -- Sin roles --
+            dt Activo
+            dd= (user.active === false ? 'No' : 'Sí')
+            dt Creado
             dd= new Date(user.createdAt).toLocaleDateString('es-ES')
         .col-md-6
           if user.profileImage
-            img.img-fluid.rounded(src=user.profileImage alt='profile photo')
+            img.img-fluid.rounded(src=user.profileImage alt='Foto de perfil')
     else
-      .alert.alert-warning User not found
+      .alert.alert-warning Usuario no encontrado
 

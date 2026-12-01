@@ -1,4 +1,6 @@
-extends /layouts/public
+﻿extends /layouts/public
+- var hideNavbar = true
+- var hideFooter = true
 
 block headExtra
 
@@ -19,12 +21,12 @@ block content
                   if __returnTo
                     input(type="hidden", name="next", value=__returnTo)
                   a.navbar-brand.d-flex.align-items-center.navbar-logo-link.mb-4(href="/")
-                    img.logo-navbar(src="/Logos/GOX_LOGO_06.png" alt="Ox Gallery")
-                    h1.ms-1.text-uppercase.fw-bold.navbar-title Ox Gallery
+                    img.logo-navbar(src="/Logos/GOX_LOGO_06.png" alt="Galer&iacute;a del Ox")
+                    h1.ms-1.text-uppercase.fw-bold.navbar-title Galer&iacute;a del Ox
                   if mode === 'signUp'
-                    h1.h3.mb-3.fw-normal.mb-3.login-signin-title Register
+                    h1.h3.mb-3.fw-normal.mb-3.login-signin-title Registrarse
                   else
-                    h1.h3.mb-3.fw-normal.mb-3.login-signin-title Sign in
+                    h1.h3.mb-3.fw-normal.mb-3.login-signin-title Inicia sesi&oacute;n
 
                   if error
                     .alert.alert-danger.mb-3.login-signin-error= error
@@ -33,44 +35,44 @@ block content
 
                   if mode === 'signUp'
                     .form-floating.mb-3.login-signin-field
-                      input.form-control.login-signin-input(type="text", id="floatingName", name="name", placeholder="Full name")
-                      label.login-signin-label(for="floatingName") Full name
+                      input.form-control.login-signin-input(type="text", id="floatingName", name="name", placeholder="Nombre completo")
+                      label.login-signin-label(for="floatingName") Nombre completo
 
                   .form-floating.mb-3.login-signin-field
                     input.form-control.login-signin-input(type="email", id="floatingInput", name="email", placeholder="name@example.com", required)
-                    label.login-signin-label(for="floatingInput") Email
+                    label.login-signin-label(for="floatingInput") Correo electr&oacute;nico
 
                   if mode !== 'signUp'
                     .form-floating.mb-3.login-signin-field.ox-password-reveal
-                      input.form-control.login-signin-input(type="password", id="floatingPassword", name="password", placeholder="Password", required)
-                      label.login-signin-label(for="floatingPassword") Password
-                      button.ox-password-reveal-toggle(type="button", aria-label="Show or hide password", aria-pressed="false", title="Show/hide")
+                      input.form-control.login-signin-input(type="password", id="floatingPassword", name="password", placeholder="Contrase&ntilde;a", required)
+                      label.login-signin-label(for="floatingPassword") Contrase&ntilde;a
+                      button.ox-password-reveal-toggle(type="button", aria-label="Mostrar u ocultar contraseña", aria-pressed="false", title="Mostrar/ocultar")
                         i.fas.fa-eye-slash.ox-password-reveal-icon
 
                     .form-check.text-start.my-3.login-signin-remember
                       input.form-check-input.login-signin-checkbox(type="checkbox", value="remember-me", id="checkDefault", name="remember")
-                      label.form-check-label.login-signin-checkbox-label(for="checkDefault") remember me
+                      label.form-check-label.login-signin-checkbox-label(for="checkDefault") Recu&eacute;rdame
                     .text-center.mt-2.mb-2.login-forgot-container
                       a.login-forgot-page.btn.btn-link.text-decoration-none.fw-semibold(href="/forgot-password")
                         i.fas.fa-unlock-alt.me-2
-                        span Forgot your password?
+                        span &iquest;Olvidaste tu contrase&ntilde;a?
 
                   if mode === 'signUp' && turnstileSiteKey
                     .cf-turnstile.my-3.d-flex.justify-content-center(data-sitekey=turnstileSiteKey, data-theme="light")
                     script(src="https://challenges.cloudflare.com/turnstile/v0/api.js", async, defer)
                   if mode === 'signUp'
-                    button.btn.btn-primary.w-100.py-2.mt-3.mb-3.login-signin-btn(type="submit") Register
+                    button.btn.btn-primary.w-100.py-2.mt-3.mb-3.login-signin-btn(type="submit") Registrarse
                   else
-                    button.btn.btn-primary.w-100.py-2.mt-3.mb-4.login-signin-btn(type="submit") Login
+                    button.btn.btn-primary.w-100.py-2.mt-3.mb-4.login-signin-btn(type="submit") Iniciar sesi&oacute;n
 
                   .d-flex.justify-content-center.mb-3.login-signin-back
                     a.btn.btn-outline-primary.ox-back-btn.login-signin-back-link(href="/")
                       i.fas.fa-arrow-left.me-2
-                      | Return
+                      | Volver
 
-                  p.mt-5.mb-3.text-body-secondary.text-center.login-signin-copyright &copy; 2025 Ox Gallery
+                  p.mt-5.mb-3.text-body-secondary.text-center.login-signin-copyright &copy; 2025 Galer&iacute;a del Ox
 
       .col-auto.d-none.d-lg-block.p-0.login-signin-img-col
         picture
           source(srcset="/img/loginSignUp.webp" type="image/webp")
-          img.login-signin-side-img.login-signin-artwork(src="/img/loginSignUp.jpg" alt="Night Wisdom")
+          img.login-signin-side-img.login-signin-artwork(src="/img/loginSignUp.jpg" alt="Sabidur&iacute;a Nocturna")

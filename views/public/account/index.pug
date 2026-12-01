@@ -8,18 +8,18 @@ block content
     .container.account-page-container
       .row.mb-4.account-page-header-row
         .col.account-page-header-col
-          h1.h3.mb-0.font-title.account-page-title Edit account
-          p.text-muted.account-page-subtitle Update your profile, photo and password.
+          h1.h3.mb-0.font-title.account-page-title Editar cuenta
+          p.text-muted.account-page-subtitle Actualiza tu perfil, foto y contraseña.
 
       #accountAlerts.account-page-alerts
 
       ul.nav.nav-tabs.account-tabs.account-tabs-list(role='tablist')
         li.nav-item.account-tabs-item(role='presentation')
-          button.nav-link.account-tabs-link.active(data-bs-toggle='tab' data-bs-target='#tab-perfil' type='button' role='tab' aria-controls='tab-perfil' aria-selected='true' data-ox-tab='perfil') Profile
+          button.nav-link.account-tabs-link.active(data-bs-toggle='tab' data-bs-target='#tab-perfil' type='button' role='tab' aria-controls='tab-perfil' aria-selected='true' data-ox-tab='perfil') Perfil
         li.nav-item.account-tabs-item(role='presentation')
-          button.nav-link.account-tabs-link(data-bs-toggle='tab' data-bs-target='#tab-foto' type='button' role='tab' aria-controls='tab-foto' aria-selected='false' data-ox-tab='foto') profile photo
+          button.nav-link.account-tabs-link(data-bs-toggle='tab' data-bs-target='#tab-foto' type='button' role='tab' aria-controls='tab-foto' aria-selected='false' data-ox-tab='foto') Foto de perfil
         li.nav-item.account-tabs-item(role='presentation')
-          button.nav-link.account-tabs-link(data-bs-toggle='tab' data-bs-target='#tab-password' type='button' role='tab' aria-controls='tab-password' aria-selected='false' data-ox-tab='password') Change password
+          button.nav-link.account-tabs-link(data-bs-toggle='tab' data-bs-target='#tab-password' type='button' role='tab' aria-controls='tab-password' aria-selected='false' data-ox-tab='password') Cambiar contraseña
 
       .tab-content.mt-4.account-tabs-content
         .tab-pane.account-tab-pane.account-tab-pane--profile.fade.show.active#tab-perfil(role='tabpanel' aria-labelledby='tab-perfil')
@@ -27,226 +27,226 @@ block content
             .row.g-4.account-form-row
               .col-12.col-lg-6.account-form-column
                 .mb-3.account-form-group
-                  label.form-label.account-form-label(for='firstName') Name
+                  label.form-label.account-form-label(for='firstName') Nombre
                   input#firstName.form-control.account-form-control(type='text' name='firstName' maxlength='20' value=(currentUser && currentUser.firstName) || '')
                 .mb-3.account-form-group
-                  label.form-label.account-form-label(for='lastName') Surnames
+                  label.form-label.account-form-label(for='lastName') Apellidos
                   input#lastName.form-control.account-form-control(type='text' name='lastName' maxlength='20' value=(currentUser && currentUser.lastName) || '')
                 .mb-3.account-form-group
-                  label.form-label.account-form-label(for='name') Public name (will be displayed)
+                  label.form-label.account-form-label(for='name') Nombre público (se mostrará)
                   input#name.form-control.account-form-control(type='text' name='name' maxlength='20' required value=(currentUser && currentUser.name) || '')
                 .mb-3.account-form-group
                   label.form-label.account-form-label(for='headline') Titular
-                  input#headline.form-control.account-form-control(type='text' name='headline' maxlength='80' placeholder='Visual artist, illustrator, etc.' value=(currentUser && currentUser.headline) || '')
+                  input#headline.form-control.account-form-control(type='text' name='headline' maxlength='80' placeholder='Artista visual, ilustrador, etc.' value=(currentUser && currentUser.headline) || '')
                 .mb-3.account-form-group
                   .d-flex.align-items-center.justify-content-between
-                    label.form-label.account-form-label.mb-0(for='bio') Biography
+                    label.form-label.account-form-label.mb-0(for='bio') Biografía
                     small.text-muted#accountBioCounter 0/400
                   textarea#bio.form-control.account-form-control(name='bio' rows='5' maxlength='400')= (currentUser && currentUser.bio) || ''
                 .mb-3.account-form-group
-                  label.form-label.account-form-label(for='country') Country
+                  label.form-label.account-form-label(for='country') País
                   - var currentCountry = (currentUser && currentUser.country) || 'CR'
                   select#country.form-select.account-form-control(name='country')
-                    option(value='' selected=(currentCountry==='') ? true : false) Select country
-                    option(value='AF' selected=(currentCountry==='AF') ? true : false) Afghanistan
+                    option(value='' selected=(currentCountry==='') ? true : false) Seleccionar país
+                    option(value='AF' selected=(currentCountry==='AF') ? true : false) Afganistán
                     option(value='AL' selected=(currentCountry==='AL') ? true : false) Albania
-                    option(value='DZ' selected=(currentCountry==='DZ') ? true : false) Algeria
+                    option(value='DZ' selected=(currentCountry==='DZ') ? true : false) Argelia
                     option(value='AD' selected=(currentCountry==='AD') ? true : false) Andorra
                     option(value='AO' selected=(currentCountry==='AO') ? true : false) Angola
-                    option(value='AG' selected=(currentCountry==='AG') ? true : false) Antigua and Barbuda
+                    option(value='AG' selected=(currentCountry==='AG') ? true : false) Antigua y Barbuda
                     option(value='AR' selected=(currentCountry==='AR') ? true : false) Argentina
                     option(value='AM' selected=(currentCountry==='AM') ? true : false) Armenia
                     option(value='AU' selected=(currentCountry==='AU') ? true : false) Australia
                     option(value='AT' selected=(currentCountry==='AT') ? true : false) Austria
-                    option(value='AZ' selected=(currentCountry==='AZ') ? true : false) Azerbaijan
+                    option(value='AZ' selected=(currentCountry==='AZ') ? true : false) Azerbaiyán
                     option(value='BS' selected=(currentCountry==='BS') ? true : false) Bahamas
-                    option(value='BH' selected=(currentCountry==='BH') ? true : false) Bahrain
-                    option(value='BD' selected=(currentCountry==='BD') ? true : false) Bangladesh
+                    option(value='BH' selected=(currentCountry==='BH') ? true : false) Baréin
+                    option(value='BD' selected=(currentCountry==='BD') ? true : false) Bangladés
                     option(value='BB' selected=(currentCountry==='BB') ? true : false) Barbados
-                    option(value='BY' selected=(currentCountry==='BY') ? true : false) Belarus
-                    option(value='BE' selected=(currentCountry==='BE') ? true : false) Belgium
-                    option(value='BZ' selected=(currentCountry==='BZ') ? true : false) Belize
-                    option(value='BJ' selected=(currentCountry==='BJ') ? true : false) Benin
-                    option(value='BT' selected=(currentCountry==='BT') ? true : false) Bhutan
+                    option(value='BY' selected=(currentCountry==='BY') ? true : false) Bielorrusia
+                    option(value='BE' selected=(currentCountry==='BE') ? true : false) Bélgica
+                    option(value='BZ' selected=(currentCountry==='BZ') ? true : false) Belice
+                    option(value='BJ' selected=(currentCountry==='BJ') ? true : false) Benín
+                    option(value='BT' selected=(currentCountry==='BT') ? true : false) Bután
                     option(value='BO' selected=(currentCountry==='BO') ? true : false) Bolivia
-                    option(value='BA' selected=(currentCountry==='BA') ? true : false) Bosnia and Herzegovina
-                    option(value='BW' selected=(currentCountry==='BW') ? true : false) Botswana
-                    option(value='BR' selected=(currentCountry==='BR') ? true : false) Brazil
-                    option(value='BN' selected=(currentCountry==='BN') ? true : false) Brunei
+                    option(value='BA' selected=(currentCountry==='BA') ? true : false) Bosnia y Herzegovina
+                    option(value='BW' selected=(currentCountry==='BW') ? true : false) Botsuana
+                    option(value='BR' selected=(currentCountry==='BR') ? true : false) Brasil
+                    option(value='BN' selected=(currentCountry==='BN') ? true : false) Brunéi
                     option(value='BG' selected=(currentCountry==='BG') ? true : false) Bulgaria
                     option(value='BF' selected=(currentCountry==='BF') ? true : false) Burkina Faso
                     option(value='BI' selected=(currentCountry==='BI') ? true : false) Burundi
-                    option(value='CV' selected=(currentCountry==='CV') ? true : false) Cape Verde
-                    option(value='KH' selected=(currentCountry==='KH') ? true : false) Cambodia
-                    option(value='CM' selected=(currentCountry==='CM') ? true : false) Cameroon
-                    option(value='CA' selected=(currentCountry==='CA') ? true : false) Canada
-                    option(value='CF' selected=(currentCountry==='CF') ? true : false) Central African Republic
+                    option(value='CV' selected=(currentCountry==='CV') ? true : false) Cabo Verde
+                    option(value='KH' selected=(currentCountry==='KH') ? true : false) Camboya
+                    option(value='CM' selected=(currentCountry==='CM') ? true : false) Camerún
+                    option(value='CA' selected=(currentCountry==='CA') ? true : false) Canadá
+                    option(value='CF' selected=(currentCountry==='CF') ? true : false) República Centroafricana
                     option(value='TD' selected=(currentCountry==='TD') ? true : false) Chad
                     option(value='CL' selected=(currentCountry==='CL') ? true : false) Chile
                     option(value='CN' selected=(currentCountry==='CN') ? true : false) China
                     option(value='CO' selected=(currentCountry==='CO') ? true : false) Colombia
-                    option(value='KM' selected=(currentCountry==='KM') ? true : false) Comoros
+                    option(value='KM' selected=(currentCountry==='KM') ? true : false) Comoras
                     option(value='CG' selected=(currentCountry==='CG') ? true : false) Congo
-                    option(value='CD' selected=(currentCountry==='CD') ? true : false) Congo (DRC)
+                    option(value='CD' selected=(currentCountry==='CD') ? true : false) Congo (RDC)
                     option(value='CR' selected=(currentCountry==='CR') ? true : false) Costa Rica
-                    option(value='CI' selected=(currentCountry==='CI') ? true : false) Ivory Coast
-                    option(value='HR' selected=(currentCountry==='HR') ? true : false) Croatia
+                    option(value='CI' selected=(currentCountry==='CI') ? true : false) Costa de Marfil
+                    option(value='HR' selected=(currentCountry==='HR') ? true : false) Croacia
                     option(value='CU' selected=(currentCountry==='CU') ? true : false) Cuba
-                    option(value='CY' selected=(currentCountry==='CY') ? true : false) Cyprus
-                    option(value='CZ' selected=(currentCountry==='CZ') ? true : false) Czech Republic
-                    option(value='DK' selected=(currentCountry==='DK') ? true : false) Denmark
-                    option(value='DJ' selected=(currentCountry==='DJ') ? true : false) Djibouti
+                    option(value='CY' selected=(currentCountry==='CY') ? true : false) Chipre
+                    option(value='CZ' selected=(currentCountry==='CZ') ? true : false) República Checa
+                    option(value='DK' selected=(currentCountry==='DK') ? true : false) Dinamarca
+                    option(value='DJ' selected=(currentCountry==='DJ') ? true : false) Yibuti
                     option(value='DM' selected=(currentCountry==='DM') ? true : false) Dominica
-                    option(value='DO' selected=(currentCountry==='DO') ? true : false) Dominican Republic
+                    option(value='DO' selected=(currentCountry==='DO') ? true : false) República Dominicana
                     option(value='EC' selected=(currentCountry==='EC') ? true : false) Ecuador
-                    option(value='EG' selected=(currentCountry==='EG') ? true : false) Egypt
+                    option(value='EG' selected=(currentCountry==='EG') ? true : false) Egipto
                     option(value='SV' selected=(currentCountry==='SV') ? true : false) El Salvador
-                    option(value='GQ' selected=(currentCountry==='GQ') ? true : false) Equatorial Guinea
+                    option(value='GQ' selected=(currentCountry==='GQ') ? true : false) Guinea Ecuatorial
                     option(value='ER' selected=(currentCountry==='ER') ? true : false) Eritrea
                     option(value='EE' selected=(currentCountry==='EE') ? true : false) Estonia
-                    option(value='SZ' selected=(currentCountry==='SZ') ? true : false) Eswatini
-                    option(value='ET' selected=(currentCountry==='ET') ? true : false) Ethiopia
-                    option(value='FJ' selected=(currentCountry==='FJ') ? true : false) Fiji
-                    option(value='FI' selected=(currentCountry==='FI') ? true : false) Finland
-                    option(value='FR' selected=(currentCountry==='FR') ? true : false) France
-                    option(value='GA' selected=(currentCountry==='GA') ? true : false) Gabon
+                    option(value='SZ' selected=(currentCountry==='SZ') ? true : false) Esuatini
+                    option(value='ET' selected=(currentCountry==='ET') ? true : false) Etiopía
+                    option(value='FJ' selected=(currentCountry==='FJ') ? true : false) Fiyi
+                    option(value='FI' selected=(currentCountry==='FI') ? true : false) Finlandia
+                    option(value='FR' selected=(currentCountry==='FR') ? true : false) Francia
+                    option(value='GA' selected=(currentCountry==='GA') ? true : false) Gabón
                     option(value='GM' selected=(currentCountry==='GM') ? true : false) Gambia
                     option(value='GE' selected=(currentCountry==='GE') ? true : false) Georgia
-                    option(value='DE' selected=(currentCountry==='DE') ? true : false) Germany
+                    option(value='DE' selected=(currentCountry==='DE') ? true : false) Alemania
                     option(value='GH' selected=(currentCountry==='GH') ? true : false) Ghana
-                    option(value='GR' selected=(currentCountry==='GR') ? true : false) Greece
-                    option(value='GD' selected=(currentCountry==='GD') ? true : false) Grenada
+                    option(value='GR' selected=(currentCountry==='GR') ? true : false) Grecia
+                    option(value='GD' selected=(currentCountry==='GD') ? true : false) Granada
                     option(value='GT' selected=(currentCountry==='GT') ? true : false) Guatemala
                     option(value='GN' selected=(currentCountry==='GN') ? true : false) Guinea
-                    option(value='GW' selected=(currentCountry==='GW') ? true : false) Guinea-Bissau
+                    option(value='GW' selected=(currentCountry==='GW') ? true : false) Guinea-Bisáu
                     option(value='GY' selected=(currentCountry==='GY') ? true : false) Guyana
-                    option(value='HT' selected=(currentCountry==='HT') ? true : false) Haiti
+                    option(value='HT' selected=(currentCountry==='HT') ? true : false) Haití
                     option(value='HN' selected=(currentCountry==='HN') ? true : false) Honduras
-                    option(value='HU' selected=(currentCountry==='HU') ? true : false) Hungary
-                    option(value='IS' selected=(currentCountry==='IS') ? true : false) Iceland
+                    option(value='HU' selected=(currentCountry==='HU') ? true : false) Hungría
+                    option(value='IS' selected=(currentCountry==='IS') ? true : false) Islandia
                     option(value='IN' selected=(currentCountry==='IN') ? true : false) India
                     option(value='ID' selected=(currentCountry==='ID') ? true : false) Indonesia
-                    option(value='IR' selected=(currentCountry==='IR') ? true : false) Iran
-                    option(value='IQ' selected=(currentCountry==='IQ') ? true : false) Iraq
-                    option(value='IE' selected=(currentCountry==='IE') ? true : false) Ireland
+                    option(value='IR' selected=(currentCountry==='IR') ? true : false) Irán
+                    option(value='IQ' selected=(currentCountry==='IQ') ? true : false) Irak
+                    option(value='IE' selected=(currentCountry==='IE') ? true : false) Irlanda
                     option(value='IL' selected=(currentCountry==='IL') ? true : false) Israel
-                    option(value='IT' selected=(currentCountry==='IT') ? true : false) Italy
+                    option(value='IT' selected=(currentCountry==='IT') ? true : false) Italia
                     option(value='JM' selected=(currentCountry==='JM') ? true : false) Jamaica
-                    option(value='JP' selected=(currentCountry==='JP') ? true : false) Japan
-                    option(value='JO' selected=(currentCountry==='JO') ? true : false) Jordan
-                    option(value='KZ' selected=(currentCountry==='KZ') ? true : false) Kazakhstan
-                    option(value='KE' selected=(currentCountry==='KE') ? true : false) Kenya
+                    option(value='JP' selected=(currentCountry==='JP') ? true : false) Japón
+                    option(value='JO' selected=(currentCountry==='JO') ? true : false) Jordania
+                    option(value='KZ' selected=(currentCountry==='KZ') ? true : false) Kazajistán
+                    option(value='KE' selected=(currentCountry==='KE') ? true : false) Kenia
                     option(value='KI' selected=(currentCountry==='KI') ? true : false) Kiribati
-                    option(value='KP' selected=(currentCountry==='KP') ? true : false) North Korea
-                    option(value='KR' selected=(currentCountry==='KR') ? true : false) South Korea
+                    option(value='KP' selected=(currentCountry==='KP') ? true : false) Corea del Norte
+                    option(value='KR' selected=(currentCountry==='KR') ? true : false) Corea del Sur
                     option(value='KW' selected=(currentCountry==='KW') ? true : false) Kuwait
-                    option(value='KG' selected=(currentCountry==='KG') ? true : false) Kyrgyzstan
+                    option(value='KG' selected=(currentCountry==='KG') ? true : false) Kirguistán
                     option(value='LA' selected=(currentCountry==='LA') ? true : false) Laos
-                    option(value='LV' selected=(currentCountry==='LV') ? true : false) Latvia
-                    option(value='LB' selected=(currentCountry==='LB') ? true : false) Lebanon
-                    option(value='LS' selected=(currentCountry==='LS') ? true : false) Lesotho
+                    option(value='LV' selected=(currentCountry==='LV') ? true : false) Letonia
+                    option(value='LB' selected=(currentCountry==='LB') ? true : false) Líbano
+                    option(value='LS' selected=(currentCountry==='LS') ? true : false) Lesoto
                     option(value='LR' selected=(currentCountry==='LR') ? true : false) Liberia
-                    option(value='LY' selected=(currentCountry==='LY') ? true : false) Libya
+                    option(value='LY' selected=(currentCountry==='LY') ? true : false) Libia
                     option(value='LI' selected=(currentCountry==='LI') ? true : false) Liechtenstein
-                    option(value='LT' selected=(currentCountry==='LT') ? true : false) Lithuania
-                    option(value='LU' selected=(currentCountry==='LU') ? true : false) Luxembourg
+                    option(value='LT' selected=(currentCountry==='LT') ? true : false) Lituania
+                    option(value='LU' selected=(currentCountry==='LU') ? true : false) Luxemburgo
                     option(value='MG' selected=(currentCountry==='MG') ? true : false) Madagascar
-                    option(value='MW' selected=(currentCountry==='MW') ? true : false) Malawi
-                    option(value='MY' selected=(currentCountry==='MY') ? true : false) Malaysia
-                    option(value='MV' selected=(currentCountry==='MV') ? true : false) Maldives
-                    option(value='ML' selected=(currentCountry==='ML') ? true : false) Mali
+                    option(value='MW' selected=(currentCountry==='MW') ? true : false) Malaui
+                    option(value='MY' selected=(currentCountry==='MY') ? true : false) Malasia
+                    option(value='MV' selected=(currentCountry==='MV') ? true : false) Maldivas
+                    option(value='ML' selected=(currentCountry==='ML') ? true : false) Malí
                     option(value='MT' selected=(currentCountry==='MT') ? true : false) Malta
-                    option(value='MH' selected=(currentCountry==='MH') ? true : false) Marshall Islands
+                    option(value='MH' selected=(currentCountry==='MH') ? true : false) Islas Marshall
                     option(value='MR' selected=(currentCountry==='MR') ? true : false) Mauritania
-                    option(value='MU' selected=(currentCountry==='MU') ? true : false) Mauritius
-                    option(value='MX' selected=(currentCountry==='MX') ? true : false) Mexico
+                    option(value='MU' selected=(currentCountry==='MU') ? true : false) Mauricio
+                    option(value='MX' selected=(currentCountry==='MX') ? true : false) México
                     option(value='FM' selected=(currentCountry==='FM') ? true : false) Micronesia
-                    option(value='MD' selected=(currentCountry==='MD') ? true : false) Moldova
-                    option(value='MC' selected=(currentCountry==='MC') ? true : false) Monaco
+                    option(value='MD' selected=(currentCountry==='MD') ? true : false) Moldavia
+                    option(value='MC' selected=(currentCountry==='MC') ? true : false) Mónaco
                     option(value='MN' selected=(currentCountry==='MN') ? true : false) Mongolia
                     option(value='ME' selected=(currentCountry==='ME') ? true : false) Montenegro
-                    option(value='MA' selected=(currentCountry==='MA') ? true : false) Morocco
+                    option(value='MA' selected=(currentCountry==='MA') ? true : false) Marruecos
                     option(value='MZ' selected=(currentCountry==='MZ') ? true : false) Mozambique
                     option(value='MM' selected=(currentCountry==='MM') ? true : false) Myanmar
                     option(value='NA' selected=(currentCountry==='NA') ? true : false) Namibia
                     option(value='NR' selected=(currentCountry==='NR') ? true : false) Nauru
                     option(value='NP' selected=(currentCountry==='NP') ? true : false) Nepal
-                    option(value='NL' selected=(currentCountry==='NL') ? true : false) Netherlands
-                    option(value='NZ' selected=(currentCountry==='NZ') ? true : false) New Zealand
+                    option(value='NL' selected=(currentCountry==='NL') ? true : false) Países Bajos
+                    option(value='NZ' selected=(currentCountry==='NZ') ? true : false) Nueva Zelanda
                     option(value='NI' selected=(currentCountry==='NI') ? true : false) Nicaragua
-                    option(value='NE' selected=(currentCountry==='NE') ? true : false) Niger
+                    option(value='NE' selected=(currentCountry==='NE') ? true : false) Níger
                     option(value='NG' selected=(currentCountry==='NG') ? true : false) Nigeria
-                    option(value='MK' selected=(currentCountry==='MK') ? true : false) North Macedonia
-                    option(value='NO' selected=(currentCountry==='NO') ? true : false) Norway
-                    option(value='OM' selected=(currentCountry==='OM') ? true : false) Oman
-                    option(value='PK' selected=(currentCountry==='PK') ? true : false) Pakistan
-                    option(value='PW' selected=(currentCountry==='PW') ? true : false) Palau
-                    option(value='PS' selected=(currentCountry==='PS') ? true : false) Palestine
-                    option(value='PA' selected=(currentCountry==='PA') ? true : false) Panama
-                    option(value='PG' selected=(currentCountry==='PG') ? true : false) Papua New Guinea
+                    option(value='MK' selected=(currentCountry==='MK') ? true : false) Macedonia del Norte
+                    option(value='NO' selected=(currentCountry==='NO') ? true : false) Noruega
+                    option(value='OM' selected=(currentCountry==='OM') ? true : false) Omán
+                    option(value='PK' selected=(currentCountry==='PK') ? true : false) Pakistán
+                    option(value='PW' selected=(currentCountry==='PW') ? true : false) Palaos
+                    option(value='PS' selected=(currentCountry==='PS') ? true : false) Palestina
+                    option(value='PA' selected=(currentCountry==='PA') ? true : false) Panamá
+                    option(value='PG' selected=(currentCountry==='PG') ? true : false) Papúa Nueva Guinea
                     option(value='PY' selected=(currentCountry==='PY') ? true : false) Paraguay
-                    option(value='PE' selected=(currentCountry==='PE') ? true : false) Peru
-                    option(value='PH' selected=(currentCountry==='PH') ? true : false) Philippines
-                    option(value='PL' selected=(currentCountry==='PL') ? true : false) Poland
+                    option(value='PE' selected=(currentCountry==='PE') ? true : false) Perú
+                    option(value='PH' selected=(currentCountry==='PH') ? true : false) Filipinas
+                    option(value='PL' selected=(currentCountry==='PL') ? true : false) Polonia
                     option(value='PT' selected=(currentCountry==='PT') ? true : false) Portugal
-                    option(value='QA' selected=(currentCountry==='QA') ? true : false) Qatar
-                    option(value='RO' selected=(currentCountry==='RO') ? true : false) Romania
-                    option(value='RU' selected=(currentCountry==='RU') ? true : false) Russia
-                    option(value='RW' selected=(currentCountry==='RW') ? true : false) Rwanda
-                    option(value='KN' selected=(currentCountry==='KN') ? true : false) Saint Kitts and Nevis
-                    option(value='LC' selected=(currentCountry==='LC') ? true : false) Saint Lucia
-                    option(value='VC' selected=(currentCountry==='VC') ? true : false) Saint Vincent and the Grenadines
+                    option(value='QA' selected=(currentCountry==='QA') ? true : false) Catar
+                    option(value='RO' selected=(currentCountry==='RO') ? true : false) Rumania
+                    option(value='RU' selected=(currentCountry==='RU') ? true : false) Rusia
+                    option(value='RW' selected=(currentCountry==='RW') ? true : false) Ruanda
+                    option(value='KN' selected=(currentCountry==='KN') ? true : false) San Cristóbal y Nieves
+                    option(value='LC' selected=(currentCountry==='LC') ? true : false) Santa Lucía
+                    option(value='VC' selected=(currentCountry==='VC') ? true : false) San Vicente y las Granadinas
                     option(value='WS' selected=(currentCountry==='WS') ? true : false) Samoa
                     option(value='SM' selected=(currentCountry==='SM') ? true : false) San Marino
-                    option(value='ST' selected=(currentCountry==='ST') ? true : false) Sao Tome and Principe
-                    option(value='SA' selected=(currentCountry==='SA') ? true : false) Saudi Arabia
+                    option(value='ST' selected=(currentCountry==='ST') ? true : false) Santo Tomé y Príncipe
+                    option(value='SA' selected=(currentCountry==='SA') ? true : false) Arabia Saudita
                     option(value='SN' selected=(currentCountry==='SN') ? true : false) Senegal
                     option(value='RS' selected=(currentCountry==='RS') ? true : false) Serbia
                     option(value='SC' selected=(currentCountry==='SC') ? true : false) Seychelles
-                    option(value='SL' selected=(currentCountry==='SL') ? true : false) Sierra Leone
-                    option(value='SG' selected=(currentCountry==='SG') ? true : false) Singapore
-                    option(value='SK' selected=(currentCountry==='SK') ? true : false) Slovakia
-                    option(value='SI' selected=(currentCountry==='SI') ? true : false) Slovenia
-                    option(value='SB' selected=(currentCountry==='SB') ? true : false) Solomon Islands
+                    option(value='SL' selected=(currentCountry==='SL') ? true : false) Sierra Leona
+                    option(value='SG' selected=(currentCountry==='SG') ? true : false) Singapur
+                    option(value='SK' selected=(currentCountry==='SK') ? true : false) Eslovaquia
+                    option(value='SI' selected=(currentCountry==='SI') ? true : false) Eslovenia
+                    option(value='SB' selected=(currentCountry==='SB') ? true : false) Islas Salomón
                     option(value='SO' selected=(currentCountry==='SO') ? true : false) Somalia
-                    option(value='ZA' selected=(currentCountry==='ZA') ? true : false) South Africa
-                    option(value='SS' selected=(currentCountry==='SS') ? true : false) South Sudan
-                    option(value='ES' selected=(currentCountry==='ES') ? true : false) Spain
+                    option(value='ZA' selected=(currentCountry==='ZA') ? true : false) Sudáfrica
+                    option(value='SS' selected=(currentCountry==='SS') ? true : false) Sudán del Sur
+                    option(value='ES' selected=(currentCountry==='ES') ? true : false) España
                     option(value='LK' selected=(currentCountry==='LK') ? true : false) Sri Lanka
-                    option(value='SD' selected=(currentCountry==='SD') ? true : false) Sudan
-                    option(value='SR' selected=(currentCountry==='SR') ? true : false) Suriname
-                    option(value='SE' selected=(currentCountry==='SE') ? true : false) Sweden
-                    option(value='CH' selected=(currentCountry==='CH') ? true : false) Switzerland
-                    option(value='SY' selected=(currentCountry==='SY') ? true : false) Syria
-                    option(value='TJ' selected=(currentCountry==='TJ') ? true : false) Tajikistan
+                    option(value='SD' selected=(currentCountry==='SD') ? true : false) Sudán
+                    option(value='SR' selected=(currentCountry==='SR') ? true : false) Surinam
+                    option(value='SE' selected=(currentCountry==='SE') ? true : false) Suecia
+                    option(value='CH' selected=(currentCountry==='CH') ? true : false) Suiza
+                    option(value='SY' selected=(currentCountry==='SY') ? true : false) Siria
+                    option(value='TJ' selected=(currentCountry==='TJ') ? true : false) Tayikistán
                     option(value='TZ' selected=(currentCountry==='TZ') ? true : false) Tanzania
-                    option(value='TH' selected=(currentCountry==='TH') ? true : false) Thailand
-                    option(value='TL' selected=(currentCountry==='TL') ? true : false) Timor-Leste
+                    option(value='TH' selected=(currentCountry==='TH') ? true : false) Tailandia
+                    option(value='TL' selected=(currentCountry==='TL') ? true : false) Timor Oriental
                     option(value='TG' selected=(currentCountry==='TG') ? true : false) Togo
                     option(value='TO' selected=(currentCountry==='TO') ? true : false) Tonga
-                    option(value='TT' selected=(currentCountry==='TT') ? true : false) Trinidad and Tobago
-                    option(value='TN' selected=(currentCountry==='TN') ? true : false) Tunisia
-                    option(value='TR' selected=(currentCountry==='TR') ? true : false) Turkey
-                    option(value='TM' selected=(currentCountry==='TM') ? true : false) Turkmenistan
+                    option(value='TT' selected=(currentCountry==='TT') ? true : false) Trinidad y Tobago
+                    option(value='TN' selected=(currentCountry==='TN') ? true : false) Túnez
+                    option(value='TR' selected=(currentCountry==='TR') ? true : false) Turquía
+                    option(value='TM' selected=(currentCountry==='TM') ? true : false) Turkmenistán
                     option(value='TV' selected=(currentCountry==='TV') ? true : false) Tuvalu
                     option(value='UG' selected=(currentCountry==='UG') ? true : false) Uganda
-                    option(value='UA' selected=(currentCountry==='UA') ? true : false) Ukraine
-                    option(value='AE' selected=(currentCountry==='AE') ? true : false) United Arab Emirates
-                    option(value='GB' selected=(currentCountry==='GB') ? true : false) United Kingdom
-                    option(value='US' selected=(currentCountry==='US') ? true : false) United States
+                    option(value='UA' selected=(currentCountry==='UA') ? true : false) Ucrania
+                    option(value='AE' selected=(currentCountry==='AE') ? true : false) Emiratos Árabes Unidos
+                    option(value='GB' selected=(currentCountry==='GB') ? true : false) Reino Unido
+                    option(value='US' selected=(currentCountry==='US') ? true : false) Estados Unidos
                     option(value='UY' selected=(currentCountry==='UY') ? true : false) Uruguay
-                    option(value='UZ' selected=(currentCountry==='UZ') ? true : false) Uzbekistan
+                    option(value='UZ' selected=(currentCountry==='UZ') ? true : false) Uzbekistán
                     option(value='VU' selected=(currentCountry==='VU') ? true : false) Vanuatu
-                    option(value='VA' selected=(currentCountry==='VA') ? true : false) Holy See (Vatican City)
+                    option(value='VA' selected=(currentCountry==='VA') ? true : false) Santa Sede (Ciudad del Vaticano)
                     option(value='VE' selected=(currentCountry==='VE') ? true : false) Venezuela
                     option(value='VN' selected=(currentCountry==='VN') ? true : false) Vietnam
                     option(value='YE' selected=(currentCountry==='YE') ? true : false) Yemen
                     option(value='ZM' selected=(currentCountry==='ZM') ? true : false) Zambia
-                    option(value='ZW' selected=(currentCountry==='ZW') ? true : false) Zimbabwe
+                    option(value='ZW' selected=(currentCountry==='ZW') ? true : false) Zimbabue
 
               .col-12.col-lg-6.account-form-column
                 .mb-3.account-form-group
-                  label.form-label.account-form-label(for='website') Website
+                  label.form-label.account-form-label(for='website') Sitio web
                   input#website.form-control.account-form-control(type='url' name='website' placeholder='URL' maxlength='200' value=(currentUser && currentUser.website) || '')
                 .mb-3.account-form-group
                   label.form-label.account-form-label(for='facebook') Facebook
@@ -280,34 +280,34 @@ block content
                     input#youtube.form-control.account-form-control(type='text' name='social[youtube]' maxlength='80' value=(currentUser && currentUser.social && currentUser.social.youtube) || '')
 
             .mt-3.account-form-actions
-              button.btn.btn-primary.account-form-submit(type='submit') Save changes
+              button.btn.btn-primary.account-form-submit(type='submit') Guardar cambios
 
         .tab-pane.account-tab-pane.account-tab-pane--photo.fade#tab-foto(role='tabpanel' aria-labelledby='tab-foto')
           .row.account-photo-row
             .col-12.col-md-6.account-form-column
               .mb-3.account-form-group.account-photo-preview-group
                 if currentUser && currentUser.profileImage
-                  img.img-fluid.rounded.account-photo-preview(src=currentUser.profileImage alt='profile photo')
+                  img.img-fluid.rounded.account-photo-preview(src=currentUser.profileImage alt='Foto de perfil')
                 else
                   .d-inline-flex.align-items-center.justify-content-center.bg-light.rounded.account-photo-placeholder
                     i.fas.fa-user.fa-3x.text-muted.account-photo-placeholder-icon
             .col-12.col-md-6.account-form-column
               form#accountPhotoForm.account-form.account-form-photo(action='/api/v1/users/me/profile-image' method='POST' enctype='multipart/form-data')
                 .mb-3.account-form-group
-                  label.form-label.account-form-label(for='profileImage') Upload new profile photo
+                  label.form-label.account-form-label(for='profileImage') Subir nueva foto de perfil
                   input#profileImage.form-control.account-form-control(type='file' name='profileImage' accept='image/*' required)
-                  small.form-text.text-muted.account-form-hint It is automatically optimized (WebP, max. width 1600px). Up to 50MB.
+                  small.form-text.text-muted.account-form-hint Se optimiza automáticamente (WebP, ancho máx. 1600px). Hasta 50MB.
                   small.form-text.d-flex.align-items-center.gap-2.mt-2.account-form-hint.account-form-hint-info
                     i.fas.fa-info-circle.account-form-info-icon
-                    span.account-form-hint-copy Use a clear image, well framed and at least 250px wide and tall so that your profile is seen correctly.
+                    span.account-form-hint-copy Usa una imagen nítida, bien encuadrada y de al menos 250px de ancho y alto para que tu perfil se vea correctamente.
                   .account-photo-cropper-helper.text-muted.small.mt-2
-                    strong Adjust the crop: 
-                    | use the box to center your face in a square format.
+                    strong Ajusta el recorte:&nbsp;
+                    | usa el recuadro para centrar tu rostro en un formato cuadrado.
                   .account-photo-cropper-wrapper.d-none#accountPhotoCropperWrapper
-                    img#accountPhotoCropperImg.img-fluid.rounded(alt='Crop preview' decoding='async' loading='lazy')
+                    img#accountPhotoCropperImg.img-fluid.rounded(alt='Vista previa del recorte' decoding='async' loading='lazy')
                 .mt-3.account-form-actions
-                  button.btn.btn-primary.account-form-submit(type='submit') Update photo
-                  button.btn.btn-outline-danger.account-form-delete(type='submit' form='accountPhotoDeleteForm') Delete photo
+                  button.btn.btn-primary.account-form-submit(type='submit') Actualizar foto
+                  button.btn.btn-outline-danger.account-form-delete(type='submit' form='accountPhotoDeleteForm') Eliminar foto
               form#accountPhotoDeleteForm.account-form.account-form-photo-delete(action='/api/v1/users/me/profile-image' method='POST')
                 input.account-form-hidden(type='hidden' name='profileImage' value='')
 
@@ -317,28 +317,28 @@ block content
           form#accountPasswordForm.account-form.account-form-password(action='/api/v1/users/update-password' method='POST')
             .row.g-3.account-form-row
               .col-12.col-md-6.account-form-column
-                label.form-label.account-form-label(for='currentPassword') current password
+                label.form-label.account-form-label(for='currentPassword') contraseña actual
                 .input-group.account-form-input-group.account-form-input-group--append.ox-password-reveal
                   input#currentPassword.form-control.account-form-control(type='password' name='currentPassword' required minlength='6')
-                  button.btn.btn-outline-secondary.account-form-toggle.ox-password-reveal-toggle(type='button' aria-label='Show or hide password' aria-pressed='false' title='Show/hide')
+                  button.btn.btn-outline-secondary.account-form-toggle.ox-password-reveal-toggle(type='button' aria-label='Mostrar u ocultar contraseña' aria-pressed='false' title='Mostrar/ocultar')
                     i.fas.fa-eye-slash.account-form-toggle-icon.ox-password-reveal-icon
               .col-12.col-md-6.account-form-column
-                label.form-label.account-form-label(for='newPassword') New password
+                label.form-label.account-form-label(for='newPassword') Nueva contraseña
                 .input-group.account-form-input-group.account-form-input-group--append.ox-password-reveal
                   input#newPassword.form-control.account-form-control(
                     type='password'
                     name='newPassword'
                     required
                     minlength='8'
-                    pattern='(?=.*[a-z])(?=.*[A-Z])(?=.*\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\d).{8,}'
-                    title='Debe have at least 8 characters, one uppercase letter, one lowercase letter and one number.'
+                    pattern='(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}'
+                    title='Debe tener al menos 8 caracteres, una mayúscula, una minúscula y un número.'
                     autocomplete='new-password'
                   )
-                  button.btn.btn-outline-secondary.account-form-toggle.ox-password-reveal-toggle(type='button' aria-label='Show or hide password' aria-pressed='false' title='Show/hide')
+                  button.btn.btn-outline-secondary.account-form-toggle.ox-password-reveal-toggle(type='button' aria-label='Mostrar u ocultar contraseña' aria-pressed='false' title='Mostrar/ocultar')
                     i.fas.fa-eye-slash.account-form-toggle-icon.ox-password-reveal-icon
-                small.form-text.text-muted.mt-1 Password of at least 8 characters with one uppercase letter, one lowercase letter and one number.
+                small.form-text.text-muted.mt-1 Contraseña de al menos 8 caracteres con una mayúscula, una minúscula y un número.
             .mt-3.account-form-actions
-              button.btn.btn-primary.account-form-submit(type='submit') Change password
+              button.btn.btn-primary.account-form-submit(type='submit') Cambiar contraseña
 
 //- Scripts adicionales para esta vista
 block append scriptsExtra

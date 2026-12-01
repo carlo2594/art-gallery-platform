@@ -17,32 +17,32 @@ form#artistChips(method='GET' action=actionUrl class='d-flex flex-wrap gap-2')
     aria-pressed=(currentSort === 'name_asc' ? 'true' : 'false')
   )
     i.fa.fa-arrow-down-a-z.me-1(title='A-Z')
-    | Name A-Z
+    | Nombre A-Z
   button.chip.btn(
     type='submit'
     name='sort'
     value='name_desc'
     class=(currentSort === 'name_desc' ? 'active' : '')
-    aria-label='Name Z-A'
+    aria-label='Nombre Z-A'
     aria-pressed=(currentSort === 'name_desc' ? 'true' : 'false')
   )
     i.fa.fa-arrow-down-z-a.me-1(title='Z-A')
-    | Name Z-A
+    | Nombre Z-A
   // Chips para fecha (siempre visibles)
   button.chip.btn(
     type='submit'
     name='sort'
     value='recent'
     class=(currentSort === 'recent' ? 'active' : '')
-    aria-label='New first'
+    aria-label='Nuevos primero'
     aria-pressed=(currentSort === 'recent' ? 'true' : 'false')
-  ) Recent
+  ) Recientes
   button.chip.btn(
     type='submit'
     name='sort'
     value='oldest'
     class=(currentSort === 'oldest' ? 'active' : '')
-    aria-label='Antiguos first'
+    aria-label='Antiguos primero'
     aria-pressed=(currentSort === 'oldest' ? 'true' : 'false')
-  ) Ancients first
+  ) Antiguos primero
 

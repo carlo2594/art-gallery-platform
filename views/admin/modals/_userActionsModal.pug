@@ -3,16 +3,16 @@
   .modal-dialog
     .modal-content
       .modal-header
-        h5.modal-title(id=`userActionsLabel-${u._id}`) Actions - #{u.name}
+        h5.modal-title(id=`userActionsLabel-${u._id}`) Acciones - #{u.name}
         button.btn-close(type='button' data-bs-dismiss='modal' aria-label='Close')
       .modal-body
-        h2.fs-5 Security actions
+        h2.fs-5 Acciones de seguridad
         p
-          button.btn.btn.warning.admin-reset-pass(type='button' data-user-id=u._id aria-label='Reset password')
+          button.btn.btn.warning.admin-reset-pass(type='button' data-user-id=u._id aria-label='Resetear contraseña')
             i.fas.fa-key.me-1
-            | Reset password
+            | Resetear contraseña
         hr
-        h2.fs-5 Manage roles
+        h2.fs-5 Gestionar roles
         - const roleOptions = (typeof availableRoles !== 'undefined' && Array.isArray(availableRoles) && availableRoles.length) ? availableRoles : ['collector','artist','admin','curator','manager','editor','owner']
         - const userRoles = Array.isArray(u.roles) && u.roles.length ? u.roles : []
         form.admin-user-roles-form(data-user-id=u._id)
@@ -29,24 +29,24 @@
                   value=roleValue
                   checked=userRoles.includes(roleValue))
                 label.form-check-label(for=checkboxId)= labelText
-          .form-text.small.mb-2 Select at least one role. Admins retain their privileges unless removed explicitly.
+          .form-text.small.mb-2 Selecciona al menos un rol. Los administradores conservan sus privilegios a menos que se les quiten explícitamente.
           button.btn.btn-primary.w-100.admin-save-roles(type='button' data-user-id=u._id)
             i.fas.fa-floppy-disk.me-1
-            | Save roles
+            | Guardar roles
         hr
-        h2.fs-5 Account status
+        h2.fs-5 Estado de la cuenta
         p
           if u.active === false
-            button.btn.btn-success.admin-toggle-active(type='button' data-user-id=u._id data-action='reactivate' aria-label='Reactivate user')
+            button.btn.btn-success.admin-toggle-active(type='button' data-user-id=u._id data-action='reactivate' aria-label='Reactivar usuario')
               i.fas.fa-user-check.me-1
-              | Reactivate account
+              | Reactivar cuenta
           else
-            button.btn.btn-outline-secondary.admin-toggle-active(type='button' data-user-id=u._id data-action='deactivate' aria-label='Deactivate user')
+            button.btn.btn-outline-secondary.admin-toggle-active(type='button' data-user-id=u._id data-action='deactivate' aria-label='Desactivar usuario')
               i.fas.fa-user-slash.me-1
-              | Deactivate account
+              | Desactivar cuenta
       .modal-footer
         // Usar ID para que la vista pública canonicé al slug actual
         a.btn.btn-outline-secondary.admin-users-public-link(target='_blank' href=`/artists/${u._id}`)
           i.fas.fa-user.me-1
-          | View public
-        button.btn.btn-secondary(type='button' data-bs-dismiss='modal') Close
+          | Ver público
+        button.btn.btn-secondary(type='button' data-bs-dismiss='modal') Cerrar
