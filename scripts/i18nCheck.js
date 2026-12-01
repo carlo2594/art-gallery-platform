@@ -148,6 +148,26 @@ async function get(path, cookie, lang) {
     }
   }
 
+  // ?lang= switches language, saves it in a cookie and redirects to the clean URL
+  {
+    const r = await fetch(`${BASE}/artworks?lang=en&page=1`, { redirect: 'manual', headers: { Accept: 'text/html' } });
+    const cookies = (r.headers.getSetCookie ? r.headers.getSetCookie() : []).join(';');
+    if (r.status !== 302 || r.headers.get('location') !== '/artworks?page=1' || !/lang=en/.test(cookies)) {
+      failures.push(`?lang=en switch: got ${r.status} -> ${r.headers.get('location')} cookie=${cookies}`);
+    }
+  }
+  // API messages follow the language
+  {
+    const r = await fetch(`${BASE}/api/v1/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', Cookie: 'lang=es' },
+      body: JSON.stringify({ email: 'nobody@test.com', password: 'WrongPass1' }),
+    });
+    const body = await r.json().catch(() => ({}));
+    console.log(`API (es) login error message: ${body.message}`);
+    if (/incorrect/i.test(body.message || '')) failures.push(`API message not translated to Spanish: ${body.message}`);
+  }
+
   console.log(`\nChecked ${pages} page renders.`);
   for (const lang of ['en', 'es']) {
     const map = leftovers[lang];
