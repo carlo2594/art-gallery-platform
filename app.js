@@ -28,10 +28,29 @@ if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
 }
 
-// Seguridad HTTP
+// Seguridad HTTP + Content-Security-Policy
+// CSP_REPORT_ONLY=true -> el navegador solo reporta (no bloquea); útil para probar cambios.
+const CDN = ['https://cdn.jsdelivr.net', 'https://unpkg.com', 'https://cdnjs.cloudflare.com'];
 app.use(
   helmet({
-    contentSecurityPolicy: false,
+    contentSecurityPolicy: {
+      useDefaults: true,
+      reportOnly: process.env.CSP_REPORT_ONLY === 'true',
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", "'unsafe-inline'", ...CDN, 'https://challenges.cloudflare.com'],
+        scriptSrcAttr: ["'unsafe-inline'"],
+        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', ...CDN],
+        fontSrc: ["'self'", 'data:', 'https://fonts.gstatic.com', ...CDN],
+        imgSrc: ["'self'", 'data:', 'blob:', 'https://res.cloudinary.com'],
+        connectSrc: ["'self'", 'https://challenges.cloudflare.com', ...CDN],
+        frameSrc: ['https://challenges.cloudflare.com'],
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        formAction: ["'self'"],
+        frameAncestors: ["'self'"]
+      }
+    },
     crossOriginResourcePolicy: { policy: 'cross-origin' }
   })
 );
