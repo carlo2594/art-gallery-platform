@@ -31,12 +31,7 @@ jobs:
       - name: Check a clean install works
         run: rm -rf node_modules && npm ci
       - name: Check the app still loads
-        run: node -e "require('module-alias/register'); require('./app'); require('cloudinary').v2.config(); console.log('app.js loaded OK')"
+        timeout-minutes: 2
+        run: node -e "require('module-alias/register'); require('./app'); require('cloudinary').v2.config(); console.log('app.js loaded OK'); process.exit(0)"
       - name: Push to review branch
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B security/dependency-fixes
-          git add package.json package-lock.json
-          git commit -m "Apply dependency security fixes" -m "Removes unused multer-storage-cloudinary, upgrades cloudinary to v2, runs npm audit fix." || { echo "Nothing to commit"; exit 0; }
-          git push -f origin security/dependency-fixes
