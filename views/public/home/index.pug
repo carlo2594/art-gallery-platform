@@ -41,7 +41,7 @@ block content
       span Desliza
 
   //- "La sala": la exposición más reciente como una sala de galería.
-  //- Las luces se encienden y cada obra se pinta sola (public/js/home-sala.js)
+  //- Las luces se encienden una por una y cada obra aparece bajo su lámpara (public/js/home-sala.js)
   - const __expos = (typeof latestExhibitions !== 'undefined' && latestExhibitions) ? latestExhibitions : []
   - const featured = __expos[0] || ((typeof latestExhibition !== 'undefined') ? latestExhibition : null)
   if featured
@@ -98,7 +98,6 @@ block content
                     span.ox-sala__lamp(aria-hidden='true')
                     span.ox-sala__mat
                       span.ox-sala__canvas
-                        canvas.ox-sala__paint(aria-hidden='true')
                         if __src
                           img.ox-sala__img(
                             src=__src
@@ -106,8 +105,7 @@ block content
                             sizes='(max-width: 768px) 70vw, 420px'
                             alt=a.title
                             loading='lazy'
-                            decoding='async'
-                            data-sample=a._sample || false)
+                            decoding='async')
                   figcaption.ox-sala__caption
                     span.ox-sala__piece-title(translate='no')= a.title
                     - const __artist = a.artist && a.artist.name ? a.artist.name : ''

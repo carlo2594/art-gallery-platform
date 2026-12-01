@@ -282,13 +282,11 @@ exports.getHome = catchAsync(async (req, res) => {
         .limit(18)
         .populate({ path: 'artist', select: 'name' })
         .lean();
-      const { buildPublicSrcSet, signedWatermarkedUrl } = require('@utils/media');
+      const { buildPublicSrcSet } = require('@utils/media');
       artworks = artworks.map(a => {
         try {
           if (a.imagePublicId) {
             a._media = buildPublicSrcSet(a.imagePublicId, { widths: [400,800,1200], sizes: '(max-width: 768px) 90vw, (max-width: 1200px) 45vw, 33vw', type: 'upload' });
-            // copia pequeña para que el efecto de pintura lea los colores (home-sala.js)
-            a._sample = signedWatermarkedUrl(a.imagePublicId, 160, { type: 'upload' });
           } else if (a.imageUrl) {
             a._media = buildPublicSrcSet(a.imageUrl, { widths: [400,800,1200], sizes: '(max-width: 768px) 90vw, (max-width: 1200px) 45vw, 33vw', type: 'fetch' });
           }
@@ -920,7 +918,7 @@ exports.getArtworkDetail = catchAsync(async (req, res, next) => {
 
   // Construir media con marca de agua para la imagen principal (solo artworks)
   try {
-    const { buildPublicSrcSet, signedWatermarkedUrl } = require('@utils/media');
+    const { buildPublicSrcSet } = require('@utils/media');
     if (artwork && artwork.imagePublicId) {
       artwork._media = buildPublicSrcSet(artwork.imagePublicId, {
         widths: [800, 1200, 1600],
