@@ -4,7 +4,7 @@ block headExtra
   - var hideNavbar = true
   - var hideFooter = true
   link(rel='stylesheet', href='https://unpkg.com/cropperjs@1.6.1/dist/cropper.min.css')
-  link(rel='stylesheet', href='/css/artist-wizard.css')
+  link(rel='stylesheet', href='/css/artist-wizard.css?v=' + assetVersion)
 
 block content
   main.main-content.artist-detail-page
@@ -192,5 +192,5 @@ block content
 
 block scriptsExtra
   script(src='https://unpkg.com/cropperjs@1.6.1/dist/cropper.min.js')
-  script(src='/js/artist-artwork-wizard.js')
-  script(src='/js/artist-artwork-confirm-modal.js')
+  script(src='/js/artist-artwork-wizard.js?v=' + assetVersion)
+  script(src='/js/artist-artwork-confirm-modal.js?v=' + assetVersion)
