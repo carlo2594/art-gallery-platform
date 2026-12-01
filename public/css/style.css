@@ -3402,7 +3402,7 @@ body.noscroll {
   align-items: center;
   gap: .35rem;
   font-family: var(--font-title);
-  font-size: .85rem;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: .04em;
   white-space: nowrap;
@@ -3411,7 +3411,7 @@ body.noscroll {
   color: var(--ox-blue);
   opacity: .55;
   text-decoration: none;
-  padding: .15rem .2rem;
+  padding: 2px 3px;
   border-bottom: 2px solid transparent;
 }
 .lang-switch__link:hover,
@@ -3423,11 +3423,11 @@ body.noscroll {
 .lang-switch__sep { color: var(--ox-blue); opacity: .35; }
 .lang-switch--floating {
   position: fixed;
-  top: .9rem;
-  right: 1rem;
+  top: 14px;
+  right: 16px;
   z-index: 1030;
   background: rgba(247, 246, 239, .9);
   border-radius: 999px;
-  padding: .3rem .7rem;
+  padding: 5px 11px;
   box-shadow: 0 1px 4px rgba(16, 46, 80, .12);
 }
