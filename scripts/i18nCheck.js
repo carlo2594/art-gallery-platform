@@ -165,7 +165,7 @@ async function get(path, cookie, lang) {
     });
     const body = await r.json().catch(() => ({}));
     console.log(`API (es) login error message: ${body.message}`);
-    if (/incorrect/i.test(body.message || '')) failures.push(`API message not translated to Spanish: ${body.message}`);
+    if (/Email or password/i.test(body.message || '')) failures.push(`API message not translated to Spanish: ${body.message}`);
   }
 
   console.log(`\nChecked ${pages} page renders.`);
