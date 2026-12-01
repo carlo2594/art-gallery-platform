@@ -4,7 +4,11 @@
  */
 const { upload, uploadBuffer } = require('@utils/cloudinaryImage');
 const AppError = require('@utils/appError');
-const sizeOf = require('image-size');
+const fs = require('fs');
+const imageSizeLib = require('image-size');
+// image-size v2 only measures buffers (v1 also accepted paths), so read files from disk first
+const imageSize = imageSizeLib.imageSize || imageSizeLib;
+const sizeOf = (src) => imageSize(Buffer.isBuffer(src) ? src : fs.readFileSync(src));
 
 const DEBUG = process.env.NODE_ENV !== 'production';
 const dlog = (...args) => { try { if (DEBUG) console.log('[handleCoverImage]', ...args); } catch(_) {} };
