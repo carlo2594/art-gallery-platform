@@ -54,7 +54,7 @@ block content
     - const __range = (__s && __e) ? `${__fmt(__s)} – ${__fmt(__e)} ${__e.getFullYear()}` : (__s ? `${__fmt(__s)} ${__s.getFullYear()}` : '')
     - const __loc = featured.location || {}
     - const __venue = __loc.type === 'virtual' ? 'Exposición virtual' : (__loc.address || 'Por anunciar')
-    - const __pieces = (typeof artworksFromExhibition !== 'undefined' && artworksFromExhibition && Array.isArray(artworks)) ? artworks : []
+    - const __pieces = (typeof artworksFromExhibition !== 'undefined' && artworksFromExhibition && Array.isArray(artworks)) ? artworks.filter(a => a && a.artist && a.artist.name && (a.imageUrl || (a._media && a._media.src))) : []
     - const __href = `/exhibitions/${featured.slug || featured._id}`
     - const __statusLabel = { for_sale: 'En venta', reserved: 'Reservada', sold: 'Vendida', on_loan: 'En préstamo', not_for_sale: 'Colección privada' }
     section.ox-sala#homeExhibitions(aria-labelledby='oxSalaTitle')
