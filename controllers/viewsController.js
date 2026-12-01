@@ -280,11 +280,11 @@ exports.getHome = catchAsync(async (req, res) => {
         .select('title slug imageUrl imagePublicId imageWidth_px imageHeight_px technique width_cm height_cm artist availability price_cents')
         .sort({ createdAt: -1 })
         .limit(18)
-        .populate({ path: 'artist', select: 'name roles' })
+        .populate({ path: 'artist', select: 'name role roles' })
         .lean();
       // Solo obras de artistas (con artista asignado y rol de artista)
       artworks = artworks.filter(a => a.artist && a.artist.name &&
-        (!Array.isArray(a.artist.roles) || a.artist.roles.includes('artist')));
+        (a.artist.role === 'artist' || (Array.isArray(a.artist.roles) && a.artist.roles.includes('artist'))));
       const { buildPublicSrcSet } = require('@utils/media');
       artworks = artworks.map(a => {
         try {
