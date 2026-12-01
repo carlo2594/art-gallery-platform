@@ -282,11 +282,13 @@ exports.getHome = catchAsync(async (req, res) => {
         .limit(18)
         .populate({ path: 'artist', select: 'name' })
         .lean();
-      const { buildPublicSrcSet } = require('@utils/media');
+      const { buildPublicSrcSet, signedWatermarkedUrl } = require('@utils/media');
       artworks = artworks.map(a => {
         try {
           if (a.imagePublicId) {
             a._media = buildPublicSrcSet(a.imagePublicId, { widths: [400,800,1200], sizes: '(max-width: 768px) 90vw, (max-width: 1200px) 45vw, 33vw', type: 'upload' });
+            // copia pequeña para que el efecto de pintura lea los colores (home-sala.js)
+            a._sample = signedWatermarkedUrl(a.imagePublicId, 160, { type: 'upload' });
           } else if (a.imageUrl) {
             a._media = buildPublicSrcSet(a.imageUrl, { widths: [400,800,1200], sizes: '(max-width: 768px) 90vw, (max-width: 1200px) 45vw, 33vw', type: 'fetch' });
           }
@@ -306,6 +308,7 @@ exports.getHome = catchAsync(async (req, res) => {
     // fallback silencioso a recientes
   }
 
+  const artworksFromExhibition = Boolean(latestExhibition && artworks && artworks.length);
   if (!artworks || artworks.length === 0) {
     const { getRecentArtworks } = require('@utils/artworkHelpers');
     artworks = await getRecentArtworks(Artwork, 18);
@@ -314,6 +317,7 @@ exports.getHome = catchAsync(async (req, res) => {
   res.status(200).render('public/home/index', {
     title: 'Inicio · Galería del Ox',
     artworks,
+    artworksFromExhibition,
     latestExhibition,
     latestExhibitions
   });
