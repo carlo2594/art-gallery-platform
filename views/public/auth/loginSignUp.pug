@@ -1,6 +1,4 @@
-﻿extends /layouts/public
-- var hideNavbar = true
-- var hideFooter = true
+extends /layouts/public
 
 block headExtra
 
@@ -21,12 +19,12 @@ block content
                   if __returnTo
                     input(type="hidden", name="next", value=__returnTo)
                   a.navbar-brand.d-flex.align-items-center.navbar-logo-link.mb-4(href="/")
-                    img.logo-navbar(src="/Logos/GOX_LOGO_06.png" alt="Galer&iacute;a del Ox")
-                    h1.ms-1.text-uppercase.fw-bold.navbar-title Galer&iacute;a del Ox
+                    img.logo-navbar(src="/Logos/GOX_LOGO_06.png" alt="Galería del Ox")
+                    h1.ms-1.text-uppercase.fw-bold.navbar-title Galería del Ox
                   if mode === 'signUp'
                     h1.h3.mb-3.fw-normal.mb-3.login-signin-title Registrarse
                   else
-                    h1.h3.mb-3.fw-normal.mb-3.login-signin-title Inicia sesi&oacute;n
+                    h1.h3.mb-3.fw-normal.mb-3.login-signin-title Inicia sesión
 
                   if error
                     .alert.alert-danger.mb-3.login-signin-error= error
@@ -40,22 +38,22 @@ block content
 
                   .form-floating.mb-3.login-signin-field
                     input.form-control.login-signin-input(type="email", id="floatingInput", name="email", placeholder="name@example.com", required)
-                    label.login-signin-label(for="floatingInput") Correo electr&oacute;nico
+                    label.login-signin-label(for="floatingInput") Correo electrónico
 
                   if mode !== 'signUp'
                     .form-floating.mb-3.login-signin-field.ox-password-reveal
-                      input.form-control.login-signin-input(type="password", id="floatingPassword", name="password", placeholder="Contrase&ntilde;a", required)
-                      label.login-signin-label(for="floatingPassword") Contrase&ntilde;a
+                      input.form-control.login-signin-input(type="password", id="floatingPassword", name="password", placeholder="Contraseña", required)
+                      label.login-signin-label(for="floatingPassword") Contraseña
                       button.ox-password-reveal-toggle(type="button", aria-label="Mostrar u ocultar contraseña", aria-pressed="false", title="Mostrar/ocultar")
                         i.fas.fa-eye-slash.ox-password-reveal-icon
 
                     .form-check.text-start.my-3.login-signin-remember
                       input.form-check-input.login-signin-checkbox(type="checkbox", value="remember-me", id="checkDefault", name="remember")
-                      label.form-check-label.login-signin-checkbox-label(for="checkDefault") Recu&eacute;rdame
+                      label.form-check-label.login-signin-checkbox-label(for="checkDefault") Recuérdame
                     .text-center.mt-2.mb-2.login-forgot-container
                       a.login-forgot-page.btn.btn-link.text-decoration-none.fw-semibold(href="/forgot-password")
                         i.fas.fa-unlock-alt.me-2
-                        span &iquest;Olvidaste tu contrase&ntilde;a?
+                        span &iquest;Olvidaste tu contraseña?
 
                   if mode === 'signUp' && turnstileSiteKey
                     .cf-turnstile.my-3.d-flex.justify-content-center(data-sitekey=turnstileSiteKey, data-theme="light")
@@ -63,16 +61,16 @@ block content
                   if mode === 'signUp'
                     button.btn.btn-primary.w-100.py-2.mt-3.mb-3.login-signin-btn(type="submit") Registrarse
                   else
-                    button.btn.btn-primary.w-100.py-2.mt-3.mb-4.login-signin-btn(type="submit") Iniciar sesi&oacute;n
+                    button.btn.btn-primary.w-100.py-2.mt-3.mb-4.login-signin-btn(type="submit") Iniciar sesión
 
                   .d-flex.justify-content-center.mb-3.login-signin-back
                     a.btn.btn-outline-primary.ox-back-btn.login-signin-back-link(href="/")
                       i.fas.fa-arrow-left.me-2
                       | Volver
 
-                  p.mt-5.mb-3.text-body-secondary.text-center.login-signin-copyright &copy; 2025 Galer&iacute;a del Ox
+                  p.mt-5.mb-3.text-body-secondary.text-center.login-signin-copyright &copy; 2025 Galería del Ox
 
       .col-auto.d-none.d-lg-block.p-0.login-signin-img-col
         picture
           source(srcset="/img/loginSignUp.webp" type="image/webp")
-          img.login-signin-side-img.login-signin-artwork(src="/img/loginSignUp.jpg" alt="Sabidur&iacute;a Nocturna")
+          img.login-signin-side-img.login-signin-artwork(src="/img/loginSignUp.jpg" alt="Sabiduría Nocturna")

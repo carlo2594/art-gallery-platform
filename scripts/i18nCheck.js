@@ -44,7 +44,7 @@ const decode = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => {
 function texts(html) {
   const out = [];
   const body = html.replace(/<script\b[\s\S]*?<\/script>/gi, ' ').replace(/<style\b[\s\S]*?<\/style>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ');
-  const re = /<([a-zA-Z][a-zA-Z0-9-]*)((?:\s+[^\s>=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*\/?>|([^<]+)/g;
+  const re = /<\/[^>]*>|<([a-zA-Z][a-zA-Z0-9-]*)((?:\s+[^\s>=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*\/?>|([^<]+)/g;
   let m;
   while ((m = re.exec(body))) {
     if (m[3]) {
@@ -104,6 +104,8 @@ async function get(path, cookie, lang) {
   const failures = [];
   const leftovers = { en: new Map(), es: new Map() };
   const checked = new Set();
+  const pageItems = new Map();
+  const unchanged = new Map();
   let pages = 0;
 
   for (const [who, creds] of Object.entries(USERS)) {
@@ -126,6 +128,14 @@ async function get(path, cookie, lang) {
         const htmlLang = (res.html.match(/<html[^>]*\blang="([a-z]+)"/) || [])[1];
         if (htmlLang !== lang) failures.push(`wrong <html lang> (${htmlLang}) ${key}`);
         const items = [...texts(res.html), ...scriptLiterals(res.html)];
+        if (lang === 'es') { pageItems.set(`${who} ${path}`, new Set(items.map((x) => `${x.kind}\t${x.t}`))); }
+        else {
+          const esItems = pageItems.get(`${who} ${path}`) || new Set();
+          for (const { kind, t } of items) {
+            const k = `${kind}\t${t}`;
+            if (esItems.has(k) && !IGNORE.test(t) && /\p{Ll}{3}/u.test(t) && !unchanged.has(k)) unchanged.set(k, `${who} ${path}`);
+          }
+        }
         for (const { kind, t } of items) {
           if (IGNORE.test(t) || t.length < 2) continue;
           const suspicious = lang === 'en' ? SPANISH_HINT.test(t) : (ENGLISH_HINT.test(t) && !SPANISH_HINT.test(t));
@@ -144,6 +154,8 @@ async function get(path, cookie, lang) {
     console.log(`\n===== ${lang === 'en' ? 'Spanish text on English pages' : 'English text on Spanish pages'}: ${map.size} =====`);
     for (const [k, where] of [...map.entries()].sort()) console.log(`${k}\t${where}`);
   }
+  console.log(`\n===== Same text on Spanish and English pages (content or missed UI): ${unchanged.size} =====`);
+  for (const [k, where] of [...unchanged.entries()].sort()) console.log(`${k}\t${where}`);
   console.log(`\n===== Failures: ${failures.length} =====`);
   failures.forEach((f) => console.log(f));
   process.exit(failures.length ? 1 : 0);

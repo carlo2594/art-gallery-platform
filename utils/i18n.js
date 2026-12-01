@@ -62,20 +62,21 @@ function loadDict(lang) {
 const RAW = { en: loadDict('en'), es: loadDict('es') };
 const COMPILED = { en: compile(RAW.en), es: compile(RAW.es) };
 
-function lookup(text, lang) {
+function lookup(text, lang, depth = 0) {
   const c = COMPILED[lang];
   if (!c || !c.size) return null;
   const key = norm(text);
   if (!key || !/\p{L}/u.test(key)) return null;
   if (c.exact.has(key)) return c.exact.get(key);
+  if (depth > 2) return null;
   for (const p of c.patterns) {
     const m = key.match(p.re);
     if (!m) continue;
     let out = p.val;
     p.names.forEach((name, i) => {
-      // Placeholder values can themselves be translatable ("{status}").
+      // Placeholder values can themselves be translatable ("{status}", "3 obras").
       const v = m[i + 1];
-      const tv = c.exact.get(norm(v));
+      const tv = lookup(v, lang, depth + 1);
       out = out.split(`{${name}}`).join(tv != null ? tv : v);
     });
     return out;

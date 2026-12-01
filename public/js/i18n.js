@@ -36,11 +36,13 @@
     patterns.sort(function (a, b) { return b.len - a.len; });
   }
 
-  function lookup(text) {
+  function lookup(text, depth) {
+    depth = depth || 0;
     if (!loaded || text == null) return null;
     var key = norm(text);
     if (!key || !hasLetter.test(key)) return null;
     if (Object.prototype.hasOwnProperty.call(exact, key)) return exact[key];
+    if (depth > 2) return null;
     for (var i = 0; i < patterns.length; i++) {
       var p = patterns[i];
       var m = key.match(p.re);
@@ -48,8 +50,8 @@
       var out = p.val;
       p.names.forEach(function (name, j) {
         var v = m[j + 1];
-        var tv = Object.prototype.hasOwnProperty.call(exact, norm(v)) ? exact[norm(v)] : v;
-        out = out.split('{' + name + '}').join(tv);
+        var tv = lookup(v, depth + 1);
+        out = out.split('{' + name + '}').join(tv != null ? tv : v);
       });
       return out;
     }

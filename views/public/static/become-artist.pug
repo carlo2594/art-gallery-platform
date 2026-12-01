@@ -34,7 +34,7 @@ block content
                 span Gestión de reservas y ventas
 
           // CTAs según estado de sesión
-          - const currentUserIsArtist = typeof currentUserHasRole === 'function' ? currentUserHasRole('artist') : (currentUser && Array.isArray(currentUser.roles) && currentUser.roles.includes('artist'))
+          //- currentUserIsArtist viene del layout (layouts/public.pug)
           if !currentUser
             a.btn.btn-primary.btn-lg.rounded-pill.fw-bold.mb-3(href='/signup?intent=artist' aria-label='Crear cuenta de artista')
               i.fas.fa-user-plus.me-2
