@@ -1,0 +1,42 @@
+# Manual job: applies dependency security fixes and pushes them to the
+# branch security/dependency-fixes for review (main and Render are untouched).
+name: Dependency security fixes (manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Audit before
+        run: npm audit --omit=dev || true
+      - name: Remove unused multer-storage-cloudinary (pins cloudinary to v1)
+        run: npm uninstall multer-storage-cloudinary
+      - name: Upgrade cloudinary to v2 (fixes argument injection)
+        run: npm install cloudinary@^2.7.0
+      - name: Apply compatible fixes
+        run: npm audit fix --omit=dev || true
+      - name: Audit after
+        run: npm audit --omit=dev || true
+      - name: Check a clean install works
+        run: rm -rf node_modules && npm ci
+      - name: Check the app still loads
+        run: node -e "require('module-alias/register'); require('./app'); require('cloudinary').v2.config(); console.log('app.js loaded OK')"
+      - name: Push to review branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B security/dependency-fixes
+          git add package.json package-lock.json
+          git commit -m "Apply dependency security fixes" -m "Removes unused multer-storage-cloudinary, upgrades cloudinary to v2, runs npm audit fix." || { echo "Nothing to commit"; exit 0; }
+          git push -f origin security/dependency-fixes
