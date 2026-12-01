@@ -5,7 +5,6 @@ const helmet        = require('helmet');
 const compression   = require('compression');
 const cookieParser  = require('cookie-parser');
 const attachUserToViews = require('./middlewares/attachUserToViews');
-const xss           = require('xss-clean');
 const morgan        = require('morgan');
 
 const sanitize            = require('@middlewares/sanitize');
@@ -40,10 +39,9 @@ app.use(
 app.use(compression());
 app.use(cookieParser());
 app.use(attachUserToViews);
-// Parsers: must run BEFORE xss/sanitize so the request body actually gets cleaned
+// Parsers: must run BEFORE sanitize so the request body actually gets cleaned
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: true, limit: '10kb' })); // necesario para procesar formularios HTML
-app.use(xss());
 app.use(sanitize);
 
 // Meta/URL helpers disponibles en todas las vistas
