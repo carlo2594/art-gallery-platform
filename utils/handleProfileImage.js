@@ -6,7 +6,11 @@ const { upload, uploadBuffer } = require('@utils/cloudinaryImage');
 const DEBUG = process.env.NODE_ENV !== 'production';
 const dlog = (...args) => { try { if (DEBUG) console.log('[handleProfileImage]', ...args); } catch(_) {} };
 const AppError = require('@utils/appError');
-const sizeOf = require('image-size');
+const fs = require('fs');
+const imageSizeLib = require('image-size');
+// image-size v2 only measures buffers (v1 also accepted paths), so read files from disk first
+const imageSize = imageSizeLib.imageSize || imageSizeLib;
+const sizeOf = (src) => imageSize(Buffer.isBuffer(src) ? src : fs.readFileSync(src));
 
 async function handleProfileImage(user, req, filteredBody) {
   // Si viene una nueva imagen, sube la nueva y registra la anterior para eliminarla tras guardar
