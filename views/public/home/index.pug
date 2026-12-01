@@ -45,7 +45,7 @@ block content
                   p.small.text-muted Ubicación: #{locText}
               - const sD = expo.startDate ? new Date(expo.startDate) : null
               - const eD = expo.endDate ? new Date(expo.endDate) : null
-              - const dateText = (sD && eD) ? `Del ${sD.toLocaleDateString('es-ES')} al ${eD.toLocaleDateString('es-ES')}` : (sD ? `Desde ${sD.toLocaleDateString('es-ES')}` : (eD ? `Hasta ${eD.toLocaleDateString('es-ES')}` : ''))
+              - const dateText = (sD && eD) ? `Del ${sD.toLocaleDateString((typeof dateLocale !== 'undefined' ? dateLocale : 'es-ES'))} al ${eD.toLocaleDateString((typeof dateLocale !== 'undefined' ? dateLocale : 'es-ES'))}` : (sD ? `Desde ${sD.toLocaleDateString((typeof dateLocale !== 'undefined' ? dateLocale : 'es-ES'))}` : (eD ? `Hasta ${eD.toLocaleDateString((typeof dateLocale !== 'undefined' ? dateLocale : 'es-ES'))}` : ''))
               if dateText
                 p.small.text-muted= dateText
               //- Botón de "Ver detalles" eliminado a solicitud

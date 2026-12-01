@@ -64,7 +64,7 @@ block content
                     span.text-muted -- Sin roles --
                 td
                   span.badge(class=u.active === false ? 'text-bg-secondary' : 'text-bg-success')= (u.active === false ? 'Inactivo' : 'Activo')
-                td= new Date(u.createdAt).toLocaleDateString('es-ES')
+                td= new Date(u.createdAt).toLocaleDateString((typeof dateLocale !== 'undefined' ? dateLocale : 'es-ES'))
                 // Columna Editar
                 td
                   button.btn.btn-sm.btn-outline-primary.admin-users-edit-trigger(type='button', data-bs-toggle='modal', data-bs-target=`#adminEditUser-${u._id}`, data-user-name=u.name, data-user-email=u.email)

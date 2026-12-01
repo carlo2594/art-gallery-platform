@@ -995,8 +995,8 @@ document.addEventListener('DOMContentLoaded', function(){
         }
         var locTypeTxt = locType ? (locType === 'physical' ? 'Fisica' : 'Virtual') : '';
         var locCell = row.querySelector('td:nth-child(4)'); if (locCell) locCell.textContent = locType ? locTypeTxt : locCell.textContent;
-        var sdCell = row.querySelector('td:nth-child(6)'); if (sdCell && startDate) { try { sdCell.textContent = new Date(startDate).toLocaleDateString('es-ES'); } catch(_){} }
-        var edCell = row.querySelector('td:nth-child(7)'); if (edCell && endDate) { try { edCell.textContent = new Date(endDate).toLocaleDateString('es-ES'); } catch(_){} }
+        var sdCell = row.querySelector('td:nth-child(6)'); if (sdCell && startDate) { try { sdCell.textContent = new Date(startDate).toLocaleDateString(window.oxLang === 'en' ? 'en-US' : 'es-ES'); } catch(_){} }
+        var edCell = row.querySelector('td:nth-child(7)'); if (edCell && endDate) { try { edCell.textContent = new Date(endDate).toLocaleDateString(window.oxLang === 'en' ? 'en-US' : 'es-ES'); } catch(_){} }
       }
       if (window.showAdminToast) showAdminToast('Cambios guardados','success');
       // close modal

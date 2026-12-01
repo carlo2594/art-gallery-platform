@@ -78,7 +78,7 @@
               input.form-control(type='number', value=a.views || 0, readonly)
             .col-md-4
               label.form-label Creada
-              input.form-control(type='text', value=new Date(a.createdAt).toLocaleString('es-ES'), readonly)
+              input.form-control(type='text', value=new Date(a.createdAt).toLocaleString((typeof dateLocale !== 'undefined' ? dateLocale : 'es-ES')), readonly)
       .modal-footer
         button.btn.btn-secondary(type='button' data-bs-dismiss='modal') Cerrar
         // Nota: requiere JS para guardar

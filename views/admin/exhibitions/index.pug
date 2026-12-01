@@ -71,8 +71,8 @@ block content
                 td= e.createdBy && (e.createdBy.name || e.createdBy.email) || '""'
                 td= loc ? (loc === 'physical' ? 'Fisica' : 'Virtual') : '""'
                 td= Array.isArray(e.artworks) ? e.artworks.length : (e.artworksCount || '""')
-                td= e.startDate ? new Date(e.startDate).toLocaleDateString('es-ES') : '""'
-                td= e.endDate ? new Date(e.endDate).toLocaleDateString('es-ES') : '""'
+                td= e.startDate ? new Date(e.startDate).toLocaleDateString((typeof dateLocale !== 'undefined' ? dateLocale : 'es-ES')) : '""'
+                td= e.endDate ? new Date(e.endDate).toLocaleDateString((typeof dateLocale !== 'undefined' ? dateLocale : 'es-ES')) : '""'
                 // Columna Vista previa
                 td
                   a.btn.btn-sm.btn-outline-secondary(href=`/admin/exhibitions/${e._id}` target='_blank')

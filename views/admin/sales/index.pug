@@ -18,7 +18,7 @@ block content
                 td= s.title
                 td= s.artist && s.artist.name
                 td= s.availability
-                td= s.soldAt ? new Date(s.soldAt).toLocaleDateString('es-ES') : '—'
+                td= s.soldAt ? new Date(s.soldAt).toLocaleDateString((typeof dateLocale !== 'undefined' ? dateLocale : 'es-ES')) : '—'
     else
       .alert.alert-info No hay ventas
 

@@ -56,8 +56,8 @@ block content
                     -     var eD = hasEnd ? new Date(exhibition.endDate) : null;
                     -     var sd = hasStart ? sD.getDate() : null;
                     -     var ed = hasEnd ? eD.getDate() : null;
-                    -     var sMonthShort = hasStart ? sD.toLocaleDateString('es-MX', { month: 'short' }) : '';
-                    -     var eMonthShort = hasEnd ? eD.toLocaleDateString('es-MX', { month: 'short' }) : '';
+                    -     var sMonthShort = hasStart ? sD.toLocaleDateString((typeof dateLocale !== 'undefined' ? dateLocale : 'es-ES'), { month: 'short' }) : '';
+                    -     var eMonthShort = hasEnd ? eD.toLocaleDateString((typeof dateLocale !== 'undefined' ? dateLocale : 'es-ES'), { month: 'short' }) : '';
                     -     var sy = hasStart ? sD.getFullYear() : null;
                     -     var ey = hasEnd ? eD.getFullYear() : null;
                     -     if (hasStart && hasEnd) {

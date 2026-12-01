@@ -78,7 +78,7 @@ block content
                                   - let eD = ex.endDate ? new Date(ex.endDate) : null
                                   - if (sD && isNaN(sD.getTime())) sD = null
                                   - if (eD && isNaN(eD.getTime())) eD = null
-                                  - const months = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']
+                                  - const months = (typeof lang !== 'undefined' && lang === 'en') ? ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] : ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']
                                   - const fmt = (d) => `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`
                                   - const rangeText = (function(){
                                   -   if (sD && eD) {

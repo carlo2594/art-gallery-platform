@@ -42,5 +42,19 @@
  "Request failed": "La solicitud falló",
  "Unauthorized": "No autorizado",
  "Failed": "Falló",
- "network error": "error de red"
+ "network error": "error de red",
+ "approved": "Aprobada",
+ "draft": "Borrador",
+ "submitted": "Enviada",
+ "under_review": "En revisión",
+ "rejected": "Rechazada",
+ "trashed": "Papelera",
+ "for_sale": "En venta",
+ "not_for_sale": "No está a la venta",
+ "on_loan": "En préstamo",
+ "reserved": "Reservada",
+ "sold": "Vendida",
+ "published": "Publicada",
+ "archived": "Archivada",
+ "pending": "Pendiente"
 }

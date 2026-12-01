@@ -21,7 +21,7 @@ block content
             dt Activo
             dd= (user.active === false ? 'No' : 'Sí')
             dt Creado
-            dd= new Date(user.createdAt).toLocaleDateString('es-ES')
+            dd= new Date(user.createdAt).toLocaleDateString((typeof dateLocale !== 'undefined' ? dateLocale : 'es-ES'))
         .col-md-6
           if user.profileImage
             img.img-fluid.rounded(src=user.profileImage alt='Foto de perfil')

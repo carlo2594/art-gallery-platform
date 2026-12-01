@@ -44,6 +44,7 @@ module.exports = function i18n(req, res, next) {
   res.vary('Accept-Language');
 
   res.locals.lang = lang;
+  res.locals.dateLocale = lang === 'en' ? 'en-US' : 'es-ES';
   res.locals.t = (s) => t(s, lang);
   res.locals.langUrls = Object.fromEntries(SUPPORTED.map((l) => [l, urlWithLang(req, l)]));
 

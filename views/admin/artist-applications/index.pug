@@ -74,7 +74,7 @@ block content
                     span.text-muted —
                 td
                   span.badge(class=badgeCls)= a.status
-                td= new Date(a.createdAt).toLocaleDateString('es-ES')
+                td= new Date(a.createdAt).toLocaleDateString((typeof dateLocale !== 'undefined' ? dateLocale : 'es-ES'))
                 td
                   form.d-flex.gap-2.flex-wrap(action=`/admin/artist-applications/${a._id}/status` method='POST')
                     input(type='hidden', name='redirect', value=`/admin/artist-applications?page=${page}${qsPrefix || ''}`)

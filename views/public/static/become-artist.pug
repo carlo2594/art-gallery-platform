@@ -105,10 +105,10 @@ block content
                 if application && application.createdAt
                   - var created = new Date(application.createdAt)
                   p.small.text-muted.mb-0
-                    | Enviada: #{created.toLocaleString('es-ES')}
+                    | Enviada: #{created.toLocaleString((typeof dateLocale !== 'undefined' ? dateLocale : 'es-ES'))}
                 if updated
                   p.small.text-muted.mt-0
-                    | Última actualización: #{updated.toLocaleString('es-ES')}
+                    | Última actualización: #{updated.toLocaleString((typeof dateLocale !== 'undefined' ? dateLocale : 'es-ES'))}
                 if isRejected
                   if application && application.adminNotes
                     .alert.alert-warning.mt-2
