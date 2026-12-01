@@ -280,8 +280,11 @@ exports.getHome = catchAsync(async (req, res) => {
         .select('title slug imageUrl imagePublicId imageWidth_px imageHeight_px technique width_cm height_cm artist availability price_cents')
         .sort({ createdAt: -1 })
         .limit(18)
-        .populate({ path: 'artist', select: 'name' })
+        .populate({ path: 'artist', select: 'name roles' })
         .lean();
+      // Solo obras de artistas (con artista asignado y rol de artista)
+      artworks = artworks.filter(a => a.artist && a.artist.name &&
+        (!Array.isArray(a.artist.roles) || a.artist.roles.includes('artist')));
       const { buildPublicSrcSet } = require('@utils/media');
       artworks = artworks.map(a => {
         try {
@@ -306,6 +309,7 @@ exports.getHome = catchAsync(async (req, res) => {
     // fallback silencioso a recientes
   }
 
+  const artworksFromExhibition = Boolean(latestExhibition && artworks && artworks.length);
   if (!artworks || artworks.length === 0) {
     const { getRecentArtworks } = require('@utils/artworkHelpers');
     artworks = await getRecentArtworks(Artwork, 18);
@@ -314,6 +318,7 @@ exports.getHome = catchAsync(async (req, res) => {
   res.status(200).render('public/home/index', {
     title: 'Inicio · Galería del Ox',
     artworks,
+    artworksFromExhibition,
     latestExhibition,
     latestExhibitions
   });
@@ -916,7 +921,7 @@ exports.getArtworkDetail = catchAsync(async (req, res, next) => {
 
   // Construir media con marca de agua para la imagen principal (solo artworks)
   try {
-    const { buildPublicSrcSet, signedWatermarkedUrl } = require('@utils/media');
+    const { buildPublicSrcSet } = require('@utils/media');
     if (artwork && artwork.imagePublicId) {
       artwork._media = buildPublicSrcSet(artwork.imagePublicId, {
         widths: [800, 1200, 1600],

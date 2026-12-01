@@ -40,42 +40,112 @@ block content
       span.ox-hero__scroll-line(aria-hidden='true')
       span Desliza
 
-  //- Exposiciones recientes (3) usando estilo Bootstrap featurette
-  section.my-5.home-exhibitions#homeExhibitions
-    .container.marketing
-      h2.section-heading.display-5.text-center.mb-4 Exposiciones Imperdibles
-      if latestExhibitions && latestExhibitions.length
-        each expo, idx in latestExhibitions
-          .row.featurette.mb-5.align-items-center
-            - const isEven = idx % 2 === 1
-            //- Columna de texto (izquierda en impares, derecha en pares)
-            .col-md-7(class=(isEven ? 'order-md-2 ' : '') + 'd-flex flex-column justify-content-center text-center z-anim ' + (isEven ? 'z-right' : 'z-left'))
-              h2.featurette-heading.fw-bold= expo.title
-              if expo.description
-                p.lead= expo.description
-              if expo.location
-                - const locText = (expo.location && expo.location.type === 'virtual') ? 'Virtual' : (expo.location && expo.location.address ? expo.location.address : '')
-                if locText
-                  p.small.text-muted Ubicación: #{locText}
-              - const sD = expo.startDate ? new Date(expo.startDate) : null
-              - const eD = expo.endDate ? new Date(expo.endDate) : null
-              - const dateText = (sD && eD) ? `Del ${sD.toLocaleDateString((typeof dateLocale !== 'undefined' ? dateLocale : 'es-ES'))} al ${eD.toLocaleDateString((typeof dateLocale !== 'undefined' ? dateLocale : 'es-ES'))}` : (sD ? `Desde ${sD.toLocaleDateString((typeof dateLocale !== 'undefined' ? dateLocale : 'es-ES'))}` : (eD ? `Hasta ${eD.toLocaleDateString((typeof dateLocale !== 'undefined' ? dateLocale : 'es-ES'))}` : ''))
-              if dateText
-                p.small.text-muted= dateText
-              //- Botón de "Ver detalles" eliminado a solicitud
-            //- Columna de imagen (derecha en impares, izquierda en pares)
-            .col-md-5(class=(isEven ? 'order-md-1 ' : '') + 'd-flex justify-content-center align-items-center z-anim ' + (isEven ? 'z-left' : 'z-right'))
-              a(href=`/exhibitions/${expo.slug || expo._id}`, aria-label=expo.title)
-                if expo.coverImage
-                  img.featurette-image.img-fluid.mx-auto.home-expo-img(src=expo.coverImage, alt=expo.title, loading='lazy', decoding='async')
-                else
-                  svg.bd-placeholder-img.bd-placeholder-img-lg.featurette-image.img-fluid.mx-auto(width='500', height='500', xmlns='http://www.w3.org/2000/svg', role='img', aria-label='Placeholder', preserveAspectRatio='xMidYMid slice')
-                    title Placeholder
-                    rect(width='100%', height='100%', fill='var(--bs-secondary-bg)')
-                    text(x='50%', y='50%', fill='var(--bs-secondary-color)', dy='.3em') 500x500
-        
-      else
-        p.text-center.text-muted No hay exposiciones publicadas por ahora.
+  //- "La sala": la exposición más reciente como una sala de galería.
+  //- Las luces se encienden una por una y cada obra aparece bajo su lámpara (public/js/home-sala.js)
+  - const __expos = (typeof latestExhibitions !== 'undefined' && latestExhibitions) ? latestExhibitions : []
+  - const featured = __expos[0] || ((typeof latestExhibition !== 'undefined') ? latestExhibition : null)
+  if featured
+    - const __dl = (typeof dateLocale !== 'undefined' && dateLocale) ? dateLocale : 'es-ES'
+    - const __now = Date.now()
+    - const __s = featured.startDate ? new Date(featured.startDate) : null
+    - const __e = featured.endDate ? new Date(featured.endDate) : null
+    - const __status = (__s && __s.getTime() > __now) ? 'Próximamente' : ((__e && __e.getTime() < __now) ? 'Exposición reciente' : 'Ahora en exhibición')
+    - const __fmt = (d) => d.toLocaleDateString(__dl, { day: 'numeric', month: 'short' })
+    - const __range = (__s && __e) ? `${__fmt(__s)} – ${__fmt(__e)} ${__e.getFullYear()}` : (__s ? `${__fmt(__s)} ${__s.getFullYear()}` : '')
+    - const __loc = featured.location || {}
+    - const __venue = __loc.type === 'virtual' ? 'Exposición virtual' : (__loc.address || 'Por anunciar')
+    - const __pieces = (typeof artworksFromExhibition !== 'undefined' && artworksFromExhibition && Array.isArray(artworks)) ? artworks.filter(a => a && a.artist && a.artist.name && (a.imageUrl || (a._media && a._media.src))) : []
+    - const __href = `/exhibitions/${featured.slug || featured._id}`
+    - const __statusLabel = { for_sale: 'En venta', reserved: 'Reservada', sold: 'Vendida', on_loan: 'En préstamo', not_for_sale: 'Colección privada' }
+    section.ox-sala#homeExhibitions(aria-labelledby='oxSalaTitle')
+      .ox-sala__inner
+        .ox-sala__head
+          .ox-sala__intro
+            p.ox-sala__eyebrow
+              span.ox-sala__status-dot(aria-hidden='true')
+              | #{__status}
+            h2.ox-sala__title#oxSalaTitle(translate='no')= featured.title
+            if featured.description
+              p.ox-sala__desc= featured.description
+            a.ox-sala__cta(href=__href)
+              span Visitar la exposición
+              svg(viewBox='0 0 24 24' width='18' height='18' aria-hidden='true')
+                path(d='M4 12h15m-6-6 6 6-6 6' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round')
+          dl.ox-sala__label
+            if __range
+              .ox-sala__label-row
+                dt Fechas
+                dd= __range
+            .ox-sala__label-row
+              dt Lugar
+              dd(translate=__loc.type === 'virtual' ? false : 'no')= __venue
+            if __pieces.length
+              .ox-sala__label-row
+                dt Obras
+                dd= __pieces.length
+
+        if __pieces.length
+          .ox-sala__wall-wrap
+            .ox-sala__wall(tabindex='0' aria-label='Obras de la exposición' role='list')
+              each a in __pieces
+                - const __w = Number(a.imageWidth_px) || 0
+                - const __h = Number(a.imageHeight_px) || 0
+                - const __ar = (__w > 0 && __h > 0) ? Math.min(2.2, Math.max(0.5, __w / __h)) : 1.25
+                - const __src = (a._media && a._media.src) || a.imageUrl
+                figure.ox-sala__piece(role='listitem' style=`--ar:${__ar.toFixed(3)}`)
+                  a.ox-sala__frame(href=`/artworks/${a.slug || a._id}` aria-label=a.title)
+                    span.ox-sala__light(aria-hidden='true')
+                    span.ox-sala__lamp(aria-hidden='true')
+                    span.ox-sala__mat
+                      span.ox-sala__canvas
+                        if __src
+                          img.ox-sala__img(
+                            src=__src
+                            srcset=(a._media && a._media.srcset) || false
+                            sizes='(max-width: 768px) 70vw, 420px'
+                            alt=a.title
+                            loading='lazy'
+                            decoding='async')
+                  figcaption.ox-sala__caption
+                    span.ox-sala__piece-title(translate='no')= a.title
+                    - const __artist = a.artist && a.artist.name ? a.artist.name : ''
+                    span.ox-sala__piece-meta
+                      if __artist
+                        span(translate='no')= __artist
+                      if __artist && a.technique
+                        | &nbsp;·&nbsp;
+                      if a.technique
+                        span= a.technique
+                    if a.availability && __statusLabel[a.availability]
+                      span.ox-sala__piece-status(class=a.availability === 'for_sale' ? 'is-available' : '')= __statusLabel[a.availability]
+            .ox-sala__controls
+              button.ox-sala__arrow(type='button' data-dir='-1' aria-label='Obras anteriores')
+                svg(viewBox='0 0 24 24' width='20' height='20' aria-hidden='true')
+                  path(d='M20 12H5m6-6-6 6 6 6' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round')
+              span.ox-sala__progress(aria-hidden='true')
+                span.ox-sala__progress-bar
+              button.ox-sala__arrow(type='button' data-dir='1' aria-label='Obras siguientes')
+                svg(viewBox='0 0 24 24' width='20' height='20' aria-hidden='true')
+                  path(d='M4 12h15m-6-6 6 6-6 6' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round')
+        else if featured.coverImage
+          a.ox-sala__cover(href=__href)
+            img(src=featured.coverImage alt=featured.title loading='lazy' decoding='async')
+
+        if __expos.length > 1
+          .ox-sala__more
+            p.ox-sala__more-title También en la galería
+            ul.ox-sala__more-list
+              each ex in __expos.slice(1)
+                - const __xs = ex.startDate ? new Date(ex.startDate) : null
+                - const __xe = ex.endDate ? new Date(ex.endDate) : null
+                li
+                  a.ox-sala__more-item(href=`/exhibitions/${ex.slug || ex._id}`)
+                    if ex.coverImage
+                      img(src=ex.coverImage alt='' loading='lazy' decoding='async')
+                    span.ox-sala__more-text
+                      span.ox-sala__more-name(translate='no')= ex.title
+                      if __xs && __xe
+                        span.ox-sala__more-dates= `${__fmt(__xs)} – ${__fmt(__xe)} ${__xe.getFullYear()}`
 
   //- CTA coleccionistas
   section.join-artists.position-relative
@@ -102,5 +172,5 @@ block content
 
 block scriptsExtra
   //- Efectos de texto para exposiciones de la Home
-  script(src='/js/home-effects.js?v=' + assetVersion)
   script(src='/js/home-hero.js?v=' + assetVersion)
+  script(src='/js/home-sala.js?v=' + assetVersion)
