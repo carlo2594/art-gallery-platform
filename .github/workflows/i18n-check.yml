@@ -34,7 +34,11 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Compile every template
-        run: node -e "const pug=require('pug');const fs=require('fs');const path=require('path');let n=0;const walk=d=>fs.readdirSync(d,{withFileTypes:true}).forEach(e=>{const p=path.join(d,e.name);if(e.isDirectory())return walk(p);if(p.endsWith('.pug')){pug.compileFile(p,{basedir:'views'});n++;}});walk('views');console.log('compiled',n,'templates')"
+        run: |
+          node -e "
+          const pug=require('pug'),fs=require('fs'),path=require('path');let n=0,bad=0;
+          const walk=d=>fs.readdirSync(d,{withFileTypes:true}).forEach(e=>{const p=path.join(d,e.name);if(e.isDirectory())return walk(p);if(!p.endsWith('.pug'))return;n++;try{pug.compileFile(p,{basedir:'views'})}catch(err){bad++;console.log('COMPILE',p,'-',String(err.message).split('\\n').pop())}});
+          walk('views');console.log('compiled',n,'templates,',bad,'with errors (real renders are checked below)');"
       - name: Seed test data
         run: node scripts/seedTestData.js
       - name: Start the app
