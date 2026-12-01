@@ -64,7 +64,10 @@ app.use(i18n);
 
 // Diccionario para el navegador (traduce el texto que agregan los scripts)
 const I18N_VERSION = require('crypto').createHash('sha1').update(JSON.stringify(I18N_DICTS)).digest('hex').slice(0, 10);
-app.use((req, res, next) => { res.locals.i18nVersion = I18N_VERSION; next(); });
+// Versión de los archivos CSS/JS: cambia en cada deploy para que el navegador
+// (y cualquier caché intermedio) descargue siempre la versión nueva.
+const ASSET_VERSION = (process.env.RENDER_GIT_COMMIT || '').slice(0, 8) || Date.now().toString(36);
+app.use((req, res, next) => { res.locals.i18nVersion = I18N_VERSION; res.locals.assetVersion = ASSET_VERSION; next(); });
 app.get('/i18n/:lang.json', (req, res) => {
   const lang = String(req.params.lang || '').toLowerCase();
   if (!I18N_LANGS.includes(lang)) return res.status(404).end();

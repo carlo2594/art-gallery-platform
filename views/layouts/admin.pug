@@ -8,13 +8,13 @@ html(lang=(typeof lang !== 'undefined' && lang) ? lang : 'es' data-i18n-v=(typeo
     title #{title ? title + ' · Admin · Galería del Ox' : 'Admin · Galería del Ox'}
     link(rel='stylesheet', href='/bootstrap/css/bootstrap.min.css')
     link(rel='stylesheet', href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css')
-    link(rel='stylesheet', href='/css/style.css')
+    link(rel='stylesheet', href='/css/style.css?v=' + assetVersion)
     link(rel='stylesheet', href='https://unpkg.com/cropperjs@1.6.1/dist/cropper.min.css')
     //- Idioma: traduce el texto que agregan los scripts (toasts, modales, confirmaciones)
-    script(src='/js/i18n.js?v=' + (typeof i18nVersion !== 'undefined' ? i18nVersion : ''))
+    script(src='/js/i18n.js?v=' + assetVersion)
     //- Cargar axios y shim temprano para que inline scripts lo usen
     script(src='https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js')
-    script(src='/js/http.js')
+    script(src='/js/http.js?v=' + assetVersion)
   body
     .d-flex.min-vh-100
       //- Sidebar
@@ -63,8 +63,8 @@ html(lang=(typeof lang !== 'undefined' && lang) ? lang : 'es' data-i18n-v=(typeo
 
     script(src='/bootstrap/js/bootstrap.bundle.min.js')
     script(src='https://unpkg.com/cropperjs@1.6.1/dist/cropper.min.js')
-    script(src='/js/main.js')
-    script(src='/js/admin.js')
+    script(src='/js/main.js?v=' + assetVersion)
+    script(src='/js/admin.js?v=' + assetVersion)
     // Confirm-delete modal handler
     script.
       (function(){

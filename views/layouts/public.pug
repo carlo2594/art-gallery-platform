@@ -25,21 +25,21 @@ html.no-js(lang=__pageLang data-i18n-v=(typeof i18nVersion !== 'undefined' ? i18
     link(rel='stylesheet' href='https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Newsreader:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Montserrat:wght@400;500;600;700&display=swap')
     link(rel='stylesheet' href='/bootstrap/css/bootstrap.min.css')
     link(rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css')
-    link(rel='stylesheet' href='/css/component.css')
-    link(rel='stylesheet' href='/css/style.css')
+    link(rel='stylesheet' href='/css/component.css?v=' + assetVersion)
+    link(rel='stylesheet' href='/css/style.css?v=' + assetVersion)
 
     //- Favicon (evita 404 en /favicon.ico)
     link(rel='icon' type='image/png' href='/Logos/GOX_LOGO_06.png')
 
     //- Modernizr
-    script(src='/js/modernizr.custom.js')
+    script(src='/js/modernizr.custom.js?v=' + assetVersion)
 
     //- Idioma: traduce el texto que agregan los scripts (toasts, modales, confirmaciones)
-    script(src='/js/i18n.js?v=' + (typeof i18nVersion !== 'undefined' ? i18nVersion : ''))
+    script(src='/js/i18n.js?v=' + assetVersion)
 
     //- Cargar axios y shim temprano para que inline scripts lo usen
     script(src='https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js')
-    script(src='/js/http.js')
+    script(src='/js/http.js?v=' + assetVersion)
 
     //- Permite que las vistas inyecten CSS/JS extra en <head>
     block headExtra
@@ -308,10 +308,10 @@ html.no-js(lang=__pageLang data-i18n-v=(typeof i18nVersion !== 'undefined' ? i18
 
     //- JS al final del body (orden importante) — SIEMPRE
     script(src='/bootstrap/js/bootstrap.bundle.min.js')
-    script(src='/js/masonry.pkgd.min.js')
-    script(src='/js/imagesloaded.js')
-    script(src='/js/classie.js')
-    script(src='/js/AnimOnScroll.js')
+    script(src='/js/masonry.pkgd.min.js?v=' + assetVersion)
+    script(src='/js/imagesloaded.js?v=' + assetVersion)
+    script(src='/js/classie.js?v=' + assetVersion)
+    script(src='/js/AnimOnScroll.js?v=' + assetVersion)
 
     //- Permite que vistas inyecten JS (por ejemplo, inicializaciones específicas) ANTES de main.js
     block scriptsExtra
@@ -319,7 +319,7 @@ html.no-js(lang=__pageLang data-i18n-v=(typeof i18nVersion !== 'undefined' ? i18
     script(src='/js/masonry-init.js?v=2')
 
     //- Tu JS global
-    script(src='/js/main.js')
+    script(src='/js/main.js?v=' + assetVersion)
 
     //- Región aria-live para confirmaciones accesibles
     #sr-live.visually-hidden(aria-live='polite' aria-atomic='true')
