@@ -1052,7 +1052,6 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   // Inicializar Masonry para grids relacionados
-  initRelatedGrid();
 
   // Revelar botón "Volver a obras" cuando el layout esté listo
   initBackButtonReveal();
@@ -1063,75 +1062,6 @@ document.addEventListener('DOMContentLoaded', function() {
   // Configurar back en login/signup para respetar returnTo o referrer
   initLoginBackLink();
 });
-
-// ------ Related Artworks Grid (Masonry) ------
-
-// Función para inicializar Masonry en obras relacionadas
-function initRelatedGrid() {
-  const relatedGrid = document.getElementById('related-grid');
-  if (!relatedGrid) return; // No hay obras relacionadas
-
-  // Fallback para mostrar sin animación si faltan librerías
-  const revealFallback = function() {
-    relatedGrid.querySelectorAll('li').forEach(function(li) {
-      li.classList.add('shown');
-    });
-    relatedGrid.style.opacity = '1';
-  };
-
-  // Verificar que las librerías estén disponibles
-  if (typeof window.imagesLoaded !== 'function' || typeof window.Masonry !== 'function') {
-    revealFallback();
-    return;
-  }
-
-  // Ocultar temporalmente para evitar salto visual
-  relatedGrid.style.transition = 'opacity 120ms ease';
-  relatedGrid.style.opacity = '0';
-
-  // Esperar a que carguen las imágenes
-  window.imagesLoaded(relatedGrid, function() {
-    try {
-      const msnry = new window.Masonry(relatedGrid, {
-        itemSelector: 'li',
-        columnWidth: 'li',
-        percentPosition: true,
-        transitionDuration: '0.2s'
-      });
-
-      // Guardar instancia globalmente para relayout posterior
-      window.__oxRelatedMasonry = msnry;
-
-      // Efecto de animación si está disponible
-      if (typeof window.AnimOnScroll === 'function') {
-        new window.AnimOnScroll(relatedGrid, {
-          minDuration: 0.4,
-          maxDuration: 0.7,
-          viewportFactor: 0.2
-        });
-      } else {
-        revealFallback();
-      }
-
-      // Mostrar el grid
-      requestAnimationFrame(function() {
-        relatedGrid.style.opacity = '1';
-        // Relayout final
-        setTimeout(function() {
-          if (msnry && typeof msnry.layout === 'function') {
-            msnry.layout();
-          }
-        }, 50);
-        // Una vez listo el grid, mostramos el botón de regreso
-        revealBackButton();
-      });
-
-    } catch (e) {
-      console.warn('[related-grid] Error iniciando Masonry:', e);
-      revealFallback();
-    }
-  });
-}
 
 // ===== Artist Grid Reveal =====
 function initArtistReveal(){
