@@ -29,8 +29,7 @@
   ========================================== */
 .fade-in-img { opacity: 0; transition: opacity 0.8s cubic-bezier(0.4,0,0.2,1); }
 .fade-in-img.loaded { opacity: 1; }
-.article-template:first-of-type { margin-top: 4rem; }
-.article-template > * { margin-bottom: 3rem; }
+
 
 /* Skeletons (simple placeholders for empty exhibitions) */
 .skeleton { position: relative; overflow: hidden; background: #eee; border-radius: 1rem; }
@@ -285,15 +284,10 @@ footer, .footer { flex-shrink: 0; }
 /* ==========================================
   3. SECTIONS: EXHIBITIONS (GRID/DETAIL)
   ========================================== */
-.exhibition-hero-container { flex: 0 0 auto; width: 100%; overflow: hidden; }
-.exhibition-hero-adapt { width: 100%; padding-bottom: 41.5%; position: relative; overflow: hidden; }
-.exhibition-hero-img-absolute { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
-.exhibition-content-flex { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; }
-.exhibition-hero-image { width: 100%; max-width: 100%; max-height: 100%; height: auto; object-fit: cover; object-position: center; display: block; margin-left: auto; margin-right: auto; }
+
+
 /* Scroll-snap (only exhibitions pages) */
-.exhibition-section .exhibition-hero-container { margin-top: 3rem; }
-body.exhibitions-scroll-snap { scroll-snap-type: y proximity; overscroll-behavior-y: none; }
-body.exhibitions-scroll-snap .exhibition-section { scroll-snap-align: start; scroll-snap-stop: always; }
+
 
 /* Exhibitions as a gallery programme (_exhibitionGrid.pug): the cover is shown
    whole, mounted like a print, with the text beside it. */
@@ -893,6 +887,73 @@ body.loading .main-content { visibility: hidden; }
   ========================================== */
 
 
+/* Artists as gallery plates (_artistGrid.pug): their work in a mosaic, the
+   portrait, and what they've achieved. The article never moves on hover (it
+   carries the scroll reveal); only the works, portrait and shadow react. */
+.ox-artists {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr));
+  gap: clamp(2.4rem, 3vw, 4rem);
+  padding: 2.4rem 0 6.4rem;
+}
+.ox-artist {
+  position: relative; display: flex; flex-direction: column;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 46, 80, .06), 0 12px 30px -16px rgba(16, 46, 80, .25);
+  transition: box-shadow .5s ease;
+}
+.ox-artist__link { position: absolute; inset: 0; z-index: 3; }
+.ox-artist__link:focus-visible { outline: 2px solid var(--ox-orange); outline-offset: 4px; }
+.ox-artist__works {
+  display: grid; gap: 3px; aspect-ratio: 4 / 3; overflow: hidden; background: #efe9dc;
+}
+.ox-artist__works.has-2 { grid-template-columns: 1fr 1fr; }
+.ox-artist__works.has-3 { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; }
+.ox-artist__works.has-3 .ox-artist__work:first-child { grid-row: span 2; }
+.ox-artist__work {
+  display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover;
+  transition: transform 1.6s cubic-bezier(.16, .84, .24, 1);
+}
+.ox-artist__portrait {
+  position: relative; z-index: 2;
+  display: grid; place-items: center;
+  width: 9.6rem; height: 9.6rem; margin: -4.8rem 0 0 2.4rem;
+  border-radius: 50%; border: 4px solid #fff; overflow: hidden;
+  background: var(--ox-blue); color: var(--ox-beige);
+  font-family: var(--font-subtitle); font-size: 3.2rem;
+  box-shadow: 0 8px 20px -8px rgba(16, 46, 80, .45);
+  transition: transform .6s cubic-bezier(.2, .7, .2, 1);
+}
+.ox-artist__portrait img { width: 100%; height: 100%; object-fit: cover; }
+.ox-artist__body { display: flex; flex-direction: column; flex: 1; padding: 1.6rem 2.4rem 2.4rem; }
+.ox-artist__name {
+  margin: 0 0 .4rem; font-family: var(--font-subtitle); font-weight: 400;
+  font-size: 3rem; line-height: 1.1; color: var(--ox-blue);
+}
+.ox-artist__headline { margin: 0 0 .6rem; font-family: var(--font-subtitle); font-style: italic; font-size: 1.8rem; color: rgba(16, 46, 80, .72); }
+.ox-artist__place { display: flex; align-items: baseline; gap: .8rem; margin: 0; font-size: 1.4rem; color: rgba(16, 46, 80, .6); }
+.ox-artist__place i { font-size: 1.2rem; color: var(--ox-orange); }
+.ox-artist__stats {
+  display: flex; flex-wrap: wrap; gap: 1.6rem 3.2rem;
+  margin: 2rem 0 0; padding-top: 1.6rem; border-top: 1px solid rgba(16, 46, 80, .12);
+}
+.ox-artist__stat { display: flex; flex-direction: column-reverse; gap: .4rem; }
+.ox-artist__stat dd { margin: 0; font-family: var(--font-subtitle); font-size: 3.4rem; line-height: 1; color: var(--ox-blue); font-variant-numeric: lining-nums; }
+.ox-artist__stat dt { font-family: var(--font-title); font-size: 1.05rem; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: rgba(16, 46, 80, .55); }
+.ox-artist__cta {
+  align-self: flex-start; margin-top: auto; padding-top: 2.4rem;
+  font-family: var(--font-title); font-size: 1.2rem; font-weight: 600;
+  letter-spacing: .18em; text-transform: uppercase; color: var(--ox-blue);
+}
+.ox-artist__cta span { display: inline-block; transition: transform .4s cubic-bezier(.2, .7, .2, 1); }
+@media (hover: hover) and (pointer: fine) {
+  .ox-artist:hover { box-shadow: 0 1px 2px rgba(16, 46, 80, .06), 0 26px 50px -18px rgba(16, 46, 80, .38); }
+  .ox-artist:hover .ox-artist__work { transform: scale(1.05); }
+  .ox-artist:hover .ox-artist__portrait { transform: translateY(-.4rem); }
+  .ox-artist:hover .ox-artist__cta { color: var(--ox-orange); }
+  .ox-artist:hover .ox-artist__cta span { transform: translateX(.4rem); }
+}
+
 .artist-card {
   overflow: hidden;
   /* hover effects disabled intentionally */
@@ -912,33 +973,9 @@ body.loading .main-content { visibility: hidden; }
   transition: transform 0.3s ease;
 }
 
-.artist-grid-img {
-  width: 100%;
-  height: 300px;
-  object-fit: cover;
-}
 
 .artist-card:hover .artist-image { transform: none; }
 
-.artist-placeholder {
-  background: linear-gradient(135deg, #55595c 0%, #6c757d 100%);
-}
-
-.artist-placeholder--grid {
-  height: 300px;
-}
-
-.artist-overlay {
-  background: linear-gradient(
-    0deg,
-    rgba(16, 46, 80, 0.9) 0%,
-    rgba(16, 46, 80, 0.7) 60%,
-    rgba(16, 46, 80, 0.3) 90%,
-    transparent 100%
-  );
-  backdrop-filter: blur(2px);
-  transition: opacity 0.3s ease;
-}
 
 .artist-name {
   font-family: var(--font-title);
@@ -957,18 +994,6 @@ body.loading .main-content { visibility: hidden; }
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
-.artist-artworks-count {
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-  background: rgba(245, 196, 94, 0.2);
-  padding: 0.2rem 0.6rem;
-  border-radius: 1rem;
-  font-size: 1.1rem;
-  font-weight: 500;
-}
-
-.artist-artworks-count i {
-  color: var(--ox-yellow);
-}
 
 .btn-outline-overlay {
   background: rgba(255, 255, 255, 0.9);
@@ -990,44 +1015,11 @@ body.loading .main-content { visibility: hidden; }
   EXHIBITION GRID SYSTEM - Image Overlay Design
   ========================================== */
 
-.exhibition-section {
-  overflow: hidden;
-  transition: transform 0.4s ease;
-  cursor: pointer;
-}
-
-.exhibition-section:hover {
-  transform: scale(1.02);
-}
-
-.exhibition-hero-container {
-  overflow: hidden;
-}
-
-.exhibition-hero-image {
-  transition: transform 0.4s ease;
-}
-
-.exhibition-section:hover .exhibition-hero-image {
-  transform: scale(1.05);
-}
 
 .exhibition-placeholder {
   background: linear-gradient(135deg, #343a40 0%, #495057 100%);
 }
 
-.exhibition-overlay {
-  background: linear-gradient(
-    0deg,
-    rgba(16, 46, 80, 0.95) 0%,
-    rgba(16, 46, 80, 0.8) 40%,
-    rgba(16, 46, 80, 0.6) 70%,
-    rgba(16, 46, 80, 0.2) 90%,
-    transparent 100%
-  );
-  backdrop-filter: blur(3px);
-  transition: opacity 0.4s ease;
-}
 
 .exhibition-title {
   font-family: var(--font-title);
@@ -1040,13 +1032,7 @@ body.loading .main-content { visibility: hidden; }
   max-width: 70%;
 }
 
-.exhibition-info .fas {
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
-}
 
-.exhibition-info span {
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
-}
 .museum-price.fw-bold.fs-5.mt-2 { font-family: var(--font-subtitle); font-variant-numeric: lining-nums; }
 .art-label .h5 { font-style: italic; letter-spacing: 0.02em; }
 .art-label .h4 { color: var(--ox-blue); }
@@ -1748,70 +1734,30 @@ body.loading .main-content { visibility: hidden; }
 .reset-password-form .navbar-logo-link { justify-content: center; }
 
 /* Artist card reveal animation */
-.reveal-item { opacity: 0; transform: translateY(12px); transition: opacity .5s ease, transform .5s ease; will-change: opacity, transform; }
-.reveal-item.reveal-in { opacity: 1; transform: translateY(0); }
+
+
 /* Artist image fade-in when loaded */
 .artist-image { opacity: 0; transition: opacity .4s ease; }
 .artist-image.loaded { opacity: 1; }
 /* Exhibition image fade-in */
-.exhibition-hero-image { opacity: 0; transition: opacity .4s ease; }
-.exhibition-hero-image.loaded { opacity: 1; }
+
+
 /* Ajuste r├ípido: alturas m├ís compactas para heroes de exposiciones */
-@media (max-width: 991.98px) { .exhibition-section { min-height: 50vh; } }
-@media (min-width: 992px) and (max-width: 1199.98px) { .exhibition-section { min-height: 60vh; } }
-@media (min-width: 1200px) { .exhibition-section { min-height: 70vh; } }
+
+
 /* Split exhibitions layout */
-.exhibitions-split-list .exhibition-split { margin-bottom: 2.5rem; }
-.exhibition-media { border-radius: .5rem; overflow: hidden; box-shadow: 0 6px 18px -6px rgba(0,0,0,.2); }
-.exhibition-info-block { max-width: 56rem; }
-@media (max-width: 991.98px) { .exhibition-media img { height: 260px !important; } }
-@media (min-width: 992px) { .exhibition-media img { height: 360px !important; } }
-.exhibition-grid__image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.exhibition-grid__placeholder {
-  height: 50vh;
-  background: linear-gradient(135deg, #343a40 0%, #495057 100%);
-}
-.exhibition-grid__title {
-  font-size: 2.4rem;
-  text-shadow: 0 2px 6px rgba(0,0,0,0.6);
-}
-.exhibition-grid__meta-icon {
-  font-size: 1.1rem;
-}
-.exhibition-grid__meta-text {
-  text-shadow: 0 2px 4px rgba(0,0,0,0.5);
-}
-.exhibition-grid__description {
-  font-size: 1.1rem;
-  font-style: italic;
-  text-shadow: 0 2px 4px rgba(0,0,0,0.5);
-  line-height: 1.4;
-}
+
 
 /* Skeleton shimmer while image loads */
 @keyframes shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
 }
-.artist-image-container.img-loading {
-  position: relative;
-  overflow: hidden;
-}
-.artist-image-container.img-loading::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(240,242,245,0.8) 0%, rgba(230,232,236,0.9) 20%, rgba(240,242,245,0.8) 40%);
-  background-size: 200% 100%;
-  animation: shimmer 1.2s infinite;
-}
+
+
 /* Apply shimmer to exhibitions container as well */
-.exhibition-hero-container.img-loading { position: relative; overflow: hidden; }
-.exhibition-hero-container.img-loading::before { content:''; position:absolute; inset:0; background: linear-gradient(90deg, rgba(240,242,245,0.8) 0%, rgba(230,232,236,0.9) 20%, rgba(240,242,245,0.8) 40%); background-size:200% 100%; animation: shimmer 1.2s infinite; }
+
+
 /* Related exhibitions styling */
 .related-exhibition-card { position: relative; border: none; border-radius: .75rem; overflow: hidden; min-height: 240px; }
 /* Ensure overlay does not block clicks */
@@ -1823,8 +1769,7 @@ body.loading .main-content { visibility: hidden; }
 .related-exhibition-desc, .related-exhibition-loc-text, .related-exhibition-date-text { color: rgba(255,255,255,0.9) !important; text-shadow: 0 1px 3px rgba(0,0,0,.4); }
 .related-exhibitions-grid { row-gap: 1rem; }
 /* Shimmer for split media */
-.exhibition-media.img-loading { position: relative; overflow: hidden; }
-.exhibition-media.img-loading::before { content:''; position:absolute; inset:0; background: linear-gradient(90deg, rgba(240,242,245,0.8) 0%, rgba(230,232,236,0.9) 20%, rgba(240,242,245,0.8) 40%); background-size:200% 100%; animation: shimmer 1.2s infinite; }
+
 
 /* ==========================================
   14. ARTWORK DETAIL PAGE
@@ -2468,23 +2413,12 @@ html.ox-motion [data-ox-reveal].is-in {
     line-height: 1.5;
 }
 
-.exhibition-info-flex {
-    min-width: 300px;
-    max-width: 100%;
-}
 
 .exhibition-dates-flex {
     min-width: 260px;
     max-width: 100%;
 }
 
-.exhibition-info-card {
-    height: 100%;
-    backdrop-filter: blur(10px);
-    background: rgba(255,255,255,0.1);
-    border-radius: 1rem;
-    border: 1px solid rgba(255,255,255,0.2);
-}
 
 .exhibition-artist-link {
     color: rgba(255,255,255,0.85);
@@ -3257,15 +3191,7 @@ body.noscroll {
 }
 
 /* Exhibition card link: make entire hero tappable */
-.exhibition-card-link {
-  display: block;
-  color: inherit;
-}
-.exhibition-card-link:hover,
-.exhibition-card-link:focus {
-  color: inherit;
-  text-decoration: none;
-}
+
 
 /* Password revealer */
 .ox-password-reveal {
