@@ -101,6 +101,8 @@ app.use(ensureDbReady);
 app.set('view engine', 'pug');
 app.set('views', path.join(__dirname, 'views'));
 app.locals.basedir = path.join(__dirname, 'views'); // ← añadimos esto
+// Helpers de fechas/estado de exposiciones disponibles en todas las vistas
+app.locals.exhibitionDates = require('./utils/exhibitionDates');
 
 
 // Archivos estáticos (forzar charset UTF-8 en JS/CSS)

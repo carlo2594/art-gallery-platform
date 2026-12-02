@@ -4,9 +4,10 @@ extends /layouts/public
 block content
   - var actionUrl = '/exhibitions'
 
-  .container-xxl.py-4
-    header.d-flex.align-items-baseline-justify-content-between.mb-3
-      h1.h3.mb-0 Exposiciones
+  header.ox-program-head.container-xxl
+    p.ox-program-head__eyebrow Programa
+    h1.ox-program-head__title Exposiciones
+    p.ox-program-head__lead Lo que está en sala, lo que viene y el archivo de exposiciones anteriores.
 
   include /public/exhibitions/_exhibitionFilters.pug
 

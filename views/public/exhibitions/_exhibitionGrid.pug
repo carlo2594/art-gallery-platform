@@ -1,46 +1,75 @@
-//- Grid de exposiciones estilo card-overlay Bootstrap
+//- Lista de exposiciones como programa de galería: "Ahora y próximamente" y
+//- "Anteriores" por año. La portada se ve completa (sin recorte) y el texto va
+//- al lado. Se usa en /exhibitions, en la búsqueda y en la actividad personal.
+//- Fechas y estado: utils/exhibitionDates.js (app.locals.exhibitionDates).
 
-//- Si exhibitions es un array, mostrar cada una como hero compacto
+mixin oxExpo(expo, idx)
+  - const __dl = (typeof dateLocale !== 'undefined' && dateLocale) ? dateLocale : 'es-ES'
+  - const url = `/exhibitions/${expo.slug || expo._id}`
+  - const state = exhibitionDates.exhibitionState(expo)
+  - const stateLabel = { current: 'Ahora en exhibición', upcoming: 'Próximamente', past: 'Exposición anterior' }[state]
+  - const range = exhibitionDates.formatDateRange(expo.startDate, expo.endDate, __dl)
+  - const loc = expo.location || {}
+  - const place = loc.type === 'virtual' ? 'Exposición virtual' : (loc.address || '')
+  - const cover = expo.coverImage || ''
+  - const isCld = cover.includes('res.cloudinary.com') && cover.includes('/upload/')
+  - const coverSrc = isCld ? cover.replace('/upload/', '/upload/f_auto,q_auto,w_1400/') : cover
+  - const desc = expo.description ? (expo.description.length > 220 ? expo.description.slice(0, 220).trim() + '…' : expo.description) : ''
+  article.ox-expo(class=[idx % 2 ? 'ox-expo--flip' : '', 'is-' + state] data-ox-reveal)
+    a.ox-expo__media(href=url tabindex='-1' aria-hidden='true')
+      if cover
+        span.ox-expo__mat
+          img.ox-expo__img(
+            src=coverSrc
+            alt=''
+            loading=idx < 2 ? 'eager' : 'lazy'
+            fetchpriority=idx < 1 ? 'high' : 'auto'
+            decoding='async')
+      else
+        span.ox-expo__mat.ox-expo__mat--empty
+          i.fas.fa-image(aria-hidden='true')
+    .ox-expo__text
+      p.ox-expo__state
+        span.ox-expo__dot(aria-hidden='true')
+        | #{stateLabel}
+      h2.ox-expo__title
+        a(href=url translate='no')= expo.title
+      if range
+        p.ox-expo__dates= range
+      if place
+        p.ox-expo__place
+          i.fas(class=loc.type === 'virtual' ? 'fa-globe' : 'fa-location-dot' aria-hidden='true')
+          span= place
+      if desc
+        p.ox-expo__desc= desc
+      a.ox-expo__link(href=url)
+        | Visitar la exposición
+        span(aria-hidden='true')  →
+
 if Array.isArray(exhibitions)
   if exhibitions.length
-    each expo, idx in exhibitions
-      - const eager = idx < 2
-      - const detailUrl = `/exhibitions/${expo.slug || expo._id}`
-      section.article-template.exhibition-section
-        a.exhibition-card-link.d-block.text-decoration-none(href=detailUrl aria-label=`Ver detalles de ${expo.title}`)
-          .article-template__hero-container.exhibition-hero-container.position-relative.reveal-item
-            .article-template__hero-adapt.media.exhibition-hero-adapt
-              if expo.coverImage
-                img.exhibition-hero-image.exhibition-hero-img-absolute.shadow-lg.exhibition-grid__image(
-                  src=expo.coverImage,
-                  alt=expo.title,
-                  loading=eager ? 'eager' : 'lazy',
-                  fetchpriority=eager ? 'high' : 'low',
-                  decoding='async'
-                )
-              else
-                .exhibition-placeholder.d-flex.align-items-center.justify-content-center.exhibition-grid__placeholder
-                  .text-center
-                    i.fas.fa-image.fa-4x.text-white.mb-3
-                    .text-white.h5 Sin imagen
-            .exhibition-overlay.position-absolute.bottom-0.start-0.end-0.p-3
-              .exhibition-info.text-white
-                h2.exhibition-title.fw-bold.mb-2.exhibition-grid__title= expo.title
-                if expo.startDate && expo.endDate
-                  .d-flex.align-items-center.mb-1
-                    i.fas.fa-calendar-alt.me-2.text-warning.exhibition-grid__meta-icon
-                    span.small.mb-0.exhibition-grid__meta-text= `Del ${new Date(expo.startDate).toLocaleDateString()} al ${new Date(expo.endDate).toLocaleDateString()}`
-                if expo.location && expo.location.type
-                  .d-flex.align-items-center.mb-1
-                    if expo.location.type === 'physical' && expo.location.address
-                      i.fas.fa-map-marker-alt.me-2.text-danger.exhibition-grid__meta-icon
-                      span.small.mb-0.exhibition-grid__meta-text= expo.location.address
-                    else if expo.location.type === 'virtual' && expo.location.url
-                      i.fas.fa-globe.me-2.text-info.exhibition-grid__meta-icon
-                      span.small.mb-0.exhibition-grid__meta-text Exposición Virtual
-                if expo.description
-                  - const desc = expo.description.length > 160 ? expo.description.slice(0, 160) + '…' : expo.description;
-                  p.exhibition-description.mb-0.exhibition-grid__description= desc
+    - const __live = exhibitions.filter(e => exhibitionDates.exhibitionState(e) !== 'past')
+    - const __past = exhibitions.filter(e => exhibitionDates.exhibitionState(e) === 'past')
+    - const __years = []
+    each e in __past
+      - const y = exhibitionDates.exhibitionYear(e) || ''
+      - if (!__years.length || __years[__years.length - 1].year !== y) __years.push({ year: y, items: [] })
+      - __years[__years.length - 1].items.push(e)
+    - let __i = 0
+    .ox-program
+      if __live.length
+        section.ox-program__group(aria-label='Ahora y próximamente')
+          h2.ox-program__heading(data-ox-reveal) Ahora y próximamente
+          each e in __live
+            +oxExpo(e, __i++)
+      if __past.length
+        section.ox-program__group(aria-label='Anteriores')
+          h2.ox-program__heading(data-ox-reveal) Anteriores
+          each g in __years
+            if g.year
+              p.ox-program__year(data-ox-reveal translate='no')= g.year
+            each e in g.items
+              +oxExpo(e, __i++)
   else
     .container-xxl.py-5
       .row.justify-content-center
