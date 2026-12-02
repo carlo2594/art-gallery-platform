@@ -3966,5 +3966,44 @@ body:has(.ox-collect) .footer { margin-top: 0 !important; }
 .ox-hero.is-touch .ox-hero__hint-mouse { display: none; }
 .ox-hero.is-touch .ox-hero__hint-touch { display: inline; }
 @media (max-width: 767.98px) {
-  .ox-hero.is-touch .ox-hero__hint { display: flex; top: 2.2rem; bottom: auto; left: 2.2rem; right: auto; font-size: 1.05rem; }
+  .ox-hero.is-touch .ox-hero__hint { display: flex; top: auto; bottom: 2.4rem; left: auto; right: 2.2rem; font-size: 1.05rem; }
+  .ox-hero.is-touch .ox-hero__scroll { display: none; }
+}
+
+/* Hero más calmado: menos sombra sobre la obra y texto que entra lento */
+.ox-hero__veil {
+  background:
+    linear-gradient(90deg, rgba(var(--ox-ink), .58) 0%, rgba(var(--ox-ink), .30) 28%, rgba(var(--ox-ink), 0) 52%),
+    linear-gradient(0deg, rgba(var(--ox-ink), .38) 0%, rgba(var(--ox-ink), 0) 32%),
+    linear-gradient(180deg, rgba(var(--ox-ink), .32) 0%, rgba(var(--ox-ink), 0) 18%);
+  transition: opacity 2.4s ease;
+}
+.ox-hero.is-painting .ox-hero__eyebrow,
+.ox-hero.is-painting .ox-hero__line,
+.ox-hero.is-painting .ox-hero__actions { transform: translateY(1.2rem); }
+.ox-hero__eyebrow, .ox-hero__line, .ox-hero__actions {
+  transition: opacity 2s cubic-bezier(.33, 0, .2, 1), transform 2.6s cubic-bezier(.16, .84, .24, 1);
+}
+.ox-hero.is-ready .ox-hero__eyebrow { transition-delay: .9s; }
+.ox-hero.is-ready .ox-hero__line:nth-child(1) { transition-delay: 1.4s; }
+.ox-hero.is-ready .ox-hero__line:nth-child(2) { transition-delay: 2.1s; }
+.ox-hero.is-ready .ox-hero__actions { transition-delay: 3s; }
+@media (max-width: 767.98px) {
+  .ox-hero__veil {
+    background:
+      linear-gradient(0deg, rgba(var(--ox-ink), .82) 0%, rgba(var(--ox-ink), .45) 34%, rgba(var(--ox-ink), 0) 58%),
+      linear-gradient(180deg, rgba(var(--ox-ink), .4) 0%, rgba(var(--ox-ink), 0) 16%);
+  }
+  .ox-hero__content { bottom: 7.2rem; }
+}
+
+/* Hero: "Arte original · Costa Rica" arriba a la izquierda */
+.ox-hero__eyebrow--top {
+  position: absolute; z-index: 5; margin: 0;
+  top: clamp(2.4rem, 5vh, 4.8rem);
+  left: clamp(2.4rem, 6.5vw, 10rem);
+  text-shadow: 0 1px 10px rgba(var(--ox-ink), .55);
+}
+@media (max-width: 767.98px) {
+  .ox-hero__eyebrow--top { top: 2.2rem; left: 2.2rem; }
 }

@@ -158,7 +158,8 @@
       }
       pctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       pctx.globalAlpha = 1;
-      if (!textShown && t > 1200) { textShown = true; hero.classList.add('is-ready'); }
+      // the text waits until the painting is almost finished, so the ox is seen first
+      if (!textShown && t > END - 200) { textShown = true; hero.classList.add('is-ready'); }
       if (t >= END) { finish(); return; }
       requestAnimationFrame(frame);
     }
