@@ -322,7 +322,7 @@ html(lang=__pageLang data-i18n-v=(typeof i18nVersion !== 'undefined' ? i18nVersi
     //- Permite que vistas inyecten JS (por ejemplo, inicializaciones específicas) ANTES de main.js
     block scriptsExtra
 
-    script(src='/js/masonry-init.js?v=2')
+    script(src='/js/masonry-init.js?v=' + assetVersion)
 
     //- Tu JS global
     script(src='/js/main.js?v=' + assetVersion)
