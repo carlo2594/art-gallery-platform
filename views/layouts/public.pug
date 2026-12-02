@@ -2,7 +2,7 @@
 include ./_langSwitch.pug
 doctype html
 - const __pageLang = (typeof lang !== 'undefined' && lang) ? lang : 'es'
-html.no-js(lang=__pageLang data-i18n-v=(typeof i18nVersion !== 'undefined' ? i18nVersion : ''))
+html(lang=__pageLang data-i18n-v=(typeof i18nVersion !== 'undefined' ? i18nVersion : ''))
   head
     title #{title || 'Galería del Ox'}
     meta(charset='utf-8')
@@ -25,14 +25,22 @@ html.no-js(lang=__pageLang data-i18n-v=(typeof i18nVersion !== 'undefined' ? i18
     link(rel='stylesheet' href='https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Newsreader:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Montserrat:wght@400;500;600;700&display=swap')
     link(rel='stylesheet' href='/bootstrap/css/bootstrap.min.css')
     link(rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css')
-    link(rel='stylesheet' href='/css/component.css?v=' + assetVersion)
     link(rel='stylesheet' href='/css/style.css?v=' + assetVersion)
 
     //- Favicon (evita 404 en /favicon.ico)
     link(rel='icon' type='image/png' href='/Logos/GOX_LOGO_06.png')
 
-    //- Modernizr
-    script(src='/js/modernizr.custom.js?v=' + assetVersion)
+    //- Antes del primer dibujo: marca si las animaciones están permitidas, para
+    //- que la cuadrícula de obras llegue ya oculta y no parpadee (masonry-init.js).
+    //- Si en 8 s la cuadrícula no quedó lista, se muestra todo igual.
+    script.
+      (function (d) {
+        var h = d.documentElement;
+        var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (still || !('IntersectionObserver' in window)) return;
+        h.classList.add('ox-motion');
+        setTimeout(function () { if (!d.querySelector('.artwork-grid.is-ready')) h.classList.remove('ox-motion'); }, 8000);
+      })(document);
 
     //- Idioma: traduce el texto que agregan los scripts (toasts, modales, confirmaciones)
     script(src='/js/i18n.js?v=' + assetVersion)
@@ -310,8 +318,6 @@ html.no-js(lang=__pageLang data-i18n-v=(typeof i18nVersion !== 'undefined' ? i18
     script(src='/bootstrap/js/bootstrap.bundle.min.js')
     script(src='/js/masonry.pkgd.min.js?v=' + assetVersion)
     script(src='/js/imagesloaded.js?v=' + assetVersion)
-    script(src='/js/classie.js?v=' + assetVersion)
-    script(src='/js/AnimOnScroll.js?v=' + assetVersion)
 
     //- Permite que vistas inyecten JS (por ejemplo, inicializaciones específicas) ANTES de main.js
     block scriptsExtra

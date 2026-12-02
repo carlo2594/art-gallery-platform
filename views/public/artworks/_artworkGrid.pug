@@ -1,6 +1,6 @@
 //- Grid de obras (reutilizable)
 - var __gridId = (typeof gridId !== 'undefined' && gridId) ? gridId : 'grid'
-ul.grid.effect-2.artwork-grid(id=__gridId)
+ul.artwork-grid(id=__gridId)
   //- Permite priorizar carga: define cuántas primeras imágenes van eager/high
   - const eagerCount = (typeof firstEagerCount !== 'undefined' && firstEagerCount) ? firstEagerCount : 0
   each a, idx in artworks
@@ -14,34 +14,35 @@ ul.grid.effect-2.artwork-grid(id=__gridId)
     - const srcsetFallback = isCld ? `${src480} 480w, ${src768} 768w, ${src1200} 1200w` : undefined
     li
       a(href=`/artworks/${a.slug || a._id}`)
-        if hasMedia
-          img.artwork-grid__image(
-            src=a._media.src,
-            srcset=a._media.srcset,
-            sizes=a._media.sizes || _sizes,
-            alt=a.title,
-            loading='eager',
-            fetchpriority=(idx < eagerCount ? 'high' : 'auto'),
-            decoding='async',
-            width=a._media.width || a.imageWidth_px,
-            height=a._media.height || a.imageHeight_px,
-            data-fallback-src=a.imageUrl || null,
-            data-hide-on-error=(a.imageUrl ? null : 'true')
-          )
-        else
-          img.artwork-grid__image(
-            src=src480,
-            srcset=srcsetFallback,
-            sizes=_sizes,
-            alt=a.title,
-            loading='eager',
-            fetchpriority=(idx < eagerCount ? 'high' : 'auto'),
-            decoding='async',
-            width=a.imageWidth_px,
-            height=a.imageHeight_px,
-            data-fallback-src=a.imageUrl || null,
-            data-hide-on-error=(a.imageUrl ? null : 'true')
-          )
+        span.artwork-grid__media
+          if hasMedia
+            img.artwork-grid__image(
+              src=a._media.src,
+              srcset=a._media.srcset,
+              sizes=a._media.sizes || _sizes,
+              alt=a.title,
+              loading='eager',
+              fetchpriority=(idx < eagerCount ? 'high' : 'auto'),
+              decoding='async',
+              width=a._media.width || a.imageWidth_px,
+              height=a._media.height || a.imageHeight_px,
+              data-fallback-src=a.imageUrl || null,
+              data-hide-on-error=(a.imageUrl ? null : 'true')
+            )
+          else
+            img.artwork-grid__image(
+              src=src480,
+              srcset=srcsetFallback,
+              sizes=_sizes,
+              alt=a.title,
+              loading='eager',
+              fetchpriority=(idx < eagerCount ? 'high' : 'auto'),
+              decoding='async',
+              width=a.imageWidth_px,
+              height=a.imageHeight_px,
+              data-fallback-src=a.imageUrl || null,
+              data-hide-on-error=(a.imageUrl ? null : 'true')
+            )
         .artwork-grid__body.artwork-info-glass
           .artwork-grid__content
             .artwork-grid__info

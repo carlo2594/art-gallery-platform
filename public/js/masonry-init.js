@@ -1,112 +1,141 @@
-/* public/js/masonry-init.js */
+/* public/js/masonry-init.js
+ * Artwork grids (_artworkGrid.pug), shared by every page that lists artworks.
+ *
+ * 1. Layout: Masonry positions each <li> once its images are loaded.
+ * 2. Motion: the <li> belongs to Masonry and is never animated. Only its
+ *    child card (<a>) rises in, so the animation can't fight the layout.
+ *    Cards enter in reading order, staggered, as they reach the viewport;
+ *    the image then "develops" from soft to sharp.
+ * 3. Motion only runs when the layout set html.ox-motion (reduced motion or
+ *    no IntersectionObserver leave it off); otherwise everything is simply
+ *    shown, which is also the CSS default.
+ */
 (function () {
-  // Espera a que el DOM esté listo
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
+  'use strict';
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+
+  // Set in the <head> of the public layout when motion is allowed.
+  var canAnimate = document.documentElement.classList.contains('ox-motion');
+
+  var STAGGER_MS = 90;   // gap between cards entering together
+  var MAX_DELAY_MS = 900;
+  var SETTLE_MS = 1500;  // after this, delays are dropped so hover feels instant
 
   function init() {
-    // Soporta múltiples grids en la misma página
     var grids = document.querySelectorAll('.artwork-grid');
-    if (!grids || grids.length === 0) return;
-
-    // Si faltan librerías base, revela todos sin animación
-    if (typeof window.imagesLoaded !== 'function' || typeof window.Masonry !== 'function') {
-      try { console.warn('[masonry-init] Falta imagesLoaded o Masonry. Revelando sin animación.'); } catch(_) {}
-      grids.forEach(function (grid) {
-        try {
-          grid.querySelectorAll('li').forEach(function (li) { li.classList.add('shown'); });
-          grid.style.opacity = '1';
-        } catch (_) {}
-      });
-      return;
-    }
+    if (!grids.length) return;
 
     var instances = [];
-
-    // Helper global para relayout de todos los grids
+    // Used by tabs (e.g. search) to re-layout a grid that just became visible.
     window.__oxRelayoutGrid = function () {
-      try { instances.forEach(function (msn) { if (msn && typeof msn.layout === 'function') msn.layout(); }); } catch(_) {}
+      instances.forEach(function (m) { try { m.layout(); } catch (_) {} });
     };
 
-    grids.forEach(function (grid) {
-      try {
-        if (!grid.style.transition) grid.style.transition = 'opacity 120ms ease';
-        grid.style.opacity = '0';
-      } catch (_) {}
+    var hasLibs = typeof window.imagesLoaded === 'function' && typeof window.Masonry === 'function';
 
-      // Espera a que carguen las imágenes antes de inicializar el layout
-      var imgLoader = window.imagesLoaded(grid);
+    Array.prototype.forEach.call(grids, function (grid) {
+      if (!hasLibs) { ready(grid); if (canAnimate) reveal(grid); return; }
 
-      imgLoader.on('always', function () {
+      // Keep the grid invisible until Masonry has placed the items.
+      grid.classList.add('is-laying-out');
+      var loader = window.imagesLoaded(grid);
+
+      loader.on('progress', function () {
+        if (grid.__oxMasonry) { try { grid.__oxMasonry.layout(); } catch (_) {} }
+      });
+
+      loader.on('always', function () {
+        var msnry = null;
         try {
-          var msnry = new window.Masonry(grid, {
+          msnry = new window.Masonry(grid, {
             itemSelector: 'li',
             columnWidth: 'li',
             percentPosition: true,
-            transitionDuration: '0.2s'
+            transitionDuration: 0
           });
           instances.push(msnry);
           grid.__oxMasonry = msnry;
         } catch (e) {
-          try { console.warn('[masonry-init] Error iniciando Masonry en grid:', e); } catch(_) {}
+          try { console.warn('[masonry-init] Masonry failed:', e); } catch (_) {}
         }
 
-        // Efecto Codrops si está disponible
-        if (typeof window.AnimOnScroll === 'function') {
-          try { new window.AnimOnScroll(grid, { minDuration: 0.4, maxDuration: 0.7, viewportFactor: 0.2 }); } catch (_) {}
-        } else {
-          try { grid.querySelectorAll('li').forEach(function (li) { li.classList.add('shown'); }); } catch (_) {}
-        }
-
-        // Muestra el grid tras aplicar layout y programa re-layouts defensivos
         requestAnimationFrame(function () {
-          try { grid.style.opacity = '1'; } catch (_) {}
-          try { grid.classList.add('is-ready'); } catch (_) {}
-          try { grid.dispatchEvent(new CustomEvent('ox:masonry:ready')); } catch (_) {}
-          // Re-layouts extra para cubrir cambios tardíos (fuentes web, precios, etc.)
-          try {
-            if (window.__oxRelayoutGrid) {
-              setTimeout(window.__oxRelayoutGrid, 50);
-              setTimeout(window.__oxRelayoutGrid, 200);
-              setTimeout(window.__oxRelayoutGrid, 600);
-              setTimeout(window.__oxRelayoutGrid, 1200);
-            }
-          } catch (_) {}
+          grid.classList.remove('is-laying-out');
+          ready(grid);
+          if (canAnimate) reveal(grid);
         });
 
-        // Re-layout cuando carguen fuentes web (si el navegador lo soporta)
-        try {
-          if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
-            document.fonts.ready.then(function(){ try { msnry.layout(); } catch(_) {} });
-          }
-        } catch(_) {}
-
-        // Relayout cuando cambie el tamaño del contenedor (e.g., fuentes/carrusel/tabs)
-        try {
-          if ('ResizeObserver' in window) {
-            var ro = new ResizeObserver(function(){ try { msnry.layout(); } catch(_) {} });
-            ro.observe(grid);
-            grid.__oxMasonryRO = ro;
-          } else {
-            var relayoutOnResize = function(){ try { msnry.layout(); } catch(_) {} };
-            window.addEventListener('resize', relayoutOnResize);
-            grid.__oxRelayoutOnResize = relayoutOnResize;
-          }
-        } catch(_) {}
-      });
-
-      // Re-layout en cada imagen que vaya cargando (importante en móviles con loading='lazy')
-      imgLoader.on('progress', function () {
-        try {
-          if (grid.__oxMasonry && typeof grid.__oxMasonry.layout === 'function') {
-            grid.__oxMasonry.layout();
-          }
-        } catch (_) {}
+        if (!msnry) return;
+        // Late changes (web fonts, container size) re-run the layout.
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(function () { try { msnry.layout(); } catch (_) {} });
+        }
+        if ('ResizeObserver' in window) {
+          var ro = new ResizeObserver(function () { try { msnry.layout(); } catch (_) {} });
+          ro.observe(grid);
+        } else {
+          window.addEventListener('resize', function () { try { msnry.layout(); } catch (_) {} });
+        }
       });
     });
   }
-})();
 
+  // Signals other scripts (page loading overlay) that the grid is in place.
+  function ready(grid) {
+    grid.classList.add('is-ready');
+    try { grid.dispatchEvent(new CustomEvent('ox:masonry:ready')); } catch (_) {}
+  }
+
+  function reveal(grid) {
+    var items = Array.prototype.slice.call(grid.children).filter(function (el) { return el.tagName === 'LI'; });
+    var queue = [];
+    var flushing = false;
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        queue.push(e.target);
+      });
+      if (queue.length && !flushing) {
+        flushing = true;
+        requestAnimationFrame(flush);
+      }
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
+
+    function flush() {
+      flushing = false;
+      // reading order: top to bottom, then left to right
+      var batch = queue.splice(0).map(function (li) {
+        var r = li.getBoundingClientRect();
+        return { li: li, top: Math.round(r.top / 40), left: r.left };
+      }).sort(function (a, b) { return a.top - b.top || a.left - b.left; });
+
+      batch.forEach(function (it, i) { enter(it.li, Math.min(i * STAGGER_MS, MAX_DELAY_MS)); });
+    }
+
+    items.forEach(function (li) { io.observe(li); });
+  }
+
+  function enter(li, delay) {
+    li.style.setProperty('--ox-delay', delay + 'ms');
+    li.classList.add('is-in');
+
+    var img = li.querySelector('.artwork-grid__image');
+    var develop = function () {
+      setTimeout(function () { li.classList.add('is-developed'); }, delay + 180);
+    };
+    if (!img || (img.complete && img.naturalWidth)) develop();
+    else {
+      img.addEventListener('load', develop, { once: true });
+      img.addEventListener('error', develop, { once: true });
+    }
+
+    setTimeout(function () {
+      li.classList.add('is-settled');
+      li.style.removeProperty('--ox-delay');
+    }, delay + SETTLE_MS);
+  }
+})();

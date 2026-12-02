@@ -2204,14 +2204,40 @@ body.loading .main-content { visibility: hidden; }
   float: left;
   padding: 7px;
   width: 33%;
-  opacity: 0;
   box-sizing: border-box;
 }
-.artwork-grid li.shown,
-.no-js .artwork-grid li,
-.no-cssanimations .artwork-grid li { opacity: 1; }
 .artwork-grid li a,
 .artwork-grid li img { outline: none; border: none; display: block; max-width: 100%; }
+.artwork-grid__media { display: block; overflow: hidden; }
+
+/* Motion (public/js/masonry-init.js). The <li> belongs to Masonry and is never
+   animated; only the card inside it moves. Visible by default: these states
+   apply only when the public layout sets html.ox-motion (admin never does). */
+.artwork-grid { transition: opacity .2s ease; }
+.artwork-grid.is-laying-out { opacity: 0; }
+html.ox-motion .artwork-grid li:not(.is-in) > a { opacity: 0; transform: translate3d(0, 4.8rem, 0); }
+html.ox-motion .artwork-grid li.is-in:not(.is-settled) > a {
+  transition:
+    opacity .9s cubic-bezier(.33, 0, .2, 1) var(--ox-delay, 0ms),
+    transform 1.2s cubic-bezier(.16, .84, .24, 1) var(--ox-delay, 0ms);
+}
+/* the image "develops" from soft to sharp */
+.artwork-grid .artwork-grid__image { transition: filter 1.3s ease, transform 1.8s cubic-bezier(.16, .84, .24, 1); }
+html.ox-motion .artwork-grid li:not(.is-developed) .artwork-grid__image { filter: blur(8px) saturate(.55); transform: scale(1.06); }
+/* hover: the card lifts a little and the painting draws you in */
+@media (hover: hover) and (pointer: fine) {
+  .artwork-grid li.is-settled > a,
+  html:not(.ox-motion) .artwork-grid li > a { transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+  .artwork-grid li.is-settled > a:hover,
+  html:not(.ox-motion) .artwork-grid li > a:hover { transform: translate3d(0, -.6rem, 0); }
+  .artwork-grid li.is-settled > a:hover .artwork-grid__image,
+  html:not(.ox-motion) .artwork-grid li > a:hover .artwork-grid__image { transform: scale(1.045); }
+  .artwork-grid__body { transition: box-shadow .5s ease; }
+  .artwork-grid li > a:hover .artwork-grid__body { box-shadow: 0 18px 40px rgba(16, 46, 80, .22), 0 4px 12px rgba(16, 46, 80, .12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .artwork-grid li > a, .artwork-grid .artwork-grid__image { transition: none !important; transform: none !important; }
+}
 
 /* Responsive columns for artwork grid */
 @media (max-width: 991.98px) {
@@ -3029,74 +3055,6 @@ body.noscroll {
   right: 0;
 }
 
-/* ==========================================
-  Artwork Grid (scoped to new class names)
-  Use the new BEM classes to avoid touching Bootstrap globals
-  ========================================== */
-/* Base list/grid behavior scoped */
-.artwork-grid {
-  max-width: none;
-  width: 100%;
-  list-style: none;
-  margin: 30px auto;
-  padding: 0;
-}
-.artwork-grid li,
-.artwork-grid .artwork-grid__item {
-  display: block;
-  float: left;
-  padding: 7px;
-  width: 33%;
-  opacity: 0;
-}
-.artwork-grid li.shown,
-.no-js .artwork-grid li,
-.no-cssanimations .artwork-grid li { opacity: 1; }
-.artwork-grid li a,
-.artwork-grid li img { outline: none; border: none; display: block; max-width: 100%; }
-
-/* Card body container */
-.artwork-grid__body {
-  padding: 0.5rem;
-  font-family: var(--font-subtitle);
-  background: #fff;
-  border: 1.5px solid #222;
-  border-radius: 0.5rem;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-  color: var(--ox-blue);
-}
-
-/* Main flex container - two columns */
-.artwork-grid__content { display: flex; flex-direction: row; gap: 0.75rem; align-items: stretch; }
-
-/* Left column - artwork info */
-.artwork-grid__info { flex: 1; display: flex; flex-direction: column; }
-
-/* Right column - stats */
-.artwork-grid__stats { flex: 1; text-align: right; font-size: 0.9rem; position: relative; padding-top: 1.6rem; padding-bottom: 1.4rem; }
-
-/* Typography with minimal spacing */
-.artwork-grid__title { font-weight: 700; font-size: 1.3rem; line-height: 1.1; margin-bottom: 0.4rem; color: var(--ox-blue); }
-.artwork-grid__artist { font-weight: 700; font-size: 1.1rem; line-height: 1.2; margin-bottom: 0.3rem; text-transform: uppercase; color: #666; letter-spacing: 0.02em; }
-.artwork-grid__details { margin-bottom: 0.3rem; }
-.artwork-grid__detail-item { font-size: 1rem; line-height: 1.2; margin-bottom: 0.15rem; color: #888; font-variant-caps: small-caps; letter-spacing: 0.02em; }
-.artwork-grid__detail-item:last-child { margin-bottom: 0; }
-
-/* Price */
-.artwork-grid__price { font-weight: 700; font-size: 1.2rem; line-height: 1.2; margin-bottom: 0; color: var(--ox-blue); font-variant-numeric: lining-nums; }
-.artwork-grid__price-value { font-weight: 400 !important; color: inherit !important; }
-
-/* Stat items */
-.artwork-grid__stat-item { font-size: 1.4rem; line-height: 1.4; margin-bottom: 0.2rem; color: #999; font-weight: 400; }
-.artwork-grid__stat-item:last-child { margin-bottom: 0; }
-
-/* Availability badge placement (avoid :first-child hacks) */
-.artwork-grid__availability { margin-top: 0.35rem; display: flex; justify-content: flex-end; position: static; }
-.artwork-grid__availability .badge { font-size: 1rem; padding: 0.25rem 0.75rem; }
-
-/* Image/link helpers */
-.artwork-grid__image { display: block; width: 100%; height: auto; }
-.artwork-grid__stretched-link { position: absolute; inset: 0; }
 /* Home Exhibitions heading highlight and letter reveal */
 .home-exhibitions .section-heading {
   position: relative;
