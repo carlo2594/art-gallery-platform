@@ -1,34 +1,55 @@
-//- Grid de artistas estilo Bootstrap
-.container.mt-5.mb-5
-  .row.row-cols-1.row-cols-sm-2.row-cols-md-3.g-3
-    each artist, idx in artists
-      - const eager = idx < 4
-      .col
-        .card.shadow-sm.h-100.position-relative.artist-card.reveal-item
-          // Usar ID para que el backend canonicé al slug actual
-          a.stretched-link(href=`/artists/${artist._id}` aria-label=`Ver perfil de ${artist.name}`)
-          .artist-image-container.position-relative
-            - const artistCover = artist.coverImage || artist.profileImage
-            if artistCover
-              img.artist-image.artist-grid-img(
-                src=artistCover,
-                alt=artist.name,
-                loading=eager ? 'eager' : 'lazy',
-                fetchpriority=eager ? 'high' : 'low',
-                decoding='async',
-              )
-            else
-              .artist-placeholder.artist-placeholder--grid.d-flex.align-items-center.justify-content-center
-                .text-center
-                  i.fas.fa-user.fa-3x.text-white.mb-2
-                  .text-white.small No image
-            .artist-overlay.position-absolute.bottom-0.start-0.end-0.p-3
-              .artist-info.text-white
-                h5.artist-name.fw-bold.mb-1= artist.name
-                .d-flex.justify-content-between.align-items-center
-                  if artist.createdAt
-                    .artist-member-since.small.opacity-75= `Miembro desde ${new Date(artist.createdAt).getFullYear()}`
-                  if artist.approvedArtworksCount
-                    .artist-artworks-count.small.opacity-85
-                      i.fas.fa-palette.me-1
-                      span= `${artist.approvedArtworksCount} obra${artist.approvedArtworksCount !== 1 ? 's' : ''}`
+//- Artistas como fichas de galería: su obra en un mosaico, el retrato, y lo
+//- que han logrado (obras, exposiciones, seguidores). Se usa en /artists, en
+//- la búsqueda y en la actividad personal. previewArtworks y exhibitionsCount
+//- vienen de utils/artistsWithArtworks.js; si faltan, la ficha se adapta.
+
+mixin oxStat(n, one, many)
+  .ox-artist__stat
+    dt= n === 1 ? one : many
+    dd= n
+
+- const __artistImg = (url, w) => (url && url.includes('res.cloudinary.com') && url.includes('/upload/')) ? url.replace('/upload/', `/upload/f_auto,q_auto,c_fill,g_auto,w_${w},h_${w}/`) : url
+.ox-artists
+  each artist, idx in artists
+    - const url = `/artists/${artist._id}`
+    - const works = (Array.isArray(artist.previewArtworks) ? artist.previewArtworks : []).filter(w => w && w.imageUrl)
+    - const worksCount = Number(artist.approvedArtworksCount) || 0
+    - const expoCount = Number(artist.exhibitionsCount) || 0
+    - const followers = Number(artist.followersCount) || 0
+    - const initials = (artist.name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('')
+    article.ox-artist(data-ox-reveal)
+      a.ox-artist__link(href=url aria-label=`Ver perfil de ${artist.name}`)
+      .ox-artist__works(class=`has-${Math.min(works.length, 3)}`)
+        if works.length
+          each w, i in works.slice(0, 3)
+            img.ox-artist__work(
+              src=__artistImg(w.imageUrl, i === 0 ? 720 : 360)
+              alt=w.title || ''
+              loading=idx < 3 ? 'eager' : 'lazy'
+              decoding='async')
+        else if artist.coverImage
+          img.ox-artist__work(src=artist.coverImage alt='' loading='lazy' decoding='async')
+        else
+          span.ox-artist__work.ox-artist__work--empty(aria-hidden='true')
+      .ox-artist__portrait
+        if artist.profileImage
+          img(src=__artistImg(artist.profileImage, 240) alt='' loading='lazy' decoding='async')
+        else
+          span(aria-hidden='true' translate='no')= initials
+      .ox-artist__body
+        h2.ox-artist__name(translate='no')= artist.name
+        if artist.headline
+          p.ox-artist__headline= artist.headline
+        if artist.location
+          p.ox-artist__place
+            i.fas.fa-location-dot(aria-hidden='true')
+            span= artist.location
+        dl.ox-artist__stats
+          +oxStat(worksCount, 'Obra', 'Obras')
+          if expoCount
+            +oxStat(expoCount, 'Exposición', 'Exposiciones')
+          if followers
+            +oxStat(followers, 'Seguidor', 'Seguidores')
+        span.ox-artist__cta(aria-hidden='true')
+          | Ver perfil
+          span  →

@@ -98,10 +98,68 @@ async function getArtistsWithArtworks(UserModel, search = '', sort = { name: 1 }
   pipeline.push(
     { $sort: sort },
     { $skip: skip },
-    { $limit: limit }
+    { $limit: limit },
+    // Solo para la página actual: muestra de obras y exposiciones publicadas
+    ...buildArtistShowcaseStages()
   );
 
   return await UserModel.aggregate(pipeline);
+}
+
+/**
+ * Etapas que agregan a cada artista (ya paginado):
+ * - previewArtworks: hasta 3 obras aprobadas recientes (título, slug, imagen)
+ * - exhibitionsCount: exposiciones publicadas que incluyen alguna de sus obras
+ * Se agregan después de $limit para no recorrer artistas de otras páginas.
+ * @returns {Array} Etapas de aggregation
+ */
+function buildArtistShowcaseStages() {
+  return [
+    {
+      $lookup: {
+        from: 'artworks',
+        let: { artistId: '$_id' },
+        pipeline: [
+          { $match: { $expr: { $eq: ['$artist', '$$artistId'] }, status: 'approved', deletedAt: null } },
+          { $sort: { createdAt: -1 } },
+          { $project: { _id: 1, title: 1, slug: 1, imageUrl: 1, exhibitions: 1 } }
+        ],
+        as: '_works'
+      }
+    },
+    {
+      $lookup: {
+        from: 'exhibitions',
+        let: {
+          ids: {
+            $reduce: {
+              input: '$_works.exhibitions',
+              initialValue: [],
+              in: { $setUnion: ['$$value', { $ifNull: ['$$this', []] }] }
+            }
+          }
+        },
+        pipeline: [
+          { $match: { $expr: { $in: ['$_id', '$$ids'] }, status: 'published', deletedAt: null } },
+          { $count: 'n' }
+        ],
+        as: '_expos'
+      }
+    },
+    {
+      $addFields: {
+        previewArtworks: {
+          $map: {
+            input: { $slice: ['$_works', 3] },
+            as: 'w',
+            in: { _id: '$$w._id', title: '$$w.title', slug: '$$w.slug', imageUrl: '$$w.imageUrl' }
+          }
+        },
+        exhibitionsCount: { $ifNull: [{ $arrayElemAt: ['$_expos.n', 0] }, 0] }
+      }
+    },
+    { $unset: ['_works', '_expos', 'password'] }
+  ];
 }
 
 /**
@@ -124,6 +182,7 @@ async function getArtistsWithArtworksAndCount(UserModel, search = '', sort = { n
 
 module.exports = {
   buildArtistsWithArtworksPipeline,
+  buildArtistShowcaseStages,
   countArtistsWithArtworks,
   getArtistsWithArtworks,
   getArtistsWithArtworksAndCount
