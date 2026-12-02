@@ -53,12 +53,8 @@ block content
   - const featured = __expos[0] || ((typeof latestExhibition !== 'undefined') ? latestExhibition : null)
   if featured
     - const __dl = (typeof dateLocale !== 'undefined' && dateLocale) ? dateLocale : 'es-ES'
-    - const __now = Date.now()
-    - const __s = featured.startDate ? new Date(featured.startDate) : null
-    - const __e = featured.endDate ? new Date(featured.endDate) : null
-    - const __status = (__s && __s.getTime() > __now) ? 'Próximamente' : ((__e && __e.getTime() < __now) ? 'Exposición reciente' : 'Ahora en exhibición')
-    - const __fmt = (d) => d.toLocaleDateString(__dl, { day: 'numeric', month: 'short' })
-    - const __range = (__s && __e) ? `${__fmt(__s)} – ${__fmt(__e)} ${__e.getFullYear()}` : (__s ? `${__fmt(__s)} ${__s.getFullYear()}` : '')
+    - const __status = { upcoming: 'Próximamente', past: 'Exposición reciente', current: 'Ahora en exhibición' }[exhibitionDates.exhibitionState(featured)]
+    - const __range = exhibitionDates.formatDateRange(featured.startDate, featured.endDate, __dl)
     - const __loc = featured.location || {}
     - const __venue = __loc.type === 'virtual' ? 'Exposición virtual' : (__loc.address || 'Por anunciar')
     - const __pieces = (typeof artworksFromExhibition !== 'undefined' && artworksFromExhibition && Array.isArray(artworks)) ? artworks.filter(a => a && a.artist && a.artist.name && (a.imageUrl || (a._media && a._media.src))) : []
@@ -143,16 +139,15 @@ block content
             p.ox-sala__more-title También en la galería
             ul.ox-sala__more-list
               each ex in __expos.slice(1)
-                - const __xs = ex.startDate ? new Date(ex.startDate) : null
-                - const __xe = ex.endDate ? new Date(ex.endDate) : null
+                - const __xr = exhibitionDates.formatDateRange(ex.startDate, ex.endDate, __dl)
                 li
                   a.ox-sala__more-item(href=`/exhibitions/${ex.slug || ex._id}`)
                     if ex.coverImage
                       img(src=ex.coverImage alt='' loading='lazy' decoding='async')
                     span.ox-sala__more-text
                       span.ox-sala__more-name(translate='no')= ex.title
-                      if __xs && __xe
-                        span.ox-sala__more-dates= `${__fmt(__xs)} – ${__fmt(__xe)} ${__xe.getFullYear()}`
+                      if __xr
+                        span.ox-sala__more-dates= __xr
 
   //- CTA coleccionistas
   //- Coleccionistas: obra completa + invitación (sin tarjeta difuminada)

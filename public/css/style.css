@@ -295,6 +295,105 @@ footer, .footer { flex-shrink: 0; }
 body.exhibitions-scroll-snap { scroll-snap-type: y proximity; overscroll-behavior-y: none; }
 body.exhibitions-scroll-snap .exhibition-section { scroll-snap-align: start; scroll-snap-stop: always; }
 
+/* Exhibitions as a gallery programme (_exhibitionGrid.pug): the cover is shown
+   whole, mounted like a print, with the text beside it. */
+.ox-program-head { padding-top: clamp(3.2rem, 6vw, 6.4rem); padding-bottom: 2.4rem; }
+.ox-program-head__eyebrow {
+  display: flex; align-items: center; gap: 1.4rem; margin: 0 0 1.6rem;
+  font-family: var(--font-title); font-size: 1.2rem; font-weight: 600;
+  letter-spacing: .32em; text-transform: uppercase; color: var(--ox-orange);
+}
+.ox-program-head__eyebrow::before { content: ''; width: 4.2rem; height: 1px; background: currentColor; opacity: .8; }
+.ox-program-head__title {
+  margin: 0 0 1.4rem; font-family: var(--font-subtitle); font-weight: 400;
+  font-size: clamp(4rem, 5.4vw, 7.2rem); line-height: 1.02; letter-spacing: -.015em; color: var(--ox-blue);
+}
+.ox-program-head__lead { margin: 0; max-width: 52rem; font-size: 1.7rem; line-height: 1.6; color: rgba(16, 46, 80, .72); }
+
+.ox-program { padding: 2.4rem 0 6.4rem; }
+.ox-program__group + .ox-program__group { margin-top: 4.8rem; }
+.ox-program__heading {
+  display: flex; align-items: center; gap: 2rem; margin: 0 0 1.2rem;
+  font-family: var(--font-title); font-size: 1.25rem; font-weight: 600;
+  letter-spacing: .28em; text-transform: uppercase; color: var(--ox-blue);
+}
+.ox-program__heading::after { content: ''; flex: 1; height: 1px; background: rgba(16, 46, 80, .16); }
+.ox-program__year {
+  margin: 3.2rem 0 0; font-family: var(--font-subtitle); font-style: italic;
+  font-size: 3.2rem; line-height: 1; color: rgba(16, 46, 80, .35);
+}
+
+.ox-expo {
+  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(2.4rem, 5vw, 8rem); align-items: center;
+  padding: clamp(3.2rem, 5vw, 6.4rem) clamp(0rem, 3vw, 4rem);
+}
+.ox-expo + .ox-expo { border-top: 1px solid rgba(16, 46, 80, .1); }
+.ox-program__year + .ox-expo, .ox-program__heading + .ox-expo { padding-top: 2.4rem; }
+.ox-expo--flip { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.ox-expo--flip .ox-expo__media { order: 2; }
+.ox-expo__media { display: flex; justify-content: center; text-decoration: none; }
+.ox-expo__mat {
+  display: inline-block; max-width: 100%;
+  padding: clamp(1.2rem, 1.6vw, 2rem);
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 46, 80, .08), 0 18px 40px -12px rgba(16, 46, 80, .28);
+  overflow: hidden;
+}
+.ox-expo__img {
+  display: block; width: auto; height: auto; max-width: 100%;
+  max-height: min(62vh, 58rem);
+  transition: transform 1.8s cubic-bezier(.16, .84, .24, 1);
+}
+.ox-expo__mat--empty {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; aspect-ratio: 4 / 3; color: rgba(16, 46, 80, .25); font-size: 4rem;
+}
+.ox-expo__state {
+  display: inline-flex; align-items: center; gap: 1rem; margin: 0 0 1.8rem;
+  font-family: var(--font-title); font-size: 1.15rem; font-weight: 600;
+  letter-spacing: .24em; text-transform: uppercase; color: rgba(16, 46, 80, .6);
+}
+.ox-expo__dot { width: .8rem; height: .8rem; border-radius: 50%; background: rgba(16, 46, 80, .35); }
+.ox-expo.is-current .ox-expo__dot { background: #3f9b5f; box-shadow: 0 0 0 .4rem rgba(63, 155, 95, .18); }
+.ox-expo.is-upcoming .ox-expo__dot { background: var(--ox-orange); }
+.ox-expo__title {
+  margin: 0 0 1.6rem; font-family: var(--font-subtitle); font-weight: 400;
+  font-size: clamp(3.2rem, 3.6vw, 5.2rem); line-height: 1.05; letter-spacing: -.01em;
+}
+.ox-expo__title a {
+  color: var(--ox-blue); text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size .6s cubic-bezier(.2, .7, .2, 1);
+}
+.ox-expo__dates { margin: 0 0 .6rem; font-family: var(--font-subtitle); font-style: italic; font-size: 2rem; color: var(--ox-blue); }
+.ox-expo__place {
+  display: flex; align-items: baseline; gap: .8rem; margin: 0 0 2rem;
+  font-size: 1.45rem; color: rgba(16, 46, 80, .65);
+}
+.ox-expo__place i { font-size: 1.2rem; color: var(--ox-orange); }
+.ox-expo__desc {
+  margin: 0 0 2.8rem; max-width: 48rem;
+  font-size: 1.55rem; line-height: 1.65; color: rgba(16, 46, 80, .78);
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
+.ox-expo__link {
+  font-family: var(--font-title); font-size: 1.25rem; font-weight: 600;
+  letter-spacing: .18em; text-transform: uppercase; text-decoration: none;
+  color: var(--ox-blue); padding-bottom: .4rem; border-bottom: 1px solid var(--ox-yellow);
+  transition: color .3s ease, border-color .3s ease;
+}
+.ox-expo__link:hover, .ox-expo__link:focus-visible { color: var(--ox-orange); border-color: var(--ox-orange); }
+@media (hover: hover) and (pointer: fine) {
+  .ox-expo:hover .ox-expo__img { transform: scale(1.035); }
+  .ox-expo:hover .ox-expo__title a { background-size: 100% 1px; }
+}
+@media (max-width: 991.98px) {
+  .ox-expo, .ox-expo--flip { grid-template-columns: 1fr; gap: 2.4rem; }
+  .ox-expo--flip .ox-expo__media { order: 0; }
+  .ox-expo__img { max-height: 52vh; }
+}
+
 /* ==========================================
   4. SECTIONS: HERO (LANDING)
   ========================================== */
@@ -2136,6 +2235,14 @@ html.ox-motion .artwork-grid li:not(.is-developed) .artwork-grid__image { filter
   html:not(.ox-motion) .artwork-grid li > a:hover .artwork-grid__image { transform: scale(1.045); }
   .artwork-grid__body { transition: box-shadow .5s ease; }
   .artwork-grid li > a:hover .artwork-grid__body { box-shadow: 0 18px 40px rgba(16, 46, 80, .22), 0 4px 12px rgba(16, 46, 80, .12); }
+}
+/* Shared scroll reveal (public/js/ox-reveal.js), same rule as the grid:
+   visible by default, hidden only while html.ox-motion is set. */
+html.ox-motion [data-ox-reveal]:not(.is-in) { opacity: 0; transform: translate3d(0, 3.2rem, 0); }
+html.ox-motion [data-ox-reveal].is-in {
+  transition:
+    opacity 1s cubic-bezier(.33, 0, .2, 1) var(--ox-delay, 0ms),
+    transform 1.3s cubic-bezier(.16, .84, .24, 1) var(--ox-delay, 0ms);
 }
 @media (prefers-reduced-motion: reduce) {
   .artwork-grid li > a, .artwork-grid .artwork-grid__image { transition: none !important; transform: none !important; }
