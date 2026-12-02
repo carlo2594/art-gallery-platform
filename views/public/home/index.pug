@@ -157,29 +157,14 @@ block content
         source(srcset='/img/join-artists-bg.webp' type='image/webp')
         img.ox-collect__img(src='/img/join-artists-bg.jpg' alt='Paisaje de montañas y nubes, pintura original' loading='lazy' decoding='async')
     .ox-collect__body
-      p.ox-collect__eyebrow Para coleccionistas
       h2.ox-collect__title#oxCollectTitle
         span.ox-collect__line Colecciona arte original
         span.ox-collect__line costarricense
-      p.ox-collect__lead Obras únicas de artistas nacionales, elegidas con cuidado y acompañadas de su historia.
-      ol.ox-collect__list
-        li
-          span.ox-collect__num(aria-hidden='true') I
-          span Acceso anticipado a obras
-        li
-          span.ox-collect__num(aria-hidden='true') II
-          span Asesoría personalizada
-        li
-          span.ox-collect__num(aria-hidden='true') III
-          span Certificados de autenticidad
       .ox-collect__actions
         if currentUser
           a.ox-hero__btn.ox-hero__btn--primary(href='/artworks') Explorar obras
         else
           a.ox-hero__btn.ox-hero__btn--primary(href='/signup') Crear cuenta gratuita
-          a.ox-collect__link(href='/artworks')
-            | Ver obras disponibles
-            span(aria-hidden='true')  →
 
 block scriptsExtra
   //- Efectos de texto para exposiciones de la Home
