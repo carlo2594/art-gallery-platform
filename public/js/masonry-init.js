@@ -89,6 +89,7 @@
   }
 
   function reveal(grid) {
+    window.__oxGridMotion = true; // tells the <head> safety net the reveal is running
     var items = Array.prototype.slice.call(grid.children).filter(function (el) { return el.tagName === 'LI'; });
     var queue = [];
     var flushing = false;
