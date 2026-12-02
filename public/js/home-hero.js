@@ -171,7 +171,8 @@
     clearTimeout(failsafe);
     var reveal = function () {
       hero.classList.add('is-ready', 'is-painted');
-      if (canHover && sample) setTimeout(enableBrush, 600);
+      if (sample && canHover) setTimeout(enableBrush, 600);
+      else if (sample && !reduceMotion) setTimeout(enableTouchBrush, 600);
     };
     if (img.complete && img.naturalWidth) reveal();
     else { img.addEventListener('load', reveal, { once: true }); img.addEventListener('error', reveal, { once: true }); }
@@ -192,20 +193,36 @@
     hero.addEventListener('pointermove', function (e) { if (e.target !== stage && !stage.contains(e.target)) onMove(e); }, { passive: true });
   }
 
-  function onMove(e) {
+  // Phones/tablets: a tap splashes paint, a swipe leaves a stroke.
+  // Listeners are passive, so the page still scrolls normally.
+  function enableTouchBrush() {
+    if (!map) measure();
+    hero.classList.add('has-brush', 'is-touch');
+    function pt(e) { var t = e.touches && e.touches[0]; return t ? { clientX: t.clientX, clientY: t.clientY } : null; }
+    hero.addEventListener('touchstart', function (e) {
+      var p = pt(e); if (!p) return;
+      last = null; onMove(p, 2.2);
+    }, { passive: true });
+    hero.addEventListener('touchmove', function (e) { var p = pt(e); if (p) onMove(p, 1); }, { passive: true });
+    hero.addEventListener('touchend', function () { last = null; }, { passive: true });
+    hero.addEventListener('touchcancel', function () { last = null; }, { passive: true });
+  }
+
+  function onMove(e, boost) {
+    boost = boost || 1;
     var r = stage.getBoundingClientRect();
     var x = e.clientX - r.left, y = e.clientY - r.top;
     if (x < 0 || y < 0 || x > W || y > H) { last = null; return; }
     if (!usedBrush) { usedBrush = true; if (hint) hint.classList.add('is-hidden'); }
     var dist = last ? Math.hypot(x - last.x, y - last.y) : 8;
-    var n = Math.min(44, 6 + Math.round(dist * 1.1));
+    var n = Math.min(44 * boost, Math.round((6 + dist * 1.1) * boost));
     var now = performance.now();
     for (var i = 0; i < n; i++) {
       // spread around the cursor (gaussian-ish), biased along the movement
       var t = Math.random();
       var cx = last ? last.x + (x - last.x) * t : x;
       var cy = last ? last.y + (y - last.y) * t : y;
-      var rad = 30 * Math.sqrt(-2 * Math.log(Math.random() + 1e-6)) * 0.5;
+      var rad = 30 * boost * 0.8 * Math.sqrt(-2 * Math.log(Math.random() + 1e-6)) * 0.5;
       var th = Math.random() * 6.2832;
       var px = cx + Math.cos(th) * rad, py = cy + Math.sin(th) * rad;
       var D = makeDab(px, py, 1.6 + Math.random() * 3.4, 2.2, 4.2, 38);
@@ -215,7 +232,8 @@
       D.vy = Math.sin(D.a) * (Math.random() - 0.5) * 0.06;
       particles.push(D);
     }
-    if (particles.length > 3000) particles.splice(0, particles.length - 3000);
+    var cap = canHover ? 3000 : 1600;
+    if (particles.length > cap) particles.splice(0, particles.length - cap);
     last = { x: x, y: y };
     if (!running) { running = true; requestAnimationFrame(drawBrush); }
   }

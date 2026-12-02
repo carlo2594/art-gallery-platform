@@ -3960,3 +3960,11 @@ body:has(.ox-collect) .footer { margin-top: 0 !important; }
   .main-navbar .navbar-toggler { display: none; }
   .main-navbar .navbar-icons { margin-left: 2rem; padding-left: 2rem; border-left: 1px solid rgba(16, 46, 80, .15); }
 }
+
+/* Hero: texto de la pista según el dispositivo */
+.ox-hero__hint-touch { display: none; }
+.ox-hero.is-touch .ox-hero__hint-mouse { display: none; }
+.ox-hero.is-touch .ox-hero__hint-touch { display: inline; }
+@media (max-width: 767.98px) {
+  .ox-hero.is-touch .ox-hero__hint { display: flex; top: 2.2rem; bottom: auto; left: 2.2rem; right: auto; font-size: 1.05rem; }
+}
