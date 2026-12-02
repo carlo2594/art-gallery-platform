@@ -32,14 +32,14 @@ html(lang=__pageLang data-i18n-v=(typeof i18nVersion !== 'undefined' ? i18nVersi
 
     //- Antes del primer dibujo: marca si las animaciones están permitidas, para
     //- que la cuadrícula de obras llegue ya oculta y no parpadee (masonry-init.js).
-    //- Si en 8 s la cuadrícula no quedó lista, se muestra todo igual.
+    //- Si en 8 s el script de la cuadrícula no arrancó, se muestra todo igual.
     script.
       (function (d) {
         var h = d.documentElement;
         var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (still || !('IntersectionObserver' in window)) return;
         h.classList.add('ox-motion');
-        setTimeout(function () { if (!d.querySelector('.artwork-grid.is-ready')) h.classList.remove('ox-motion'); }, 8000);
+        setTimeout(function () { if (!window.__oxGridMotion) h.classList.remove('ox-motion'); }, 8000);
       })(document);
 
     //- Idioma: traduce el texto que agregan los scripts (toasts, modales, confirmaciones)

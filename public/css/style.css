@@ -591,77 +591,24 @@ section.hero .hero-cta .btn-primary:hover, section.hero .hero-cta .btn-primary:f
 /* ==========================================
   5. SECTIONS: JOIN ARTISTS (COLLECTORS)
   ========================================== */
-section.join-artists { position: relative; margin-top: 5rem; }
-.join-artists-bg { width: 100%; height: auto; display: block; border-radius: 2rem; object-fit: cover; }
-.join-artists-card { width: 80%; max-width: 120rem; height: 80%; max-height: 80rem; min-height: 16rem; padding-left: 1.5rem; padding-right: 1.5rem; background: rgba(255,255,255,0.32); backdrop-filter: blur(16px); border-radius: 2rem; box-shadow: 0 8px 32px rgba(16,46,80,0.18), 0 2px 8px rgba(16,46,80,0.10); display: flex; flex-direction: column; justify-content: center; }
-.join-artists-card .card-body { padding: 2rem; }
-.join-artists-btn { background: var(--ox-yellow) !important; color: var(--ox-blue) !important; border: none !important; padding: .75rem 2.5rem !important; font-size: 1.15rem !important; border-radius: 2rem !important; box-shadow: 0 2px 8px -2px rgba(16, 46, 80, 0.15); }
-.join-artists-btn:hover, .join-artists-btn:focus { background: var(--ox-orange) !important; color: var(--ox-beige) !important; }
 
 /* Collectors section styling */
-.collectors-hero-image {
-  max-width: 100%;
-  height: auto;
-  border-radius: 1.5rem;
-}
 
-.collectors-icon {
-  font-size: clamp(1.4rem, 5vw, 4rem);
-}
 
 /* ==========================================
   4.3. SECTIONS: HOME EXHIBITIONS EFFECTS
   ========================================== */
 /* Simple, clean fade-up for text blocks */
-.home-exhibitions .section-heading {
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity .5s ease, transform .5s ease;
-  color: var(--ox-blue);
-  margin-bottom: 3rem !important; /* override Bootstrap mb-4 if present */
-}
 
-.home-exhibitions .section-heading.in-view {
-  opacity: 1;
-  transform: none;
-}
-
-.home-exhibitions .featurette .featurette-heading,
-.home-exhibitions .featurette .lead,
-.home-exhibitions .featurette .text-muted {
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity .5s ease, transform .5s ease;
-}
-
-.home-exhibitions .featurette.in-view .featurette-heading { opacity: 1; transform: none; transition-delay: 0s; }
-.home-exhibitions .featurette.in-view .lead             { opacity: 1; transform: none; transition-delay: .08s; }
-.home-exhibitions .featurette.in-view .text-muted       { opacity: 1; transform: none; transition-delay: .16s; }
 
 /* Keep headings in brand blue, no gradients */
-.home-exhibitions .featurette .featurette-heading {
-  color: var(--ox-blue);
-}
+
 
 /* Ensure no underline decoration remains */
-.home-exhibitions .featurette .featurette-heading::after { content: none; }
+
 
   /* Respect users who prefer reduced motion */
-  @media (prefers-reduced-motion: reduce) {
-    .home-exhibitions .section-heading {
-      opacity: 1 !important;
-      transform: none !important;
-      transition: none !important;
-    }
-    .home-exhibitions .featurette .featurette-heading,
-    .home-exhibitions .featurette .lead,
-    .home-exhibitions .featurette .text-muted {
-      opacity: 1 !important;
-      transform: none !important;
-      transition: none !important;
-    }
-    .home-exhibitions .featurette .featurette-heading::after { content: none !important; }
-  }
+  
 
 /* Admin: ocultar temporalmente campos de venta en el modal de obras */
 .admin-edit-artwork-form .col-md-4:has(select[name='sale.channel']),
@@ -673,27 +620,6 @@ section.join-artists { position: relative; margin-top: 5rem; }
   display: none !important;
 }
 
-.collectors-title {
-  font-size: clamp(1rem, 4vw, 3rem);
-}
-
-.collectors-description {
-  font-size: clamp(0.7rem, 2.5vw, 1.5rem);
-  line-height: 1.2;
-}
-
-.collectors-check-icon {
-  font-size: clamp(0.7rem, 2vw, 1.4rem);
-}
-
-.collectors-check-text {
-  font-size: clamp(0.65rem, 2vw, 1.3rem);
-}
-
-.collectors-cta-btn {
-  font-size: clamp(0.75rem, 2.5vw, 1.4rem);
-  padding: clamp(0.5rem, 1.5vw, 1rem) clamp(1.5rem, 4vw, 3rem) !important;
-}
 
 /* ==========================================
   6. LAYOUT: ARTWORKS GRID & PAGER
@@ -761,14 +687,8 @@ body.loading .main-content { visibility: hidden; }
   X. HOME INDEX: Z-ANIM EFFECTS
   Moved from views/public/home/index.pug
   ========================================== */
-.home-exhibitions .z-anim { opacity: 0; transform: translateX(0); transition: transform 700ms ease, opacity 700ms ease; will-change: transform, opacity; }
-.home-exhibitions .z-left { transform: translateX(-40px); }
-.home-exhibitions .z-right { transform: translateX(40px); }
-.home-exhibitions .featurette.in-view .z-anim { opacity: 1; transform: translateX(0); }
-.home-exhibitions .featurette.in-view .z-anim.z-right { transition-delay: 120ms; }
-@media (prefers-reduced-motion: reduce) {
-  .home-exhibitions .z-anim { transition: none; transform: none; opacity: 1; }
-}
+
+
 .art-card-shadow { box-shadow: 0 4px 18px 0 rgba(16,46,80,0.13), 0 1.5px 6px 0 rgba(16,46,80,0.08); border-radius: 0.7rem; background: #fff; }
 .art-label { font-family: var(--font-subtitle); background: #fff; border: 1.5px solid #222; border-radius: 0.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.04); padding: 1.25rem 1rem 1.5rem 1rem; letter-spacing: 0.005em; }
 
@@ -1688,19 +1608,8 @@ body.loading .main-content { visibility: hidden; }
   12. FOOTER
   ========================================== */
 .footer { background-color: var(--ox-blue) !important; color: var(--ox-beige) !important; font-family: var(--font-title), sans-serif !important; }
-.footer-quote { font-family: var(--font-subtitle), serif; font-weight: 400; font-style: italic; font-size: 2.4rem; line-height: 1; letter-spacing: 0; text-align: center; color: var(--ox-beige); margin: 0 0 .6rem; }
-.footer .row.d-flex.align-items-center { font-size: 1.6rem; line-height: 1.35; }
 .footer .nav-link, .footer p, .footer a { color: var(--ox-beige) !important; }
 .footer a { color: var(--ox-beige) !important; font-size: 1.6rem !important; line-height: 1.35; text-decoration: none; }
-.footer .nav { display: flex; flex-wrap: nowrap; white-space: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; gap: .25rem; }
-.footer .nav li { flex: 0 0 auto; }
-.footer .nav-link { white-space: nowrap; word-break: normal; overflow-wrap: normal; hyphens: none; min-width: max-content; }
-.footer .nav::-webkit-scrollbar { height: 6px; }
-.footer .container-xxl, .footer .container { max-width: 1440px; padding-left: 2rem; padding-right: 2rem; }
-.logo-footer { max-height: 8rem; width: auto; display: block; }
-.footer-title { font-family: var(--font-title); font-weight: 700; font-size: 1.6rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ox-beige) !important; margin-left: -1rem; display: inline-block; }
-.footer-quote { margin-bottom: 1rem; }
-.footer .container-xxl > * + * { margin-top: 1.2rem; }
 
 /* ==========================================
   13. MEDIA QUERIES
@@ -1725,19 +1634,12 @@ body.loading .main-content { visibility: hidden; }
   #navbarsExample05 .searchbar-input { width: 100%; }
   section.hero .hero-row, section.home-hero .hero-row { flex-direction: column; align-items: center; justify-content: center; text-align: center; }
   section.hero .hero-text, section.home-hero .hero-text { align-items: center; display: flex; flex-direction: column; }
-  .footer .row { --bs-gutter-y: 1rem; }
 }
 @media (min-width: 768px) and (max-width: 991.98px) {
   section.hero .hero-row, section.home-hero .hero-row { flex-direction: column; align-items: center; justify-content: center; text-align: center; }
   section.hero .hero-text, section.home-hero .hero-text { align-items: center; display: flex; flex-direction: column; }
 }
-@media (max-width: 1500px) {
-  .footer .nav { flex-wrap: wrap !important; overflow-x: visible !important; white-space: normal !important; justify-content: center !important; gap: .5rem 1rem; }
-  .footer .nav li { flex: 0 0 auto; margin-bottom: .6rem; }
-  .footer .nav-link { display: inline-block; white-space: nowrap; word-break: normal; overflow-wrap: normal; hyphens: none; min-width: max-content; }
-}
-@media (min-width: 1456px) { .footer .container-xxl, .footer .container { max-width: 1600px; } }
-@media (max-width: 1455px) { .footer .nav { flex-wrap: wrap !important; overflow-x: visible !important; justify-content: center !important; gap: .8rem 1.2rem !important; } .footer .nav li { margin: 0; } }
+
 
 /* Center login/signup logo + title */
 .login-signin-form .navbar-logo-link { justify-content: center; }
@@ -3056,51 +2958,15 @@ body.noscroll {
 }
 
 /* Home Exhibitions heading highlight and letter reveal */
-.home-exhibitions .section-heading {
-  position: relative;
-  display: inline-block;
-  line-height: 1.2;
-  padding: 0 .15em;
-  background-image: linear-gradient(transparent 60%, var(--ox-yellow) 60%);
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
 
-.home-exhibitions .section-heading.ox-reveal .ox-letter {
-  display: inline-block;
-  opacity: 0;
-  transform: translateY(0.35em);
-  transition: transform 600ms cubic-bezier(.2,.7,.1,1), opacity 600ms ease;
-}
 
-.home-exhibitions .section-heading.ox-reveal.is-visible .ox-letter {
-  opacity: 1;
-  transform: none;
-}
 /* Centered heading and extra spacing between words */
-.home-exhibitions .section-heading {
-  word-spacing: 0.25em; /* extra gap between words */
-}
+
 
 /* Do not animate spaces; give them consistent width */
-.home-exhibitions .section-heading.ox-reveal .ox-letter.ox-space {
-  opacity: 1;
-  transform: none;
-  transition: none;
-  width: 0.35em; /* tweak to control word gap */
-  display: inline-block;
-}
+
 /* Center the section heading precisely */
-.home-exhibitions .section-heading {
-  display: block;              /* override earlier inline-block */
-  width: -moz-fit-content;     /* Firefox */
-  width: fit-content;          /* shrink to text width */
-  margin-left: auto;           /* center the block */
-  margin-right: auto;          /* center the block */
-  text-align: center;          /* center letters/spans inside */
-}
+
 /* Ensure footer sticks to bottom inside flex-column body */
 .footer { margin-top: auto; }
 
@@ -3158,36 +3024,10 @@ body.noscroll {
 .gallery-wall-section { display: none !important; }
 
 /* Home exhibitions typography and image sizing */
-.home-exhibitions .featurette-heading,
-.home-exhibitions .lead,
-.home-exhibitions p,
-.home-exhibitions .btn {
-  font-family: 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-}
-.home-exhibitions .featurette-heading { font-weight: 700; }
-.home-exhibitions .home-expo-img {
-  width: 500px;
-  max-width: 100%;
-  height: auto;
-  object-fit: cover;
-  border-radius: .5rem;
-  display: block;
-}
+
 
 /* Home exhibitions heading display and style */
-.home-exhibitions .section-heading {
-  font-family: var(--font-subtitle), Georgia, 'Times New Roman', serif;
-  font-style: italic;
-  font-weight: 700;
-  letter-spacing: .3px;
-  /* center and highlight (previously added rules for highlight/center) */
-  display: block;
-  width: -moz-fit-content;
-  width: fit-content;
-  margin-left: auto;
-  margin-right: auto;
-  text-align: center;
-}
+
 .account-tab-pane--profile,
 .account-tab-pane--photo,
 .account-tab-pane--password {
@@ -3427,10 +3267,12 @@ body.noscroll {
 .ox-hero__brush { z-index: 3; pointer-events: none; }
 .ox-hero__veil {
   z-index: 4; pointer-events: none;
+  /* light: the ox should be seen first */
   background:
-    linear-gradient(90deg, rgba(var(--ox-ink), .80) 0%, rgba(var(--ox-ink), .50) 30%, rgba(var(--ox-ink), .08) 58%, rgba(var(--ox-ink), 0) 70%),
-    linear-gradient(0deg, rgba(var(--ox-ink), .50) 0%, rgba(var(--ox-ink), 0) 38%);
-  transition: opacity 1.2s ease;
+    linear-gradient(90deg, rgba(var(--ox-ink), .58) 0%, rgba(var(--ox-ink), .30) 28%, rgba(var(--ox-ink), 0) 52%),
+    linear-gradient(0deg, rgba(var(--ox-ink), .38) 0%, rgba(var(--ox-ink), 0) 32%),
+    linear-gradient(180deg, rgba(var(--ox-ink), .32) 0%, rgba(var(--ox-ink), 0) 18%);
+  transition: opacity 2.4s ease;
 }
 .ox-hero.is-painting .ox-hero__img { opacity: 0; }
 .ox-hero.is-painting .ox-hero__veil { opacity: 0; }
@@ -3455,6 +3297,12 @@ body.noscroll {
   color: var(--ox-yellow);
 }
 .ox-hero__eyebrow::before { content: ''; width: 4.2rem; height: 1px; background: currentColor; opacity: .8; }
+.ox-hero__eyebrow--top {
+  position: absolute; z-index: 5; margin: 0;
+  top: clamp(2.4rem, 5vh, 4.8rem);
+  left: clamp(2.4rem, 6.5vw, 10rem);
+  text-shadow: 0 1px 10px rgba(var(--ox-ink), .55);
+}
 .ox-hero__title {
   margin: 0 0 2.6rem;
   font-family: var(--font-subtitle);
@@ -3467,12 +3315,6 @@ body.noscroll {
 }
 .ox-hero__line { display: block; }
 .ox-hero__line + .ox-hero__line { font-style: italic; padding-left: .9em; }
-.ox-hero__lead {
-  margin: 0 0 3.4rem; max-width: 46rem;
-  font-family: var(--font-title);
-  font-size: 1.7rem; line-height: 1.65;
-  color: rgba(255, 255, 255, .86);
-}
 .ox-hero__actions { display: flex; flex-wrap: wrap; gap: 1.2rem 1.6rem; }
 .ox-hero__btn {
   display: inline-flex; align-items: center; justify-content: center;
@@ -3487,25 +3329,21 @@ body.noscroll {
 .ox-hero__btn:hover, .ox-hero__btn:focus-visible { transform: translateY(-2px); }
 .ox-hero__btn--primary { background: var(--ox-yellow); color: var(--ox-blue); }
 .ox-hero__btn--primary:hover, .ox-hero__btn--primary:focus-visible { background: #fff; color: var(--ox-blue); }
-.ox-hero__btn--ghost { color: #fff; border-color: rgba(255, 255, 255, .7); }
-.ox-hero__btn--ghost:hover, .ox-hero__btn--ghost:focus-visible { background: #fff; color: var(--ox-blue); border-color: #fff; }
 
-/* text arrives line by line while the painting finishes */
+/* text arrives slowly, once the painting is done (is-ready is set near the end) */
 .ox-hero.is-painting .ox-hero__eyebrow,
 .ox-hero.is-painting .ox-hero__line,
-.ox-hero.is-painting .ox-hero__lead,
-.ox-hero.is-painting .ox-hero__actions { opacity: 0; transform: translateY(2.4rem); }
-.ox-hero__eyebrow, .ox-hero__line, .ox-hero__lead, .ox-hero__actions {
-  transition: opacity 1s ease, transform 1.1s cubic-bezier(.16, .84, .24, 1);
+.ox-hero.is-painting .ox-hero__actions { opacity: 0; transform: translateY(1.2rem); }
+.ox-hero__eyebrow, .ox-hero__line, .ox-hero__actions {
+  transition: opacity 2s cubic-bezier(.33, 0, .2, 1), transform 2.6s cubic-bezier(.16, .84, .24, 1);
 }
 .ox-hero.is-ready .ox-hero__eyebrow,
 .ox-hero.is-ready .ox-hero__line,
-.ox-hero.is-ready .ox-hero__lead,
 .ox-hero.is-ready .ox-hero__actions { opacity: 1; transform: none; }
-.ox-hero.is-ready .ox-hero__line:nth-child(1) { transition-delay: .12s; }
-.ox-hero.is-ready .ox-hero__line:nth-child(2) { transition-delay: .26s; }
-.ox-hero.is-ready .ox-hero__lead { transition-delay: .5s; }
-.ox-hero.is-ready .ox-hero__actions { transition-delay: .7s; }
+.ox-hero.is-ready .ox-hero__eyebrow { transition-delay: .9s; }
+.ox-hero.is-ready .ox-hero__line:nth-child(1) { transition-delay: 1.4s; }
+.ox-hero.is-ready .ox-hero__line:nth-child(2) { transition-delay: 2.1s; }
+.ox-hero.is-ready .ox-hero__actions { transition-delay: 3s; }
 
 /* ---- brush hint + scroll cue ---- */
 .ox-hero__hint {
@@ -3522,6 +3360,9 @@ body.noscroll {
 }
 .ox-hero.has-brush .ox-hero__hint { opacity: 1; transform: none; }
 .ox-hero.has-brush .ox-hero__hint.is-hidden { opacity: 0; }
+.ox-hero__hint-touch { display: none; }
+.ox-hero.is-touch .ox-hero__hint-mouse { display: none; }
+.ox-hero.is-touch .ox-hero__hint-touch { display: inline; }
 .ox-hero__hint-dot {
   width: .9rem; height: .9rem; border-radius: 50%;
   background: var(--ox-yellow);
@@ -3558,20 +3399,36 @@ body.noscroll {
   .ox-hero { height: 88svh; min-height: 52rem; }
   .ox-hero__img { object-position: 50% 30%; }
   .ox-hero__veil {
-    background: linear-gradient(0deg, rgba(var(--ox-ink), .9) 0%, rgba(var(--ox-ink), .62) 42%, rgba(var(--ox-ink), 0) 72%);
+    background:
+      linear-gradient(0deg, rgba(var(--ox-ink), .82) 0%, rgba(var(--ox-ink), .45) 34%, rgba(var(--ox-ink), 0) 58%),
+      linear-gradient(180deg, rgba(var(--ox-ink), .4) 0%, rgba(var(--ox-ink), 0) 16%);
   }
-  .ox-hero__content { left: 2.2rem; right: 2.2rem; bottom: 8.4rem; }
+  .ox-hero__content { left: 2.2rem; right: 2.2rem; bottom: 7.2rem; }
   .ox-hero__eyebrow { margin-bottom: 1.6rem; font-size: 1.05rem; }
+  .ox-hero__eyebrow--top { top: 2.2rem; left: 2.2rem; }
   .ox-hero__title { font-size: clamp(3.6rem, 10.5vw, 5rem); margin-bottom: 1.8rem; }
-  .ox-hero__lead { font-size: 1.5rem; margin-bottom: 2.4rem; }
   .ox-hero__btn { min-height: 4.6rem; padding: 0 2.2rem; font-size: 1.15rem; }
   .ox-hero__hint { display: none; }
+  /* phones: one hint, bottom right, instead of the centered scroll cue */
+  .ox-hero.is-touch .ox-hero__hint { display: flex; bottom: 2.4rem; right: 2.2rem; font-size: 1.05rem; }
+  .ox-hero.is-touch .ox-hero__scroll { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ox-hero__img, .ox-hero__veil, .ox-hero__eyebrow, .ox-hero__line, .ox-hero__lead, .ox-hero__actions, .ox-hero__scroll { transition: none !important; }
+  .ox-hero__img, .ox-hero__veil, .ox-hero__eyebrow, .ox-hero__line, .ox-hero__actions, .ox-hero__scroll { transition: none !important; }
   .ox-hero__hint-dot, .ox-hero__scroll-line::after { animation: none; }
 }
+
+/* the hero is rendered in is-painting state; if the script never starts,
+   show the painting anyway after a few seconds */
+.ox-hero.is-painting:not(.is-started):not(.is-painted) .ox-hero__img,
+.ox-hero.is-painting:not(.is-started):not(.is-painted) .ox-hero__veil,
+.ox-hero.is-painting:not(.is-started):not(.is-painted) .ox-hero__eyebrow,
+.ox-hero.is-painting:not(.is-started):not(.is-painted) .ox-hero__line,
+.ox-hero.is-painting:not(.is-started):not(.is-painted) .ox-hero__actions {
+  animation: oxHeroFallback .8s ease 7s forwards;
+}
+@keyframes oxHeroFallback { to { opacity: 1; transform: none; } }
 
 /* =========================================================
    Home "La sala": exhibition as a gallery room (public/js/home-sala.js)
@@ -3796,7 +3653,7 @@ body.noscroll {
   background: var(--ox-beige);
   color: var(--ox-blue);
 }
-.ox-collect__art { position: relative; overflow: hidden; min-height: 36rem; }
+.ox-collect__art { position: relative; overflow: hidden; min-height: 36rem; background: #efe9dc; /* blank canvas before the brush strokes */ }
 .ox-collect__art picture, .ox-collect__img {
   position: absolute; inset: 0; width: 100%; height: 100%;
 }
@@ -3855,6 +3712,53 @@ body.noscroll {
   .ox-collect { grid-template-columns: 1fr; min-height: 0; }
   .ox-collect__art { min-height: 0; aspect-ratio: 16 / 10; }
 }
+
+/* ==========================================
+  HOME · Coleccionistas: brochazos + texto (public/js/home-collect.js)
+  ========================================== */
+.ox-collect__art picture { z-index: 2; }
+.ox-collect__canvas { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.ox-collect.is-armed .ox-collect__img { opacity: 0; }
+.ox-collect.is-painted .ox-collect__img {
+  opacity: 1;
+  transition: opacity 1.2s ease, transform 1.6s cubic-bezier(.2,.7,.2,1);
+}
+
+.ox-collect.is-armed .ox-collect__eyebrow,
+.ox-collect.is-armed .ox-collect__line,
+.ox-collect.is-armed .ox-collect__lead,
+.ox-collect.is-armed .ox-collect__list li,
+.ox-collect.is-armed .ox-collect__actions {
+  opacity: 0; transform: translateY(1.6rem);
+  transition: opacity 1.4s cubic-bezier(.33, 0, .2, 1), transform 1.8s cubic-bezier(.16, .84, .24, 1);
+}
+.ox-collect.is-in .ox-collect__eyebrow,
+.ox-collect.is-in .ox-collect__line,
+.ox-collect.is-in .ox-collect__lead,
+.ox-collect.is-in .ox-collect__list li,
+.ox-collect.is-in .ox-collect__actions { opacity: 1; transform: none; }
+.ox-collect.is-in .ox-collect__eyebrow { transition-delay: .5s; }
+.ox-collect.is-in .ox-collect__line:nth-child(1) { transition-delay: .8s; }
+.ox-collect.is-in .ox-collect__line:nth-child(2) { transition-delay: 1.2s; }
+.ox-collect.is-in .ox-collect__lead { transition-delay: 1.6s; }
+.ox-collect.is-in .ox-collect__list li:nth-child(1) { transition-delay: 1.9s; }
+.ox-collect.is-in .ox-collect__list li:nth-child(2) { transition-delay: 2.1s; }
+.ox-collect.is-in .ox-collect__list li:nth-child(3) { transition-delay: 2.3s; }
+.ox-collect.is-in .ox-collect__actions { transition-delay: 2.7s; }
+
+/* the list rules draw themselves like ink lines */
+.ox-collect.is-armed .ox-collect__list li { position: relative; border-top-color: transparent; border-bottom-color: transparent; }
+.ox-collect.is-armed .ox-collect__list li::before,
+.ox-collect.is-armed .ox-collect__list li:last-child::after {
+  content: ''; position: absolute; left: 0; right: 0; height: 1px;
+  background: rgba(16, 46, 80, .14);
+  transform: scaleX(0); transform-origin: left center;
+  transition: transform 1.4s cubic-bezier(.65, 0, .35, 1);
+}
+.ox-collect.is-armed .ox-collect__list li::before { top: -1px; }
+.ox-collect.is-armed .ox-collect__list li:last-child::after { bottom: -1px; }
+.ox-collect.is-in .ox-collect__list li::before,
+.ox-collect.is-in .ox-collect__list li:last-child::after { transform: scaleX(1); transition-delay: inherit; }
 
 /* Home: secciones pegadas (sin franjas sueltas antes del footer) */
 body:has(.ox-collect) .footer { margin-top: 0 !important; }
@@ -3919,107 +3823,3 @@ body:has(.ox-collect) .footer { margin-top: 0 !important; }
   .main-navbar .navbar-icons { margin-left: 2rem; padding-left: 2rem; border-left: 1px solid rgba(16, 46, 80, .15); }
 }
 
-/* Hero: texto de la pista según el dispositivo */
-.ox-hero__hint-touch { display: none; }
-.ox-hero.is-touch .ox-hero__hint-mouse { display: none; }
-.ox-hero.is-touch .ox-hero__hint-touch { display: inline; }
-@media (max-width: 767.98px) {
-  .ox-hero.is-touch .ox-hero__hint { display: flex; top: auto; bottom: 2.4rem; left: auto; right: 2.2rem; font-size: 1.05rem; }
-  .ox-hero.is-touch .ox-hero__scroll { display: none; }
-}
-
-/* Hero más calmado: menos sombra sobre la obra y texto que entra lento */
-.ox-hero__veil {
-  background:
-    linear-gradient(90deg, rgba(var(--ox-ink), .58) 0%, rgba(var(--ox-ink), .30) 28%, rgba(var(--ox-ink), 0) 52%),
-    linear-gradient(0deg, rgba(var(--ox-ink), .38) 0%, rgba(var(--ox-ink), 0) 32%),
-    linear-gradient(180deg, rgba(var(--ox-ink), .32) 0%, rgba(var(--ox-ink), 0) 18%);
-  transition: opacity 2.4s ease;
-}
-.ox-hero.is-painting .ox-hero__eyebrow,
-.ox-hero.is-painting .ox-hero__line,
-.ox-hero.is-painting .ox-hero__actions { transform: translateY(1.2rem); }
-.ox-hero__eyebrow, .ox-hero__line, .ox-hero__actions {
-  transition: opacity 2s cubic-bezier(.33, 0, .2, 1), transform 2.6s cubic-bezier(.16, .84, .24, 1);
-}
-.ox-hero.is-ready .ox-hero__eyebrow { transition-delay: .9s; }
-.ox-hero.is-ready .ox-hero__line:nth-child(1) { transition-delay: 1.4s; }
-.ox-hero.is-ready .ox-hero__line:nth-child(2) { transition-delay: 2.1s; }
-.ox-hero.is-ready .ox-hero__actions { transition-delay: 3s; }
-@media (max-width: 767.98px) {
-  .ox-hero__veil {
-    background:
-      linear-gradient(0deg, rgba(var(--ox-ink), .82) 0%, rgba(var(--ox-ink), .45) 34%, rgba(var(--ox-ink), 0) 58%),
-      linear-gradient(180deg, rgba(var(--ox-ink), .4) 0%, rgba(var(--ox-ink), 0) 16%);
-  }
-  .ox-hero__content { bottom: 7.2rem; }
-}
-
-/* Hero: "Arte original · Costa Rica" arriba a la izquierda */
-.ox-hero__eyebrow--top {
-  position: absolute; z-index: 5; margin: 0;
-  top: clamp(2.4rem, 5vh, 4.8rem);
-  left: clamp(2.4rem, 6.5vw, 10rem);
-  text-shadow: 0 1px 10px rgba(var(--ox-ink), .55);
-}
-@media (max-width: 767.98px) {
-  .ox-hero__eyebrow--top { top: 2.2rem; left: 2.2rem; }
-}
-
-/* Hero: si el script no llega a arrancar, mostrar la obra igual después de unos segundos */
-.ox-hero.is-painting:not(.is-started):not(.is-painted) .ox-hero__img,
-.ox-hero.is-painting:not(.is-started):not(.is-painted) .ox-hero__veil,
-.ox-hero.is-painting:not(.is-started):not(.is-painted) .ox-hero__eyebrow,
-.ox-hero.is-painting:not(.is-started):not(.is-painted) .ox-hero__line,
-.ox-hero.is-painting:not(.is-started):not(.is-painted) .ox-hero__actions {
-  animation: oxHeroFallback .8s ease 7s forwards;
-}
-@keyframes oxHeroFallback { to { opacity: 1; transform: none; } }
-
-/* ==========================================
-  HOME · Coleccionistas: brochazos + texto (public/js/home-collect.js)
-  ========================================== */
-.ox-collect__art { background: #efe9dc; }
-.ox-collect__art picture { z-index: 2; }
-.ox-collect__canvas { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-.ox-collect.is-armed .ox-collect__img { opacity: 0; }
-.ox-collect.is-painted .ox-collect__img {
-  opacity: 1;
-  transition: opacity 1.2s ease, transform 1.6s cubic-bezier(.2,.7,.2,1);
-}
-
-.ox-collect.is-armed .ox-collect__eyebrow,
-.ox-collect.is-armed .ox-collect__line,
-.ox-collect.is-armed .ox-collect__lead,
-.ox-collect.is-armed .ox-collect__list li,
-.ox-collect.is-armed .ox-collect__actions {
-  opacity: 0; transform: translateY(1.6rem);
-  transition: opacity 1.4s cubic-bezier(.33, 0, .2, 1), transform 1.8s cubic-bezier(.16, .84, .24, 1);
-}
-.ox-collect.is-in .ox-collect__eyebrow,
-.ox-collect.is-in .ox-collect__line,
-.ox-collect.is-in .ox-collect__lead,
-.ox-collect.is-in .ox-collect__list li,
-.ox-collect.is-in .ox-collect__actions { opacity: 1; transform: none; }
-.ox-collect.is-in .ox-collect__eyebrow { transition-delay: .5s; }
-.ox-collect.is-in .ox-collect__line:nth-child(1) { transition-delay: .8s; }
-.ox-collect.is-in .ox-collect__line:nth-child(2) { transition-delay: 1.2s; }
-.ox-collect.is-in .ox-collect__lead { transition-delay: 1.6s; }
-.ox-collect.is-in .ox-collect__list li:nth-child(1) { transition-delay: 1.9s; }
-.ox-collect.is-in .ox-collect__list li:nth-child(2) { transition-delay: 2.1s; }
-.ox-collect.is-in .ox-collect__list li:nth-child(3) { transition-delay: 2.3s; }
-.ox-collect.is-in .ox-collect__actions { transition-delay: 2.7s; }
-
-/* the list rules draw themselves like ink lines */
-.ox-collect.is-armed .ox-collect__list li { position: relative; border-top-color: transparent; border-bottom-color: transparent; }
-.ox-collect.is-armed .ox-collect__list li::before,
-.ox-collect.is-armed .ox-collect__list li:last-child::after {
-  content: ''; position: absolute; left: 0; right: 0; height: 1px;
-  background: rgba(16, 46, 80, .14);
-  transform: scaleX(0); transform-origin: left center;
-  transition: transform 1.4s cubic-bezier(.65, 0, .35, 1);
-}
-.ox-collect.is-armed .ox-collect__list li::before { top: -1px; }
-.ox-collect.is-armed .ox-collect__list li:last-child::after { bottom: -1px; }
-.ox-collect.is-in .ox-collect__list li::before,
-.ox-collect.is-in .ox-collect__list li:last-child::after { transform: scaleX(1); transition-delay: inherit; }
