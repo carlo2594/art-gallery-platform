@@ -3693,61 +3693,32 @@ body.noscroll {
 .ox-collect__img { object-fit: cover; object-position: 50% 40%; transition: transform 1.6s cubic-bezier(.2,.7,.2,1); }
 .ox-collect:hover .ox-collect__img { transform: scale(1.025); }
 .ox-collect__body {
-  align-self: center;
+  align-self: center; justify-self: center;
   padding: clamp(5rem, 8vw, 11rem) clamp(2.4rem, 6vw, 10rem);
-  max-width: 64rem;
+  max-width: 60rem;
 }
-.ox-collect__eyebrow {
-  display: flex; align-items: center; gap: 1.4rem;
-  margin: 0 0 2.4rem;
-  font-family: var(--font-title); font-size: 1.2rem; font-weight: 600;
-  letter-spacing: .32em; text-transform: uppercase;
-  color: var(--ox-orange);
+/* a thin ink rule above the title, the only ornament */
+.ox-collect__body::before {
+  content: ''; display: block; width: 1px; height: 6.4rem; margin: 0 0 3.2rem;
+  background: var(--ox-orange); transform-origin: top center;
 }
-.ox-collect__eyebrow::before { content: ''; width: 4.2rem; height: 1px; background: currentColor; opacity: .8; }
 .ox-collect__title {
-  margin: 0 0 2.4rem;
+  margin: 0;
   font-family: var(--font-subtitle); font-weight: 400;
-  font-size: clamp(3.6rem, 4.2vw, 6.2rem); line-height: 1.04; letter-spacing: -.015em;
+  font-size: clamp(4.4rem, 5vw, 7.6rem); line-height: 1.02; letter-spacing: -.02em;
   color: var(--ox-blue);
 }
 .ox-collect__line { display: block; }
-.ox-collect__line + .ox-collect__line { font-style: italic; padding-left: .9em; }
-.ox-collect__lead {
-  margin: 0 0 3.2rem; max-width: 44rem;
-  font-family: var(--font-title); font-size: 1.7rem; line-height: 1.65;
-  color: rgba(16, 46, 80, .78);
-}
-.ox-collect__list { list-style: none; margin: 0 0 4rem; padding: 0; max-width: 44rem; }
-.ox-collect__list li {
-  display: flex; align-items: baseline; gap: 2rem;
-  padding: 1.5rem 0;
-  border-top: 1px solid rgba(16, 46, 80, .14);
-  font-family: var(--font-title); font-size: 1.6rem; color: var(--ox-blue);
-}
-.ox-collect__list li:last-child { border-bottom: 1px solid rgba(16, 46, 80, .14); }
-.ox-collect__num {
-  flex: 0 0 3.2rem;
-  font-family: var(--font-subtitle); font-style: italic; font-size: 1.8rem;
-  color: var(--ox-orange);
-}
-.ox-collect__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.6rem 3.2rem; }
+.ox-collect__line + .ox-collect__line { font-style: italic; padding-left: .9em; color: var(--ox-orange); }
+.ox-collect__actions { margin-top: 4.8rem; }
 .ox-collect .ox-hero__btn--primary:hover, .ox-collect .ox-hero__btn--primary:focus-visible { background: var(--ox-blue); color: #fff; }
-.ox-collect__link {
-  font-family: var(--font-title); font-size: 1.25rem; font-weight: 600;
-  letter-spacing: .18em; text-transform: uppercase;
-  color: var(--ox-blue); text-decoration: none;
-  padding-bottom: .4rem; border-bottom: 1px solid rgba(16, 46, 80, .35);
-  transition: border-color .3s ease, color .3s ease;
-}
-.ox-collect__link:hover, .ox-collect__link:focus-visible { color: var(--ox-orange); border-color: var(--ox-orange); }
 @media (max-width: 991.98px) {
   .ox-collect { grid-template-columns: 1fr; min-height: 0; }
   .ox-collect__art { min-height: 0; aspect-ratio: 16 / 10; }
 }
 
 /* ==========================================
-  HOME · Coleccionistas: brochazos + texto (public/js/home-collect.js)
+  HOME · Coleccionistas: brochazos + entrada del texto (public/js/home-collect.js)
   ========================================== */
 .ox-collect__art picture { z-index: 2; }
 .ox-collect__canvas { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
@@ -3757,41 +3728,21 @@ body.noscroll {
   transition: opacity 1.2s ease, transform 1.6s cubic-bezier(.2,.7,.2,1);
 }
 
-.ox-collect.is-armed .ox-collect__eyebrow,
 .ox-collect.is-armed .ox-collect__line,
-.ox-collect.is-armed .ox-collect__lead,
-.ox-collect.is-armed .ox-collect__list li,
 .ox-collect.is-armed .ox-collect__actions {
   opacity: 0; transform: translateY(1.6rem);
   transition: opacity 1.4s cubic-bezier(.33, 0, .2, 1), transform 1.8s cubic-bezier(.16, .84, .24, 1);
 }
-.ox-collect.is-in .ox-collect__eyebrow,
-.ox-collect.is-in .ox-collect__line,
-.ox-collect.is-in .ox-collect__lead,
-.ox-collect.is-in .ox-collect__list li,
-.ox-collect.is-in .ox-collect__actions { opacity: 1; transform: none; }
-.ox-collect.is-in .ox-collect__eyebrow { transition-delay: .5s; }
-.ox-collect.is-in .ox-collect__line:nth-child(1) { transition-delay: .8s; }
-.ox-collect.is-in .ox-collect__line:nth-child(2) { transition-delay: 1.2s; }
-.ox-collect.is-in .ox-collect__lead { transition-delay: 1.6s; }
-.ox-collect.is-in .ox-collect__list li:nth-child(1) { transition-delay: 1.9s; }
-.ox-collect.is-in .ox-collect__list li:nth-child(2) { transition-delay: 2.1s; }
-.ox-collect.is-in .ox-collect__list li:nth-child(3) { transition-delay: 2.3s; }
-.ox-collect.is-in .ox-collect__actions { transition-delay: 2.7s; }
-
-/* the list rules draw themselves like ink lines */
-.ox-collect.is-armed .ox-collect__list li { position: relative; border-top-color: transparent; border-bottom-color: transparent; }
-.ox-collect.is-armed .ox-collect__list li::before,
-.ox-collect.is-armed .ox-collect__list li:last-child::after {
-  content: ''; position: absolute; left: 0; right: 0; height: 1px;
-  background: rgba(16, 46, 80, .14);
-  transform: scaleX(0); transform-origin: left center;
-  transition: transform 1.4s cubic-bezier(.65, 0, .35, 1);
+.ox-collect.is-armed .ox-collect__body::before {
+  transform: scaleY(0);
+  transition: transform 1.2s cubic-bezier(.65, 0, .35, 1) .4s;
 }
-.ox-collect.is-armed .ox-collect__list li::before { top: -1px; }
-.ox-collect.is-armed .ox-collect__list li:last-child::after { bottom: -1px; }
-.ox-collect.is-in .ox-collect__list li::before,
-.ox-collect.is-in .ox-collect__list li:last-child::after { transform: scaleX(1); transition-delay: inherit; }
+.ox-collect.is-in .ox-collect__line,
+.ox-collect.is-in .ox-collect__actions { opacity: 1; transform: none; }
+.ox-collect.is-in .ox-collect__body::before { transform: none; }
+.ox-collect.is-in .ox-collect__line:nth-child(1) { transition-delay: 1s; }
+.ox-collect.is-in .ox-collect__line:nth-child(2) { transition-delay: 1.5s; }
+.ox-collect.is-in .ox-collect__actions { transition-delay: 2.2s; }
 
 /* Home: secciones pegadas (sin franjas sueltas antes del footer) */
 body:has(.ox-collect) .footer { margin-top: 0 !important; }
