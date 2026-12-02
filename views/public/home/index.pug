@@ -6,7 +6,14 @@ block headExtra
 
 block content
   //- Hero: la obra del buey se "pinta" sola (public/js/home-hero.js)
-  section.ox-hero#oxHero(aria-label='Obra destacada')
+  //- Llega ya en estado "is-painting" (oculto) para que no se vea la obra terminada
+  //- antes de que el script la pinte. Sin JavaScript, el noscript la muestra.
+  noscript
+    style.
+      .ox-hero.is-painting .ox-hero__img, .ox-hero.is-painting .ox-hero__veil,
+      .ox-hero.is-painting .ox-hero__eyebrow, .ox-hero.is-painting .ox-hero__line,
+      .ox-hero.is-painting .ox-hero__actions { opacity: 1 !important; transform: none !important; }
+  section.ox-hero.is-painting#oxHero(aria-label='Obra destacada')
     .ox-hero__stage
       canvas.ox-hero__paint(aria-hidden='true')
       picture

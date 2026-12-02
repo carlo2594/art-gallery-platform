@@ -21,7 +21,7 @@
   var pctx = paint && paint.getContext ? paint.getContext('2d') : null;
   var bctx = brush && brush.getContext ? brush.getContext('2d') : null;
 
-  function show() { hero.classList.add('is-ready', 'is-painted'); }
+  function show() { hero.classList.remove('is-painting'); hero.classList.add('is-ready', 'is-painted'); }
   if (reduceMotion || !pctx || !bctx) { show(); return; }
 
   hero.classList.add('is-painting');
