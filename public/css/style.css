@@ -3968,3 +3968,27 @@ body:has(.ox-collect) .footer { margin-top: 0 !important; }
 @media (max-width: 767.98px) {
   .ox-hero.is-touch .ox-hero__hint { display: flex; top: 2.2rem; bottom: auto; left: 2.2rem; right: auto; font-size: 1.05rem; }
 }
+
+/* Hero más calmado: menos sombra sobre la obra y texto que entra lento */
+.ox-hero__veil {
+  background:
+    linear-gradient(90deg, rgba(var(--ox-ink), .58) 0%, rgba(var(--ox-ink), .30) 28%, rgba(var(--ox-ink), 0) 52%),
+    linear-gradient(0deg, rgba(var(--ox-ink), .38) 0%, rgba(var(--ox-ink), 0) 32%);
+  transition: opacity 2.4s ease;
+}
+.ox-hero.is-painting .ox-hero__eyebrow,
+.ox-hero.is-painting .ox-hero__line,
+.ox-hero.is-painting .ox-hero__actions { transform: translateY(1.2rem); }
+.ox-hero__eyebrow, .ox-hero__line, .ox-hero__actions {
+  transition: opacity 2s cubic-bezier(.33, 0, .2, 1), transform 2.6s cubic-bezier(.16, .84, .24, 1);
+}
+.ox-hero.is-ready .ox-hero__eyebrow { transition-delay: .9s; }
+.ox-hero.is-ready .ox-hero__line:nth-child(1) { transition-delay: 1.4s; }
+.ox-hero.is-ready .ox-hero__line:nth-child(2) { transition-delay: 2.1s; }
+.ox-hero.is-ready .ox-hero__actions { transition-delay: 3s; }
+@media (max-width: 767.98px) {
+  .ox-hero__veil {
+    background: linear-gradient(0deg, rgba(var(--ox-ink), .82) 0%, rgba(var(--ox-ink), .45) 34%, rgba(var(--ox-ink), 0) 58%);
+  }
+  .ox-hero__content { bottom: 7.2rem; }
+}
