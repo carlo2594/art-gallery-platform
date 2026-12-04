@@ -19,7 +19,7 @@ const PAGES = {
     '/login', '/signup', '/forgot-password', '/reset-link-invalid', '/reset-password?uid=x&token=y',
     '/exhibitions/unpublished', '/this-page-does-not-exist', '/admin',
     '/artworks?sort=popular', '/exhibitions?type=virtual'],
-  collector: ['/', '/personal/home', '/activity', '/activity/works', '/activity/artists', '/activity/exhibitions',
+  collector: ['/', '/activity', '/activity/works', '/activity/artists', '/activity/exhibitions',
     '/edit-profile', '/become-artist', '/welcome', '/admin'],
   artist: ['/artists/panel', '/artists/panel/artworks/new', '/edit-profile', '/become-artist'],
   admin: ['/admin', '/admin/artworks', '/admin/exhibitions', '/admin/users', '/admin/users?role=artist',

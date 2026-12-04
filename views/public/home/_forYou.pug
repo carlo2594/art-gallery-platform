@@ -1,0 +1,73 @@
+//- Franja "Para ti" de la home (solo con sesión). Datos: utils/personalFeed.js.
+//- Cada hilera solo existe si tiene al menos 3 obras y ninguna obra se repite.
+//- El saludo según la hora del día lo pone public/js/home-foryou.js.
+
+- const __fyImg = (url, w) => (url && url.includes('res.cloudinary.com') && url.includes('/upload/')) ? url.replace('/upload/', `/upload/f_auto,q_auto,c_limit,w_${w}/`) : url
+- const __fyFirst = (currentUser.firstName || (currentUser.name || '').split(' ')[0] || '')
+- const __fyAvail = { for_sale: 'Disponible', reserved: 'Reservada', sold: 'Vendida' }
+
+section.ox-fy#para-ti(aria-labelledby='oxFyTitle')
+  .ox-fy__inner
+    header.ox-fy__head(data-ox-reveal)
+      p.ox-fy__eyebrow Para ti
+      h2.ox-fy__greet#oxFyTitle
+        //- home-foryou.js deja visible el saludo según la hora local
+        span.ox-fy__hello(data-greet='default') Hola
+        span.ox-fy__hello(data-greet='morning' hidden) Buenos días
+        span.ox-fy__hello(data-greet='afternoon' hidden) Buenas tardes
+        span.ox-fy__hello(data-greet='evening' hidden) Buenas noches
+        span.ox-fy__comma ,#{' '}
+        span.ox-fy__name(translate='no')= __fyFirst
+      if personal.counts.newFromFollowed
+        p.ox-fy__context #{personal.counts.newFromFollowed} obras recientes de artistas que sigues.
+      else if personal.isEmpty
+        p.ox-fy__context Cuéntanos qué te gusta y armamos este espacio para ti.
+
+      if personal.admin || personal.artist
+        .ox-fy__shortcuts
+          if personal.admin
+            if personal.admin.pendingWorks
+              a.ox-fy__chip.is-alert(href='/admin/artworks?status=submitted')
+                strong= personal.admin.pendingWorks
+                |  obras por aprobar
+            if personal.admin.pendingApps
+              a.ox-fy__chip.is-alert(href='/admin/artist-applications')
+                strong= personal.admin.pendingApps
+                |  solicitudes de artista
+            if !personal.admin.pendingWorks && !personal.admin.pendingApps
+              a.ox-fy__chip(href='/admin')
+                i.fas.fa-check(aria-hidden='true')
+                |  Panel de admin al día
+          if personal.artist
+            a.ox-fy__chip(href='/artists/panel')
+              strong= personal.artist.weekViews
+              |  vistas esta semana
+            a.ox-fy__chip(href='/artists/panel')
+              strong= personal.artist.favorites
+              |  favoritos en tus obras
+
+    if personal.isEmpty
+      .ox-fy__empty(data-ox-reveal)
+        a.ox-hero__btn.ox-hero__btn--primary(href='/welcome') Elegir obras que me gustan
+
+    each rail in personal.rails
+      section.ox-fy__rail(aria-label=rail.title data-ox-reveal)
+        header.ox-fy__rail-head
+          h3.ox-fy__rail-title
+            | #{rail.title}
+            if rail.becauseOf
+              |
+              a.ox-fy__because(href=`/artworks/${rail.becauseOf.slug || rail.becauseOf._id}` translate='no')= rail.becauseOf.title
+          a.ox-fy__more(href=rail.more)
+            | Ver todo
+            span(aria-hidden='true')  →
+        ul.ox-fy__row
+          each a in rail.items
+            li
+              a.ox-fy__card(href=`/artworks/${a.slug || a._id}`)
+                span.ox-fy__media
+                  img(src=__fyImg(a.imageUrl, 520) alt=a.title || '' loading='lazy' decoding='async')
+                  if rail.key === 'favorites' && __fyAvail[a.availability]
+                    span.ox-fy__badge(class=`is-${a.availability}`)= __fyAvail[a.availability]
+                span.ox-fy__title(translate='no')= a.title
+                span.ox-fy__artist(translate='no')= a.artist.name

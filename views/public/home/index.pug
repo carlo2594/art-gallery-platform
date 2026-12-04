@@ -47,6 +47,10 @@ block content
       span.ox-hero__scroll-line(aria-hidden='true')
       span Desliza
 
+  //- "Para ti": solo con sesión (utils/personalFeed.js)
+  if currentUser && personal
+    include _forYou
+
   //- "La sala": la exposición más reciente como una sala de galería.
   //- Las luces se encienden una por una y cada obra aparece bajo su lámpara (public/js/home-sala.js)
   - const __expos = (typeof latestExhibitions !== 'undefined' && latestExhibitions) ? latestExhibitions : []
@@ -167,7 +171,8 @@ block content
           a.ox-hero__btn.ox-hero__btn--primary(href='/signup') Crear cuenta gratuita
 
 block scriptsExtra
-  //- Efectos de texto para exposiciones de la Home
   script(src='/js/home-hero.js?v=' + assetVersion)
   script(src='/js/home-sala.js?v=' + assetVersion)
   script(src='/js/home-collect.js?v=' + assetVersion)
+  if currentUser && personal
+    script(src='/js/home-foryou.js?v=' + assetVersion)

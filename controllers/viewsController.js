@@ -315,8 +315,21 @@ exports.getHome = catchAsync(async (req, res) => {
     artworks = await getRecentArtworks(Artwork, 18);
   }
 
+  // Franja "Para ti" (solo con sesión). Si falla, la home se muestra igual.
+  let personal = null;
+  const currentUser = res.locals && res.locals.currentUser;
+  if (currentUser) {
+    try {
+      const { buildPersonalFeed } = require('@utils/personalFeed');
+      personal = await buildPersonalFeed(currentUser);
+    } catch (e) {
+      try { console.warn('[home] personal feed failed:', e.message); } catch (_) {}
+    }
+  }
+
   res.status(200).render('public/home/index', {
     title: 'Inicio · Galería del Ox',
+    personal,
     artworks,
     artworksFromExhibition,
     latestExhibition,
@@ -334,67 +347,6 @@ exports.getMyAccount = (req, res) => {
 };
 
 // -------------------- Home Personalizada --------------------
-exports.getPersonalHome = catchAsync(async (req, res) => {
-  const now = new Date();
-
-  // Cargar datasets en paralelo
-  let [recentWorks, popularWorks, upcomingExhibitions, featuredArtists] = await Promise.all([
-    (async () => {
-      const { getRecentArtworks } = require('@utils/artworkHelpers');
-      const list = await getRecentArtworks(Artwork, 12);
-      return list || [];
-    })(),
-    (async () => {
-      const { getPopularArtworks } = require('@utils/artworkHelpers');
-      const list = await getPopularArtworks(Artwork, 12);
-      return list || [];
-    })(),
-    (async () => {
-      try {
-        return await Exhibition.find({ status: 'published', deletedAt: null, startDate: { $gte: now } })
-          .select('title slug description startDate endDate coverImage location participants')
-          .populate({ path: 'participants.user', select: 'name slug' })
-          .sort({ startDate: 1 })
-          .limit(6)
-          .lean();
-      } catch (_) {
-        return [];
-      }
-    })(),
-    (async () => {
-      try {
-        return await User.find({ active: { $ne: false }, $or: [{ roles: 'artist' }, { role: 'artist' }] })
-          .select('name slug profileImage followersCount')
-          .sort({ followersCount: -1, createdAt: -1 })
-          .limit(8)
-          .lean();
-      } catch (_) {
-        return [];
-      }
-    })()
-  ]);
-
-  // Fallback: si no hay próximas exposiciones, mostrar las más recientes publicadas
-  try {
-    if (!upcomingExhibitions || upcomingExhibitions.length === 0) {
-      upcomingExhibitions = await Exhibition.find({ status: 'published', deletedAt: null })
-        .select('title slug description startDate endDate coverImage location participants')
-        .populate({ path: 'participants.user', select: 'name slug' })
-        .sort({ startDate: -1 })
-        .limit(3)
-        .lean();
-    }
-  } catch (_) {}
-
-  res.status(200).render('personal/home', {
-    title: 'Tu inicio · Galería del Ox',
-    recentWorks,
-    popularWorks,
-    upcomingExhibitions,
-    featuredArtists
-  });
-});
-
 // -------------------- Actividad del usuario --------------------
 exports.getActivity = catchAsync(async (req, res) => {
   const currentUser = res.locals && res.locals.currentUser;
