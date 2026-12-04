@@ -48,6 +48,8 @@ jobs:
           curl -sf -o /dev/null http://localhost:3000/about || { cat server.log; exit 1; }
       - name: Render all pages in both languages
         run: node scripts/i18nCheck.js http://localhost:3000
+      - name: Artist flows (publish, plan limits, Ox Selection)
+        run: node scripts/flowCheck.js http://localhost:3000
       - name: Server log
         if: always()
         run: tail -n 200 server.log || true

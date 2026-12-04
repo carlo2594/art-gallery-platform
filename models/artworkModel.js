@@ -534,7 +534,9 @@ artworkSchema.pre("save", async function (next) {
   }
   // Normalizar facetas
   this.title_norm = norm(this.title);
-  this.type_norm = norm(this.type);
+  // `type` no es un campo del esquema: solo recalcular type_norm si viene un tipo,
+  // para no borrar el type_norm guardado al editar o publicar una obra.
+  if (typeof this.type === "string" && this.type.trim()) this.type_norm = norm(this.type);
   this.technique_norm = norm(this.technique);
 
   // Asegurar entero y no-negativo para el precio
