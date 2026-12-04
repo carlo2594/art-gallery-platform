@@ -17,7 +17,7 @@ const { hasRole } = require('@utils/roleUtils');
 
 const MIN_ITEMS = 3;
 const RAIL_SIZE = 8;
-const CARD_FIELDS = '_id title slug imageUrl artist availability price_cents technique createdAt';
+const CARD_FIELDS = '_id title slug imageUrl imageWidth_px imageHeight_px artist availability price_cents technique createdAt';
 const PUBLIC = { status: 'approved', deletedAt: null };
 
 function cardQuery(filter) {

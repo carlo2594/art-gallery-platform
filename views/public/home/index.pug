@@ -5,6 +5,8 @@ block headExtra
   link(rel='preload' as='image' href='/img/ox-hero-sample.jpg')
 
 block content
+  include /public/common/_oxWall
+
   //- Hero: la obra del buey se "pinta" sola (public/js/home-hero.js)
   //- Llega ya en estado "is-painting" (oculto) para que no se vea la obra terminada
   //- antes de que el script la pinte. Sin JavaScript, el noscript la muestra.
@@ -63,7 +65,6 @@ block content
     - const __venue = __loc.type === 'virtual' ? 'Exposición virtual' : (__loc.address || 'Por anunciar')
     - const __pieces = (typeof artworksFromExhibition !== 'undefined' && artworksFromExhibition && Array.isArray(artworks)) ? artworks.filter(a => a && a.artist && a.artist.name && (a.imageUrl || (a._media && a._media.src))) : []
     - const __href = `/exhibitions/${featured.slug || featured._id}`
-    - const __statusLabel = { for_sale: 'En venta', reserved: 'Reservada', sold: 'Vendida', on_loan: 'En préstamo', not_for_sale: 'Colección privada' }
     section.ox-sala#homeExhibitions(aria-labelledby='oxSalaTitle')
       .ox-sala__inner
         .ox-sala__head
@@ -92,48 +93,7 @@ block content
                 dd= __pieces.length
 
         if __pieces.length
-          .ox-sala__wall-wrap
-            .ox-sala__wall(tabindex='0' aria-label='Obras de la exposición' role='list')
-              each a in __pieces
-                - const __w = Number(a.imageWidth_px) || 0
-                - const __h = Number(a.imageHeight_px) || 0
-                - const __ar = (__w > 0 && __h > 0) ? Math.min(2.2, Math.max(0.5, __w / __h)) : 1.25
-                - const __src = (a._media && a._media.src) || a.imageUrl
-                figure.ox-sala__piece(role='listitem' style=`--ar:${__ar.toFixed(3)}`)
-                  a.ox-sala__frame(href=`/artworks/${a.slug || a._id}` aria-label=a.title)
-                    span.ox-sala__light(aria-hidden='true')
-                    span.ox-sala__lamp(aria-hidden='true')
-                    span.ox-sala__mat
-                      span.ox-sala__canvas
-                        if __src
-                          img.ox-sala__img(
-                            src=__src
-                            srcset=(a._media && a._media.srcset) || false
-                            sizes='(max-width: 768px) 70vw, 420px'
-                            alt=a.title
-                            loading='lazy'
-                            decoding='async')
-                  figcaption.ox-sala__caption
-                    span.ox-sala__piece-title(translate='no')= a.title
-                    - const __artist = a.artist && a.artist.name ? a.artist.name : ''
-                    span.ox-sala__piece-meta
-                      if __artist
-                        span(translate='no')= __artist
-                      if __artist && a.technique
-                        | &nbsp;·&nbsp;
-                      if a.technique
-                        span= a.technique
-                    if a.availability && __statusLabel[a.availability]
-                      span.ox-sala__piece-status(class=a.availability === 'for_sale' ? 'is-available' : '')= __statusLabel[a.availability]
-            .ox-sala__controls
-              button.ox-sala__arrow(type='button' data-dir='-1' aria-label='Obras anteriores')
-                svg(viewBox='0 0 24 24' width='20' height='20' aria-hidden='true')
-                  path(d='M20 12H5m6-6-6 6 6 6' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round')
-              span.ox-sala__progress(aria-hidden='true')
-                span.ox-sala__progress-bar
-              button.ox-sala__arrow(type='button' data-dir='1' aria-label='Obras siguientes')
-                svg(viewBox='0 0 24 24' width='20' height='20' aria-hidden='true')
-                  path(d='M4 12h15m-6-6 6 6-6 6' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round')
+          +oxWall(__pieces, { label: 'Obras de la exposición', lamps: true })
         else if featured.coverImage
           a.ox-sala__cover(href=__href)
             img(src=featured.coverImage alt=featured.title loading='lazy' decoding='async')
@@ -172,6 +132,7 @@ block content
 
 block scriptsExtra
   script(src='/js/home-hero.js?v=' + assetVersion)
+  script(src='/js/ox-wall.js?v=' + assetVersion)
   script(src='/js/home-sala.js?v=' + assetVersion)
   script(src='/js/home-collect.js?v=' + assetVersion)
   if currentUser && personal

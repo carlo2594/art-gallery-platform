@@ -1,10 +1,9 @@
 //- Franja "Para ti" de la home (solo con sesión). Datos: utils/personalFeed.js.
+//- Cada hilera es una pared clara de la galería (mixin oxWall, views/public/common/_oxWall.pug).
 //- Cada hilera solo existe si tiene al menos 3 obras y ninguna obra se repite.
 //- El saludo según la hora del día lo pone public/js/home-foryou.js.
 
-- const __fyImg = (url, w) => (url && url.includes('res.cloudinary.com') && url.includes('/upload/')) ? url.replace('/upload/', `/upload/f_auto,q_auto,c_limit,w_${w}/`) : url
 - const __fyFirst = (currentUser.firstName || (currentUser.name || '').split(' ')[0] || '')
-- const __fyAvail = { for_sale: 'Disponible', reserved: 'Reservada', sold: 'Vendida' }
 
 section.ox-fy#para-ti(aria-labelledby='oxFyTitle')
   .ox-fy__inner
@@ -61,13 +60,4 @@ section.ox-fy#para-ti(aria-labelledby='oxFyTitle')
           a.ox-fy__more(href=rail.more)
             | Ver todo
             span(aria-hidden='true')  →
-        ul.ox-fy__row
-          each a in rail.items
-            li
-              a.ox-fy__card(href=`/artworks/${a.slug || a._id}`)
-                span.ox-fy__media
-                  img(src=__fyImg(a.imageUrl, 520) alt=a.title || '' loading='lazy' decoding='async')
-                  if rail.key === 'favorites' && __fyAvail[a.availability]
-                    span.ox-fy__badge(class=`is-${a.availability}`)= __fyAvail[a.availability]
-                span.ox-fy__title(translate='no')= a.title
-                span.ox-fy__artist(translate='no')= a.artist.name
+        +oxWall(rail.items, { light: true, label: rail.title, sizes: '(max-width: 768px) 60vw, 320px' })

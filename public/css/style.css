@@ -3448,8 +3448,12 @@ body.noscroll {
 /* =========================================================
    Home "Para ti": personal band for signed-in users (views/public/home/_forYou.pug)
    ========================================================= */
-.ox-fy { background: var(--ox-beige); color: var(--ox-blue); }
-.ox-fy__inner { max-width: 144rem; margin: 0 auto; padding: clamp(5.6rem, 8vw, 9.6rem) clamp(2.4rem, 6vw, 8rem) clamp(4rem, 6vw, 6.4rem); }
+.ox-fy {
+  --pad: clamp(2.4rem, 6vw, 8rem);
+  --frame-h: clamp(20rem, 22vw, 30rem);
+  background: var(--ox-beige); color: var(--ox-blue);
+}
+.ox-fy__inner { max-width: 144rem; margin: 0 auto; padding: clamp(5.6rem, 8vw, 9.6rem) var(--pad) clamp(4rem, 6vw, 6.4rem); overflow: hidden; }
 .ox-fy__head { margin-bottom: clamp(3.2rem, 5vw, 5.6rem); }
 .ox-fy__eyebrow {
   display: flex; align-items: center; gap: 1.4rem; margin: 0 0 1.6rem;
@@ -3480,7 +3484,7 @@ body.noscroll {
 .ox-fy__rail + .ox-fy__rail { margin-top: clamp(4rem, 5vw, 5.6rem); }
 .ox-fy__rail-head {
   display: flex; align-items: baseline; justify-content: space-between; gap: 2rem;
-  margin-bottom: 1.8rem; padding-bottom: 1.2rem; border-bottom: 1px solid rgba(16, 46, 80, .14);
+  margin-bottom: .4rem; padding-bottom: 1.2rem; border-bottom: 1px solid rgba(16, 46, 80, .14);
 }
 .ox-fy__rail-title { margin: 0; font-family: var(--font-subtitle); font-weight: 400; font-size: clamp(2.4rem, 2.4vw, 3.2rem); line-height: 1.15; }
 .ox-fy__because { font-style: italic; color: var(--ox-orange); text-decoration: none; }
@@ -3491,27 +3495,137 @@ body.noscroll {
 }
 .ox-fy__more:hover, .ox-fy__more:focus-visible { color: var(--ox-orange); }
 
-/* horizontal rail: scrolls sideways, snaps to cards */
-.ox-fy__row {
-  display: grid; grid-auto-flow: column; grid-auto-columns: clamp(20rem, 22vw, 28rem);
-  gap: clamp(1.6rem, 2vw, 2.4rem); margin: 0; padding: .4rem 0 1.6rem; list-style: none;
-  overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin;
+/* each rail is a light gallery wall that runs to the edges of the band,
+   with its first work aligned under the rail title */
+.ox-fy__rail .ox-wall { margin: 0 calc(-1 * var(--pad)); }
+@media (max-width: 767.98px) {
+  .ox-fy { --frame-h: clamp(18rem, 50vw, 24rem); }
 }
-.ox-fy__row > li { scroll-snap-align: start; }
-.ox-fy__card { display: flex; flex-direction: column; gap: .4rem; color: var(--ox-blue); text-decoration: none; }
-.ox-fy__media { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: #efe9dc; margin-bottom: .8rem; }
-.ox-fy__media img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.6s cubic-bezier(.16, .84, .24, 1); }
-.ox-fy__card:hover .ox-fy__media img, .ox-fy__card:focus-visible .ox-fy__media img { transform: scale(1.05); }
-.ox-fy__title { font-family: var(--font-subtitle); font-style: italic; font-size: 1.8rem; line-height: 1.2; }
-.ox-fy__artist { font-size: 1.3rem; letter-spacing: .04em; color: rgba(16, 46, 80, .6); }
-.ox-fy__badge {
-  position: absolute; left: 1rem; top: 1rem; padding: .4rem 1rem; border-radius: 99rem;
-  font-family: var(--font-title); font-size: 1.05rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
-  background: rgba(255, 255, 255, .92); color: var(--ox-blue);
+
+/* =========================================================
+   Gallery wall: framed works hung on one line, each in its own proportion
+   (views/public/components/_oxWall.pug, public/js/ox-wall.js).
+   Used by "La sala" (dark wall) and "Para ti" (light wall).
+   The section sets --frame-h (height of every work) and --pad (side margin).
+   ========================================================= */
+.ox-wall {
+  /* dark wall (default) */
+  --wall-text: #f7f6ef;
+  --wall-muted: rgba(247, 246, 239, .6);
+  --wall-faint: rgba(247, 246, 239, .2);
+  --wall-glow: rgba(255, 222, 165, .11);
+  --frame-shadow: 0 3rem 5rem -2.4rem rgba(0, 0, 0, .75), 0 0 0 1px rgba(0, 0, 0, .5);
+  --frame-shadow-up: 0 4rem 6rem -2.4rem rgba(0, 0, 0, .85), 0 0 0 1px rgba(0, 0, 0, .5);
+  position: relative;
 }
-.ox-fy__badge.is-for_sale { color: #2f7d4c; }
-.ox-fy__badge.is-sold { background: var(--ox-blue); color: #fff; }
-.ox-fy__badge.is-reserved { color: var(--ox-orange); }
+.ox-wall--light {
+  --wall-text: var(--ox-blue);
+  --wall-muted: rgba(16, 46, 80, .6);
+  --wall-faint: rgba(16, 46, 80, .18);
+  --wall-glow: rgba(255, 255, 255, .55);
+  --frame-shadow: 0 2.2rem 3.6rem -2rem rgba(16, 46, 80, .45), 0 0 0 1px rgba(0, 0, 0, .35);
+  --frame-shadow-up: 0 3rem 4.6rem -2rem rgba(16, 46, 80, .55), 0 0 0 1px rgba(0, 0, 0, .35);
+}
+.ox-wall::before { /* a soft light that follows the cursor */
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(46rem circle at var(--mx, 50%) var(--my, 50%), var(--wall-glow), transparent 62%);
+  opacity: 0; transition: opacity .6s ease;
+}
+.ox-wall.has-light::before { opacity: 1; }
+.ox-wall__track {
+  position: relative; z-index: 1;
+  display: flex; align-items: flex-start; gap: clamp(4.4rem, 6vw, 9rem);
+  overflow-x: auto; overscroll-behavior-x: contain;
+  padding: 7rem var(--pad) 2rem;
+  scrollbar-width: none; cursor: grab;
+}
+.ox-wall--light .ox-wall__track { padding-top: 2.4rem; gap: clamp(3.2rem, 4.4vw, 6.4rem); }
+.ox-wall__track::-webkit-scrollbar { display: none; }
+.ox-wall__track.is-dragging { cursor: grabbing; }
+.ox-wall__track.is-dragging .ox-piece__frame { pointer-events: none; }
+.ox-wall__track:focus-visible { outline: 1px dashed var(--wall-faint); outline-offset: -1rem; }
+
+/* a framed work: frame > mat > the work at its natural proportion (--ar) */
+.ox-piece { position: relative; flex: 0 0 auto; margin: 0; }
+.ox-piece__frame {
+  position: relative; display: block; text-decoration: none;
+  padding: .9rem;
+  background: linear-gradient(145deg, #2a2722, #111 55%, #1f1c18);
+  box-shadow: var(--frame-shadow);
+  transition: transform .6s cubic-bezier(.2, .7, .2, 1), filter 1.2s ease, box-shadow .6s ease;
+}
+.ox-piece__frame:hover, .ox-piece__frame:focus-visible { transform: translateY(-.6rem); box-shadow: var(--frame-shadow-up); }
+.ox-piece__mat {
+  display: block; padding: clamp(1.6rem, 2vw, 2.8rem);
+  background: #f4f1ea;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06), inset 0 .3rem .8rem rgba(0, 0, 0, .12);
+}
+.ox-piece__canvas {
+  position: relative; display: block; overflow: hidden;
+  height: var(--frame-h); width: calc(var(--frame-h) * var(--ar, 1.25));
+  max-width: 78vw;
+  background: #ebe6da;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .08);
+}
+.ox-piece__img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  display: block; object-fit: cover;
+  transition: opacity 1.6s ease, transform 2.4s cubic-bezier(.16, .84, .24, 1);
+}
+/* museum label under the work */
+.ox-piece__caption {
+  display: flex; flex-direction: column; gap: .5rem; max-width: 36rem;
+  margin-top: 2.4rem; padding-left: .2rem;
+  transition: opacity 1.2s ease;
+}
+.ox-piece__title { font-family: var(--font-subtitle); font-style: italic; font-size: 2.1rem; line-height: 1.25; color: var(--wall-text); }
+.ox-piece__meta { font-family: var(--font-title); font-size: 1.3rem; color: var(--wall-muted); }
+.ox-piece__status {
+  margin-top: .4rem; font-family: var(--font-title); font-size: 1.05rem; font-weight: 600;
+  letter-spacing: .2em; text-transform: uppercase; color: var(--wall-muted);
+}
+.ox-piece__status.is-available { color: var(--ox-yellow); }
+.ox-wall--light .ox-piece__status.is-available { color: #2f7d4c; }
+
+/* spotlight: a lamp above the work and a soft cone of light (dark wall) */
+.ox-piece__light {
+  position: absolute; left: 50%; top: -6.6rem; z-index: -1;
+  width: 150%; height: calc(100% + 9rem); transform: translateX(-50%);
+  background: conic-gradient(from 0deg at 50% 2.4rem,
+    transparent 0deg 146deg, rgba(255, 232, 190, .13) 163deg, rgba(255, 232, 190, .24) 180deg,
+    rgba(255, 232, 190, .13) 197deg, transparent 214deg 360deg);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 2.3rem, #000 3.4rem, #000 50%, transparent 96%);
+          mask-image: linear-gradient(to bottom, transparent 0, transparent 2.3rem, #000 3.4rem, #000 50%, transparent 96%);
+  pointer-events: none;
+  transition: opacity 1.4s ease;
+}
+.ox-piece__lamp {
+  position: absolute; left: 50%; top: -4.2rem; z-index: 0; width: 2.2rem; height: .7rem;
+  transform: translateX(-50%); border-radius: .2rem .2rem .9rem .9rem;
+  background: #fff3d6; box-shadow: 0 .4rem 2.2rem .6rem rgba(255, 232, 190, .45);
+  transition: background-color .6s ease, box-shadow .8s ease;
+  pointer-events: none;
+}
+
+/* controls: arrows and progress */
+.ox-wall__controls { display: flex; align-items: center; gap: 2rem; margin-top: 3.4rem; padding: 0 var(--pad); }
+.ox-wall--light .ox-wall__controls { margin-top: 2.4rem; }
+.ox-wall__controls.is-hidden { display: none; }
+.ox-wall__arrow {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 4.8rem; height: 4.8rem; border-radius: 50%;
+  border: 1px solid var(--wall-faint); background: transparent; color: var(--wall-text);
+  cursor: pointer; transition: background-color .3s ease, color .3s ease, opacity .3s ease;
+}
+.ox-wall__arrow:hover:not(:disabled), .ox-wall__arrow:focus-visible { background: var(--wall-text); color: var(--ox-beige); }
+.ox-wall:not(.ox-wall--light) .ox-wall__arrow:hover:not(:disabled), .ox-wall:not(.ox-wall--light) .ox-wall__arrow:focus-visible { color: var(--ox-blue); }
+.ox-wall__arrow:disabled { opacity: .28; cursor: default; }
+.ox-wall__progress { position: relative; width: 16rem; height: 1px; background: var(--wall-faint); overflow: hidden; }
+.ox-wall__progress-bar {
+  position: absolute; inset: 0; background: var(--ox-yellow);
+  transform-origin: left center; transform: scaleX(.08); transition: transform .25s ease;
+}
+.ox-wall--light .ox-wall__progress-bar { background: var(--ox-orange); }
 
 /* =========================================================
    Home "La sala": exhibition as a gallery room (public/js/home-sala.js)
@@ -3584,95 +3698,16 @@ body.noscroll {
 }
 
 /* the wall */
-.ox-sala__wall-wrap { position: relative; margin-top: clamp(5rem, 7vw, 9rem); }
-.ox-sala__wall-wrap::before {
-  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
-  background: radial-gradient(46rem circle at var(--mx, 50%) var(--my, 50%), rgba(255, 222, 165, .11), transparent 62%);
-  opacity: 0; transition: opacity .6s ease;
-}
-.ox-sala__wall-wrap.has-light::before { opacity: 1; }
-.ox-sala__wall {
-  position: relative; z-index: 1;
-  display: flex; align-items: flex-start; gap: clamp(4.4rem, 6vw, 9rem);
-  overflow-x: auto; overscroll-behavior-x: contain;
-  padding: 7rem var(--pad) 2rem;
-  scrollbar-width: none; cursor: grab;
-}
-.ox-sala__wall::-webkit-scrollbar { display: none; }
-.ox-sala__wall.is-dragging { cursor: grabbing; }
-.ox-sala__wall.is-dragging .ox-sala__frame { pointer-events: none; }
-.ox-sala__wall:focus-visible { outline: 1px dashed rgba(247, 246, 239, .5); outline-offset: -1rem; }
-.ox-sala__piece { position: relative; flex: 0 0 auto; margin: 0; }
 
-/* spotlight: a lamp above each work and a soft cone of light */
-.ox-sala__light {
-  position: absolute; left: 50%; top: -6.6rem; z-index: -1;
-  width: 150%; height: calc(100% + 9rem); transform: translateX(-50%);
-  /* a soft cone that opens downward from the lamp (2.4rem from the top) */
-  background: conic-gradient(from 0deg at 50% 2.4rem,
-    transparent 0deg 146deg, rgba(255, 232, 190, .13) 163deg, rgba(255, 232, 190, .24) 180deg,
-    rgba(255, 232, 190, .13) 197deg, transparent 214deg 360deg);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 2.3rem, #000 3.4rem, #000 50%, transparent 96%);
-          mask-image: linear-gradient(to bottom, transparent 0, transparent 2.3rem, #000 3.4rem, #000 50%, transparent 96%);
-  pointer-events: none;
-  transition: opacity 1.4s ease;
-}
-.ox-sala__lamp {
-  position: absolute; left: 50%; top: -4.2rem; z-index: 0; width: 2.2rem; height: .7rem;
-  transform: translateX(-50%); border-radius: .2rem .2rem .9rem .9rem;
-  background: #2b2822;
-  transition: background-color .6s ease, box-shadow .8s ease;
-  pointer-events: none;
-}
-.ox-sala__piece.is-lit .ox-sala__lamp, .ox-sala:not(.is-dark) .ox-sala__lamp {
-  background: #fff3d6; box-shadow: 0 .4rem 2.2rem .6rem rgba(255, 232, 190, .45);
-}
-
-.ox-sala__frame {
-  position: relative; display: block; text-decoration: none;
-  padding: .9rem;
-  background: linear-gradient(145deg, #2a2722, #111 55%, #1f1c18);
-  box-shadow: 0 3rem 5rem -2.4rem rgba(0, 0, 0, .75), 0 0 0 1px rgba(0, 0, 0, .5);
-  transition: transform .6s cubic-bezier(.2, .7, .2, 1), filter 1.2s ease, box-shadow .6s ease;
-}
-.ox-sala__frame:hover, .ox-sala__frame:focus-visible { transform: translateY(-.6rem); box-shadow: 0 4rem 6rem -2.4rem rgba(0, 0, 0, .85), 0 0 0 1px rgba(0, 0, 0, .5); }
-.ox-sala__mat {
-  display: block; padding: clamp(1.6rem, 2vw, 2.8rem);
-  background: #f4f1ea;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06), inset 0 .3rem .8rem rgba(0, 0, 0, .12);
-}
-.ox-sala__canvas {
-  position: relative; display: block; overflow: hidden;
-  height: var(--frame-h); width: calc(var(--frame-h) * var(--ar, 1.25));
-  max-width: 78vw;
-  background: #ebe6da;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, .08);
-}
-.ox-sala__img {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  display: block; object-fit: cover;
-  transition: opacity 1.6s ease, transform 2.4s cubic-bezier(.16, .84, .24, 1);
-}
-
-.ox-sala__caption {
-  display: flex; flex-direction: column; gap: .5rem; max-width: 36rem;
-  margin-top: 2.4rem; padding-left: .2rem;
-  transition: opacity 1.2s ease;
-}
-.ox-sala__piece-title { font-family: var(--font-subtitle); font-style: italic; font-size: 2.1rem; line-height: 1.25; color: var(--chalk); }
-.ox-sala__piece-meta { font-family: var(--font-title); font-size: 1.3rem; color: rgba(247, 246, 239, .6); }
-.ox-sala__piece-status {
-  margin-top: .4rem; font-family: var(--font-title); font-size: 1.05rem; font-weight: 600;
-  letter-spacing: .2em; text-transform: uppercase; color: rgba(247, 246, 239, .45);
-}
-.ox-sala__piece-status.is-available { color: var(--ox-yellow); }
+.ox-sala .ox-wall { margin-top: clamp(5rem, 7vw, 9rem); }
 
 /* opening night: dark until the lights switch on */
-.ox-sala.is-dark .ox-sala__piece:not(.is-lit) .ox-sala__light { opacity: 0; }
-.ox-sala.is-dark .ox-sala__piece:not(.is-lit) .ox-sala__frame { filter: brightness(.16) saturate(.4); }
-.ox-sala.is-dark .ox-sala__piece:not(.is-lit) .ox-sala__caption { opacity: .15; }
-.ox-sala.is-dark .ox-sala__piece:not(.is-shown) .ox-sala__img { opacity: 0; transform: scale(1.04); }
-.ox-sala__piece.is-lit .ox-sala__light { animation: oxSalaFlicker 1.1s steps(1, end) 1; }
+.ox-sala.is-dark .ox-piece:not(.is-lit) .ox-piece__light { opacity: 0; }
+.ox-sala.is-dark .ox-piece:not(.is-lit) .ox-piece__lamp { background: #2b2822; box-shadow: none; }
+.ox-sala.is-dark .ox-piece:not(.is-lit) .ox-piece__frame { filter: brightness(.16) saturate(.4); }
+.ox-sala.is-dark .ox-piece:not(.is-lit) .ox-piece__caption { opacity: .15; }
+.ox-sala.is-dark .ox-piece:not(.is-shown) .ox-piece__img { opacity: 0; transform: scale(1.04); }
+.ox-sala .ox-piece.is-lit .ox-piece__light { animation: oxSalaFlicker 1.1s steps(1, end) 1; }
 @keyframes oxSalaFlicker {
   0% { opacity: .2; } 12% { opacity: .9; } 18% { opacity: .35; } 30% { opacity: 1; } 100% { opacity: 1; }
 }
@@ -3680,22 +3715,6 @@ body.noscroll {
 .ox-sala.is-dark .ox-sala__head { opacity: 0; transform: translateY(2.4rem); }
 .ox-sala.is-dark.is-lit .ox-sala__head { opacity: 1; transform: none; }
 
-/* controls */
-.ox-sala__controls { display: flex; align-items: center; gap: 2rem; margin-top: 3.4rem; padding: 0 var(--pad); }
-.ox-sala__controls.is-hidden { display: none; }
-.ox-sala__arrow {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 4.8rem; height: 4.8rem; border-radius: 50%;
-  border: 1px solid rgba(247, 246, 239, .35); background: transparent; color: var(--chalk);
-  cursor: pointer; transition: background-color .3s ease, color .3s ease, opacity .3s ease;
-}
-.ox-sala__arrow:hover:not(:disabled), .ox-sala__arrow:focus-visible { background: var(--chalk); color: var(--ox-blue); }
-.ox-sala__arrow:disabled { opacity: .28; cursor: default; }
-.ox-sala__progress { position: relative; width: 16rem; height: 1px; background: rgba(247, 246, 239, .2); overflow: hidden; }
-.ox-sala__progress-bar {
-  position: absolute; inset: 0; background: var(--ox-yellow);
-  transform-origin: left center; transform: scaleX(.08); transition: transform .25s ease;
-}
 
 /* cover fallback + other exhibitions */
 .ox-sala__cover { display: block; margin: clamp(5rem, 7vw, 9rem) var(--pad) 0; }
@@ -3718,7 +3737,7 @@ body.noscroll {
 }
 @media (max-width: 767.98px) {
   .ox-sala { --frame-h: clamp(22rem, 58vw, 30rem); }
-  .ox-sala__wall { gap: 3.6rem; padding-top: 5.6rem; }
+  .ox-sala .ox-wall__track { gap: 3.6rem; padding-top: 5.6rem; }
   .ox-sala__label dd { font-size: 1.8rem; }
   .ox-sala__desc { font-size: 1.55rem; }
 }
