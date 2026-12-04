@@ -4133,7 +4133,7 @@ a.ox-artist-hero__frame { cursor: pointer; }
   overflow: hidden; background: #ebe6da; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08);
 }
 .ox-artist-hero__img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
-.ox-artist-hero__paint { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.ox-artist-hero__paint { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
 .ox-artist-hero__light { /* a gallery spotlight over the work */
   position: absolute; left: 50%; top: -18%; z-index: -1;
   width: 140%; height: 130%; transform: translateX(-50%);

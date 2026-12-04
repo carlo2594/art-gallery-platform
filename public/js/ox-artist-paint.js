@@ -146,6 +146,8 @@
     H = Math.max(1, Math.round(r.height));
     canvas.width = Math.round(W * DPR);
     canvas.height = Math.round(H * DPR);
+    canvas.style.width = W + 'px'; // the backing store is DPR× larger; pin the CSS size
+    canvas.style.height = H + 'px';
     box.appendChild(canvas);
 
     var main = ctx;
