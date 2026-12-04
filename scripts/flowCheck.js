@@ -84,6 +84,15 @@ async function main() {
   const panel = await page('/artists/panel', user);
   check('el panel del artista carga', panel.status === 200, `status ${panel.status}`);
 
+  // Los datos de prueba pueden asignarle obras a este usuario: mandarlas a la
+  // papelera para que la prueba de límites empiece desde cero.
+  for (const st of ['published', 'unpublished']) {
+    const existing = await api('GET', `/api/v1/artworks/status/${st}`, user);
+    for (const a of existing.data || []) await api('PATCH', `/api/v1/artworks/${a._id}/trash`, user);
+  }
+  const leftover = await api('GET', '/api/v1/artworks/status/published', user);
+  check('el artista empieza sin obras publicadas', (leftover.data || []).length === 0, `${(leftover.data || []).length}`);
+
   // ---------- 2. Límites del plan Gratis ----------
   console.log('\n2. Límites del plan Gratis (5 publicadas, 3 sin publicar, 1 foto)');
   const twoPhotos = await create(user, 'Dos fotos', { images: [IMG, IMG + '?v=2'] });
