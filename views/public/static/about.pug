@@ -1,22 +1,67 @@
-﻿extends /layouts/public
+extends /layouts/public
 
 block content
-  .container-xxl.py-5
-    .row.justify-content-start.mb-5
-      .col-12
-        h1.about-main-title.mb-0 GALERÍA DEL OX
-    .row.justify-content-start.mb-5
-      .col-lg-8
-        h2.about-section-title.mb-3 Nuestra historia
-        .about-underline.mb-4
-    .row.align-items-start
-      .col-lg-7.pe-lg-5
-        .about-content
-          p.about-text.mb-4 Galería del Ox nació como un proyecto familiar, sencillo y lleno de alma. Todo comenzó pintando juntos, sin expectativas, solo con el deseo de compartir el arte en casa.
-          p.about-text.mb-4 Ese espacio íntimo se transformó en un taller de crecimiento. Aprendimos a escucharnos, a expresarnos con libertad y a inspirarnos mutuamente.
-          p.about-text.mb-0 Galería del Ox es un reflejo de nuestro origen: un lugar donde el arte se vive en familia y se comparte desde el alma.
-      .col-lg-5
-        .about-image-container
-          picture
-            source(srcset="/img/family-ox.webp", type="image/webp")
-            img.img-fluid.about-image(src="/img/family-ox.jpg", alt="Familia Galería del Ox")
+  main.ox-about
+    //- I. Opening: the family is the gallery's first work, painted onto the wall
+    section.ox-about__open(data-ox-paint)
+      .ox-about__open-inner
+        .ox-about__intro
+          p.ox-about__eyebrow Nuestra historia
+          h1.ox-about__title
+            span.ox-about__title-line Todo comenzó
+            span.ox-about__title-line.ox-about__title-line--accent pintando juntos.
+          p.ox-about__lede Galería del Ox nació como un proyecto familiar, sencillo y lleno de alma.
+        figure.ox-about__work
+          span.ox-about__light(aria-hidden='true')
+          span.ox-piece__frame.ox-about__frame
+            span.ox-piece__mat
+              span.ox-about__canvas(data-ox-paint-box)
+                picture
+                  source(srcset='/img/family-ox.webp' type='image/webp')
+                  img.ox-about__img(
+                    data-ox-paint-img
+                    src='/img/family-ox.jpg'
+                    width='1280'
+                    height='960'
+                    alt='La familia de Galería del Ox'
+                    fetchpriority='high'
+                    decoding='async'
+                  )
+          figcaption.ox-about__label
+            span.ox-about__label-no Obra n.º 1
+            span.ox-about__label-title La familia
+            span.ox-about__label-meta Heredia, Costa Rica · donde todo empezó
+      a.ox-about__cue(href='#historia')
+        span Nuestra historia
+        i.fas.fa-arrow-down(aria-hidden='true')
+
+    //- II. The story, as three chapters joined by a brush line
+    section#historia.ox-about__story
+      ol.ox-about__chapters
+        li.ox-about__chapter(data-ox-reveal)
+          span.ox-about__num(aria-hidden='true' translate='no') I
+          .ox-about__chapter-body
+            h2.ox-about__chapter-title En casa
+            p Galería del Ox nació como un proyecto familiar, sencillo y lleno de alma. Todo comenzó pintando juntos, sin expectativas, solo con el deseo de compartir el arte en casa.
+        li.ox-about__chapter(data-ox-reveal)
+          span.ox-about__num(aria-hidden='true' translate='no') II
+          .ox-about__chapter-body
+            h2.ox-about__chapter-title El taller
+            p Ese espacio íntimo se transformó en un taller de crecimiento. Aprendimos a escucharnos, a expresarnos con libertad y a inspirarnos mutuamente.
+        li.ox-about__chapter(data-ox-reveal)
+          span.ox-about__num(aria-hidden='true' translate='no') III
+          .ox-about__chapter-body
+            h2.ox-about__chapter-title La galería
+            p Galería del Ox es un reflejo de nuestro origen: un lugar donde el arte se vive en familia y se comparte desde el alma.
+
+    //- III. Closing: an open door
+    section.ox-about__close
+      .ox-about__close-inner(data-ox-reveal)
+        img.ox-about__mark(src='/Logos/GOX_LOGO_06.png' alt='' aria-hidden='true' loading='lazy')
+        p.ox-about__close-title Pasa, estás en casa.
+        .ox-about__actions
+          a.ox-hero__btn.ox-hero__btn--primary(href='/artworks') Ver las obras
+          a.ox-about__ghost(href='/artists') Conocer a los artistas
+
+block scriptsExtra
+  script(src='/js/ox-paint.js?v=' + assetVersion)
