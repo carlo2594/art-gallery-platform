@@ -3111,17 +3111,6 @@ body.noscroll {
   white-space: pre-line;
 }
 
-/* Social links in artist detail hero */
-.artist-social-link,
-.artist-social-link i {
-  color: #fff !important;
-}
-.artist-social-link:hover,
-.artist-social-link:focus {
-  color: #fff !important;
-  text-decoration: underline;
-}
-
 .artwork-detail__info,
 .artwork-detail__info * {
   word-break: break-word;
@@ -4035,4 +4024,179 @@ body:has(.ox-collect) .footer { margin-top: 0 !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ox-wel.is-js .ox-wel__step.is-active > *, .ox-wel__card, .ox-wel__card::after { animation: none !important; }
+}
+
+/* =========================================================
+   ARTIST · Hero (ox-artist-hero)
+   The artist's featured work hangs on the dark wall and is painted in
+   (ox-artist-paint.js); name, bio and actions sit beside it.
+   ========================================================= */
+.ox-artist-hero {
+  --wall: #0c1d31;
+  --chalk: #f7f6ef;
+  --muted: rgba(247, 246, 239, .66);
+  --faint: rgba(247, 246, 239, .18);
+  --pad: clamp(2.4rem, 6.5vw, 10rem);
+  --hmax: min(58vh, 62rem);
+  --mat: clamp(1.4rem, 1.8vw, 2.4rem);
+  --frame-shadow: 0 3rem 5rem -2.4rem rgba(0, 0, 0, .75), 0 0 0 1px rgba(0, 0, 0, .5);
+  --frame-shadow-up: 0 4rem 6rem -2.4rem rgba(0, 0, 0, .85), 0 0 0 1px rgba(0, 0, 0, .5);
+  position: relative;
+  min-height: calc(100svh - 7rem);
+  display: flex; flex-direction: column; justify-content: center;
+  padding: clamp(4rem, 5vw, 7rem) var(--pad) clamp(7rem, 8vw, 9rem);
+  color: var(--chalk);
+  background:
+    radial-gradient(90rem 60rem at 74% 0%, rgba(255, 226, 170, .08), transparent 62%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .012) 0 2px, transparent 2px 5px),
+    var(--wall);
+  overflow: hidden;
+}
+.ox-artist-hero__inner {
+  width: 100%; max-width: 150rem; margin: 0 auto;
+  display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  gap: clamp(4rem, 7vw, 11rem); align-items: center;
+}
+.ox-artist-hero--solo .ox-artist-hero__inner { grid-template-columns: minmax(0, 78rem); justify-content: center; }
+
+/* text */
+.ox-artist-hero__eyebrow {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 1.2rem; margin: 0 0 2.4rem;
+  font-family: var(--font-title); font-size: 1.2rem; font-weight: 600;
+  letter-spacing: .32em; text-transform: uppercase; color: var(--ox-yellow);
+}
+.ox-artist-hero__dot { width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; opacity: .6; }
+.ox-artist-hero__name {
+  margin: 0 0 2.8rem;
+  font-family: var(--font-subtitle); font-weight: 400;
+  font-size: clamp(4.8rem, 6.6vw, 10rem); line-height: .96; letter-spacing: -.015em;
+  color: var(--chalk);
+}
+.ox-artist-hero__bio { position: relative; max-width: 58rem; }
+.ox-artist-hero__bio p {
+  margin: 0; font-family: var(--font-subtitle); font-style: italic;
+  font-size: clamp(1.8rem, 1.5vw, 2.1rem); line-height: 1.6; color: var(--muted);
+}
+.ox-artist-hero__bio.is-clamped p {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden;
+}
+.ox-artist-hero__more {
+  margin-top: 1.2rem; padding: 0; border: 0; background: none; cursor: pointer;
+  font-family: var(--font-title); font-size: 1.2rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--chalk); border-bottom: 1px solid var(--faint);
+  transition: border-color .3s ease, color .3s ease;
+}
+.ox-artist-hero__more:hover, .ox-artist-hero__more:focus-visible { color: var(--ox-yellow); border-color: var(--ox-yellow); }
+.ox-artist-hero__more-close, .ox-artist-hero__more[aria-expanded='true'] .ox-artist-hero__more-open { display: none; }
+.ox-artist-hero__more[aria-expanded='true'] .ox-artist-hero__more-close { display: inline; }
+
+.ox-artist-hero__facts {
+  display: flex; flex-wrap: wrap; gap: 2rem clamp(3rem, 4vw, 5.6rem);
+  margin: 3.2rem 0 0; padding-top: 2.4rem; border-top: 1px solid var(--faint);
+}
+.ox-artist-hero__facts div { display: flex; flex-direction: column-reverse; gap: .4rem; }
+.ox-artist-hero__facts dt {
+  font-family: var(--font-title); font-size: 1.1rem; font-weight: 600;
+  letter-spacing: .24em; text-transform: uppercase; color: var(--muted);
+}
+.ox-artist-hero__facts dd { margin: 0; font-family: var(--font-subtitle); font-size: 3.2rem; line-height: 1; color: var(--chalk); }
+.ox-artist-hero__techniques {
+  margin: 2.2rem 0 0; font-family: var(--font-subtitle); font-style: italic; font-size: 1.7rem; color: var(--muted);
+}
+.ox-artist-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.4rem 1.6rem; margin-top: 3.2rem; }
+.ox-artist-hero .ox-hero__btn--primary.active { background: transparent; color: var(--ox-yellow); border-color: var(--ox-yellow); }
+.ox-artist-hero__ghost {
+  display: inline-flex; align-items: center; min-height: 5rem; padding: 0 2.6rem;
+  font-family: var(--font-title); font-size: 1.25rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--chalk); background: transparent; border: 1px solid var(--faint); border-radius: 2px; cursor: pointer;
+  transition: border-color .35s ease, color .35s ease, transform .35s ease;
+}
+.ox-artist-hero__ghost:hover, .ox-artist-hero__ghost:focus-visible { border-color: var(--chalk); transform: translateY(-2px); }
+.ox-artist-hero__social { display: flex; gap: .4rem; margin-left: .4rem; }
+.ox-artist-hero__social a {
+  display: inline-flex; align-items: center; justify-content: center; width: 4.4rem; height: 4.4rem;
+  font-size: 1.8rem; color: var(--muted); text-decoration: none; border-radius: 50%;
+  transition: color .3s ease, background-color .3s ease;
+}
+.ox-artist-hero__social a:hover, .ox-artist-hero__social a:focus-visible { color: var(--ox-yellow); background: rgba(255, 255, 255, .05); }
+
+/* the featured work */
+.ox-artist-hero__work { position: relative; margin: 0; display: flex; flex-direction: column; align-items: center; }
+.ox-artist-hero__frame {
+  display: block;
+  width: min(100%, calc(var(--hmax) * var(--ar) + 1.8rem + var(--mat) * 2));
+}
+a.ox-artist-hero__frame { cursor: pointer; }
+.ox-artist-hero__frame .ox-piece__mat { padding: var(--mat); }
+.ox-artist-hero__canvas {
+  position: relative; display: block; width: 100%; aspect-ratio: var(--ar);
+  overflow: hidden; background: #ebe6da; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08);
+}
+.ox-artist-hero__img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+.ox-artist-hero__paint { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.ox-artist-hero__light { /* a gallery spotlight over the work */
+  position: absolute; left: 50%; top: -18%; z-index: -1;
+  width: 140%; height: 130%; transform: translateX(-50%);
+  background: radial-gradient(ellipse 48% 52% at 50% 42%, rgba(255, 232, 190, .14), transparent 70%);
+  pointer-events: none;
+}
+.ox-artist-hero__caption { display: flex; flex-direction: column; align-items: center; gap: .5rem; margin-top: 2.6rem; text-align: center; }
+.ox-artist-hero__caption-label {
+  font-family: var(--font-title); font-size: 1.1rem; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; color: var(--ox-yellow);
+}
+.ox-artist-hero__caption-title {
+  font-family: var(--font-subtitle); font-style: italic; font-size: 2.2rem; color: var(--chalk); text-decoration: none;
+  border-bottom: 1px solid transparent; transition: border-color .3s ease;
+}
+.ox-artist-hero__caption-title:hover, .ox-artist-hero__caption-title:focus-visible { color: var(--chalk); border-color: var(--faint); }
+.ox-artist-hero__caption-meta { font-family: var(--font-title); font-size: 1.3rem; color: var(--muted); }
+
+.ox-artist-hero__cue {
+  position: absolute; left: 50%; bottom: 2.4rem; transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 1rem;
+  font-family: var(--font-title); font-size: 1.1rem; font-weight: 600; letter-spacing: .28em; text-transform: uppercase;
+  color: var(--muted); text-decoration: none; transition: color .3s ease;
+}
+.ox-artist-hero__cue:hover, .ox-artist-hero__cue:focus-visible { color: var(--chalk); }
+.ox-artist-hero__cue i { animation: oxArtistCue 2.4s ease-in-out infinite; }
+@keyframes oxArtistCue { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(.5rem); } }
+
+@media (max-width: 991.98px) {
+  .ox-artist-hero { min-height: 0; padding-top: 4rem; padding-bottom: 8rem; --hmax: 54vh; }
+  .ox-artist-hero__inner { grid-template-columns: minmax(0, 1fr); gap: 4.8rem; }
+  .ox-artist-hero__work { order: -1; }
+  .ox-artist-hero__name { margin-bottom: 2.2rem; }
+}
+@media (max-width: 575.98px) {
+  .ox-artist-hero { --mat: 1.2rem; }
+  .ox-artist-hero__actions .ox-hero__btn, .ox-artist-hero__ghost { flex: 1 1 auto; justify-content: center; }
+  .ox-artist-hero__social { width: 100%; justify-content: center; margin-left: 0; }
+}
+
+/* motion: the work is painted first, the words follow softly */
+html.ox-motion .ox-artist-hero__text > *,
+html.ox-motion .ox-artist-hero__caption,
+html.ox-motion .ox-artist-hero__cue {
+  opacity: 0; transform: translateY(1.4rem);
+  transition: opacity 1.4s cubic-bezier(.2, .7, .2, 1), transform 1.6s cubic-bezier(.2, .7, .2, 1);
+}
+html.ox-motion .ox-artist-hero__cue { transform: translate(-50%, 1rem); }
+html.ox-motion .ox-artist-hero__light { opacity: 0; transition: opacity 2.4s ease; }
+html.ox-motion .ox-artist-hero__frame { opacity: 0; transition: opacity 1.2s ease, transform .6s cubic-bezier(.2, .7, .2, 1), box-shadow .6s ease; }
+html.ox-motion .ox-artist-hero.is-armed .ox-artist-hero__img { opacity: 0; transition: opacity 1.4s ease; }
+
+html.ox-motion .ox-artist-hero.is-in .ox-artist-hero__frame { opacity: 1; }
+html.ox-motion .ox-artist-hero.is-in .ox-artist-hero__text > * { opacity: 1; transform: none; }
+html.ox-motion .ox-artist-hero.is-in .ox-artist-hero__text > :nth-child(1) { transition-delay: .5s; }
+html.ox-motion .ox-artist-hero.is-in .ox-artist-hero__text > :nth-child(2) { transition-delay: .8s; }
+html.ox-motion .ox-artist-hero.is-in .ox-artist-hero__text > :nth-child(3) { transition-delay: 1.3s; }
+html.ox-motion .ox-artist-hero.is-in .ox-artist-hero__text > :nth-child(4) { transition-delay: 1.6s; }
+html.ox-motion .ox-artist-hero.is-in .ox-artist-hero__text > :nth-child(5) { transition-delay: 1.9s; }
+html.ox-motion .ox-artist-hero.is-in .ox-artist-hero__text > :nth-child(n+6) { transition-delay: 2.2s; }
+html.ox-motion .ox-artist-hero.is-painted .ox-artist-hero__img { opacity: 1; }
+html.ox-motion .ox-artist-hero.is-painted .ox-artist-hero__light { opacity: 1; }
+html.ox-motion .ox-artist-hero.is-painted .ox-artist-hero__caption { opacity: 1; transform: none; transition-delay: .2s; }
+html.ox-motion .ox-artist-hero.is-painted .ox-artist-hero__cue { opacity: 1; transform: translate(-50%, 0); transition-delay: .8s; }
+@media (hover: hover) and (pointer: fine) {
+  .ox-artist-hero.is-painted a.ox-artist-hero__frame:hover { transform: translateY(-.6rem); box-shadow: var(--frame-shadow-up); }
 }

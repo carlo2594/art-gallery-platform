@@ -1015,6 +1015,34 @@ exports.getArtistDetail = catchAsync(async (req, res, next) => {
   // Usar utility para construir estadísticas
   const stats = buildArtistStats(allArtworks);
 
+  // Obra destacada del hero: la más guardada en favoritos (luego más vista, luego más reciente)
+  let featured = null;
+  try {
+    const top = allArtworks
+      .filter(a => a && (a.imagePublicId || a.imageUrl))
+      .sort((a, b) => ((b.favoritesCount || 0) - (a.favoritesCount || 0))
+        || ((b.views || 0) - (a.views || 0))
+        || (new Date(b.createdAt) - new Date(a.createdAt)))[0];
+    if (top) {
+      const media = top.imagePublicId
+        ? buildPublicSrcSet(top.imagePublicId, { widths: [800, 1200, 1600], sizes: '(max-width: 991px) 90vw, 50vw', type: 'upload' })
+        : buildPublicSrcSet(top.imageUrl, { type: 'fetch' });
+      const w = Number(top.imageWidth_px) || 0;
+      const h = Number(top.imageHeight_px) || 0;
+      const when = top.completedAt || top.createdAt;
+      featured = {
+        href: `/artworks/${top.slug || top._id}`,
+        title: top.title,
+        technique: top.technique,
+        year: when ? new Date(when).getFullYear() : null,
+        media,
+        width: w || undefined,
+        height: h || undefined,
+        ar: w && h ? Math.round((w / h) * 1000) / 1000 : 0.8
+      };
+    }
+  } catch (_) { featured = null; }
+
   res.status(200).render('public/artists/detail', {
     title: `${artist.name} · Galería del Ox`,
     artist,
@@ -1029,7 +1057,9 @@ exports.getArtistDetail = catchAsync(async (req, res, next) => {
     totalArtworks, // Total filtrado
     q, // Query params para filtros
     actionUrl: `/artists/${artist.slug || artist._id}`, // Para formularios de filtro
-    isFollowing
+    isFollowing,
+    featured,
+    hideGlobalOverlay: true
   });
 });
 
