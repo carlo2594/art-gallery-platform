@@ -3812,7 +3812,7 @@ body:has(.ox-collect) .footer { margin-top: 0 !important; }
   BIENVENIDA · recorrido de 3 pasos (views/public/auth/welcome.pug, public/js/welcome.js)
   ========================================== */
 .ox-wel {
-  max-width: 128rem; margin: 0 auto;
+  width: 100%; max-width: 128rem; margin: 0 auto;
   min-height: calc(100vh - 6.5rem);
   padding: clamp(4rem, 7vw, 8rem) clamp(2.4rem, 6vw, 8rem) 6rem;
   color: var(--ox-blue);
@@ -3891,7 +3891,9 @@ body:has(.ox-collect) .footer { margin-top: 0 !important; }
   box-shadow: 0 2px 8px rgba(16, 46, 80, .25);
   transform: scale(.85); transition: transform .3s cubic-bezier(.2, .7, .2, 1), background .3s ease, color .3s ease;
 }
+.ox-wel__pick-check i { opacity: 0; transition: opacity .2s ease; }
 .ox-wel__pick[aria-pressed='true'] .ox-wel__pick-check { background: var(--ox-orange); color: #fff; transform: scale(1); }
+.ox-wel__pick[aria-pressed='true'] .ox-wel__pick-check i { opacity: 1; }
 .ox-wel__pick-meta {
   position: absolute; left: 0; right: 0; bottom: 0; padding: 3.2rem 1.4rem 1.2rem;
   display: flex; flex-direction: column; gap: .2rem;
@@ -3937,7 +3939,7 @@ body:has(.ox-collect) .footer { margin-top: 0 !important; }
 .ox-wel__card {
   position: relative; overflow: hidden;
   width: min(100%, 60rem); aspect-ratio: 1200 / 750;
-  padding: clamp(2.4rem, 4vw, 4.4rem);
+  padding: clamp(3rem, 5.2vw, 4.4rem) clamp(3rem, 6vw, 5.2rem);
   display: flex; flex-direction: column;
   background: linear-gradient(135deg, #16395f 0%, var(--ox-blue) 100%);
   color: var(--ox-beige);
@@ -3954,14 +3956,14 @@ body:has(.ox-collect) .footer { margin-top: 0 !important; }
 @keyframes oxCardIn { from { opacity: 0; transform: rotateX(24deg) translateY(4rem) scale(.96); } to { opacity: 1; transform: none; } }
 @keyframes oxCardShine { to { transform: rotate(18deg) translateX(520%); } }
 .ox-wel__card-top { display: flex; align-items: center; gap: 1.2rem; }
-.ox-wel__card-logo { width: 3.2rem; height: auto; filter: brightness(0) invert(1); }
+.ox-wel__card-logo { width: auto; height: 3.6rem; filter: brightness(0) invert(1); }
 .ox-wel__card-brand { font-family: var(--font-title); font-size: 1.15rem; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; }
 .ox-wel__card-kicker { margin: auto 0 .8rem; font-family: var(--font-title); font-size: 1.1rem; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: var(--ox-yellow); }
-.ox-wel__card-name { margin: 0 0 2rem; font-family: var(--font-subtitle); font-size: clamp(3rem, 4.4vw, 5rem); line-height: 1.05; }
-.ox-wel__card-foot { display: flex; justify-content: space-between; gap: 2rem; padding-top: 1.6rem; border-top: 1px solid rgba(247, 246, 239, .2); }
+.ox-wel__card-name { margin: 0 0 1.4rem; font-family: var(--font-subtitle); font-size: clamp(2.8rem, 4vw, 4.6rem); line-height: 1.05; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ox-wel__card-foot { display: flex; justify-content: space-between; gap: 2rem; padding-top: 1.2rem; border-top: 1px solid rgba(247, 246, 239, .2); }
 .ox-wel__card-foot > span { display: flex; flex-direction: column; gap: .4rem; }
 .ox-wel__card-label { font-family: var(--font-title); font-size: 1rem; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; color: rgba(247, 246, 239, .6); }
-.ox-wel__card-value { font-family: var(--font-subtitle); font-style: italic; font-size: 2rem; }
+.ox-wel__card-value { font-family: var(--font-subtitle); font-style: italic; font-size: clamp(1.6rem, 2vw, 2rem); line-height: 1.2; }
 
 .ox-wel__chosen { margin: 0 0 4rem; }
 .ox-wel__chosen-title { margin: 0 0 1.4rem; font-family: var(--font-title); font-size: 1.15rem; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; color: rgba(16, 46, 80, .6); }

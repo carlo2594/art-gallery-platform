@@ -22,7 +22,7 @@
       if (on) s.removeAttribute('hidden'); else s.setAttribute('hidden', '');
     });
     root.setAttribute('data-step', step);
-    window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+    window.scrollTo(0, 0);
     var title = root.querySelector('.ox-wel__step.is-active .ox-wel__title');
     if (title) { title.setAttribute('tabindex', '-1'); title.focus({ preventScroll: true }); }
   }
@@ -144,16 +144,19 @@
       x.fillStyle = g; x.fillRect(0, 0, W, H);
       x.strokeStyle = 'rgba(245, 196, 94, .55)'; x.lineWidth = 2;
       x.strokeRect(36, 36, W - 72, H - 72);
-      // logo + brand
+      // logo + brand (logo at a fixed height, text vertically centred on it)
+      var brandX = 84;
       if (logo) {
+        var lh = 72, lw = lh * (logo.width / logo.height || 1);
         x.save(); x.filter = 'brightness(0) invert(1)';
-        x.drawImage(logo, 84, 84, 64, 64 * (logo.height / logo.width || 1));
+        x.drawImage(logo, 84, 84, lw, lh);
         x.restore();
+        brandX = 84 + lw + 22;
       }
       x.fillStyle = '#f7f6ef';
       x.font = '600 22px ' + sans;
       x.letterSpacing = '6px';
-      x.fillText(text('.ox-wel__card-brand').toUpperCase(), 170, 126);
+      x.fillText(text('.ox-wel__card-brand').toUpperCase(), brandX, 128);
       // kicker
       x.fillStyle = '#F5C45E';
       x.font = '600 20px ' + sans;
