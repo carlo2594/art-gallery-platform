@@ -1,0 +1,51 @@
+# Migración al modelo de planes de artista (scripts/migrateArtistPlans.js)
+# - Push a feature/artist-plans: corre en modo prueba (solo lee, no cambia nada).
+# - Manual (Actions → "Migrate artist plans" → Run workflow): marca "apply" para
+#   aplicar los cambios. Hazlo solo después de respaldar la base y desplegar.
+name: Migrate artist plans
+
+on:
+  push:
+    branches: [feature/artist-plans]
+    paths:
+      - scripts/migrateArtistPlans.js
+      - .github/workflows/migrate-plans.yml
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Aplicar los cambios (si no, solo simulación)'
+        type: boolean
+        default: false
+      curate_approved:
+        description: 'Las obras ya aprobadas entran a Selección Ox'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_ENV: production
+  DATABASE: ${{ secrets.DATABASE }}
+  DATABASE_PASSWORD: ${{ secrets.DATABASE_PASSWORD }}
+  DB_NAME: ${{ secrets.DB_NAME }}
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: migrate-artist-plans
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run migration
+        run: |
+          ARGS=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.apply }}" = "true" ]; then ARGS="$ARGS --apply"; fi
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.curate_approved }}" = "false" ]; then ARGS="$ARGS --no-curate-approved"; fi
+          echo "Argumentos: ${ARGS:-(ninguno, simulación)}"
+          node scripts/migrateArtistPlans.js $ARGS
