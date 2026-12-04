@@ -2068,7 +2068,16 @@ function bindMasonryReady(){
         btn.disabled = true; btn.classList.add('disabled');
         Promise.resolve(toggleFollow(artistId, desired)).then(function(res){
           btn.disabled = false; btn.classList.remove('disabled');
-          if (res && res.ok) setState(!!res.following);
+          if (res && res.ok) {
+            var was = getState();
+            setState(!!res.following);
+            // keep the artist page counter in step
+            var counter = document.querySelector('.ox-artist-hero__followers');
+            if (counter && was !== !!res.following) {
+              var n = parseInt(counter.textContent, 10) || 0;
+              counter.textContent = Math.max(0, n + (res.following ? 1 : -1));
+            }
+          }
           else {
             var status = (res && res.error && (res.error.status || (res.error.response && res.error.response.status))) || 0;
             if (status === 401 || status === 403) {
