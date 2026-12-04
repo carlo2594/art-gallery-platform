@@ -404,139 +404,16 @@ section.hero .hero-cta .btn-primary:hover, section.hero .hero-cta .btn-primary:f
 /* ==========================================
   4.1. SECTIONS: ABOUT PAGE
   ========================================== */
-.about-main-title { 
-  font-family: var(--font-title); 
-  font-weight: 900; 
-  font-size: 5.2rem; 
-  color: var(--ox-blue); 
-  letter-spacing: 0.15em; 
-  text-transform: uppercase; 
-  line-height: 0.9; 
-  margin-bottom: 0;
-  text-shadow: 0 2px 4px rgba(16, 46, 80, 0.1);
-  position: relative;
-}
 
-.about-section-title { 
-  font-family: var(--font-subtitle); 
-  font-style: italic; 
-  font-weight: 300; 
-  font-size: 3.2rem; 
-  color: var(--ox-blue); 
-  letter-spacing: 0.02em; 
-  margin-bottom: 1.5rem;
-  position: relative;
-}
-
-.about-underline {
-  width: 12rem;
-  height: 4px;
-  background: linear-gradient(90deg, var(--ox-orange) 0%, var(--ox-yellow) 100%);
-  margin-bottom: 3rem;
-  border-radius: 2px;
-  position: relative;
-  overflow: hidden;
-}
-
-.about-underline::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
-  animation: shimmer 3s infinite;
-}
 
 @keyframes shimmer {
   0% { left: -100%; }
   100% { left: 100%; }
 }
 
-.about-content { 
-  padding-right: 3rem; 
-  position: relative;
-}
-
-.about-text { 
-  font-family: var(--font-subtitle); 
-  font-size: 1.8rem; 
-  line-height: 1.75; 
-  color: #4a4a4a; 
-  text-align: left;
-  font-style: italic;
-  margin-bottom: 2.8rem;
-}
-
-.about-image-container { 
-  position: relative; 
-  height: 100%;
-  min-height: 50rem;
-  border-radius: 1rem;
-  overflow: hidden;
-  box-shadow: 
-    0 20px 40px rgba(16, 46, 80, 0.1),
-    0 8px 16px rgba(16, 46, 80, 0.08),
-    0 4px 8px rgba(16, 46, 80, 0.05);
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.about-image-container:hover {
-  transform: translateY(-8px) scale(1.02);
-  box-shadow: 
-    0 32px 64px rgba(16, 46, 80, 0.15),
-    0 16px 32px rgba(16, 46, 80, 0.12),
-    0 8px 16px rgba(16, 46, 80, 0.08);
-}
-
-.about-image-container::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(
-    135deg, 
-    rgba(16, 46, 80, 0.1) 0%, 
-    transparent 50%, 
-    rgba(245, 196, 94, 0.1) 100%
-  );
-  z-index: 2;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.about-image-container:hover::before {
-  opacity: 1;
-}
-
-.about-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  min-height: 50rem;
-  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  filter: contrast(1.05) saturate(1.1);
-}
-
-.about-image-container:hover .about-image {
-  transform: scale(1.05);
-}
 
 /* Decorative elements */
-.about-content::before {
-  content: '';
-  position: absolute;
-  top: -2rem;
-  right: 0;
-  width: 6rem;
-  height: 6rem;
-  background: radial-gradient(circle, var(--ox-yellow) 0%, transparent 70%);
-  opacity: 0.1;
-  border-radius: 50%;
-}
+
 
 /* ==========================================
   4.2. SECTIONS: ARTIST DETAIL PAGE (GOOGLE ARTS STYLE)
@@ -639,47 +516,6 @@ section.hero .hero-cta .btn-primary:hover, section.hero .hero-cta .btn-primary:f
   }
 }
 
-@media (max-width: 991.98px) {
-  .about-main-title { 
-    font-size: 3.8rem; 
-    text-align: center;
-    margin-bottom: 3rem;
-    letter-spacing: 0.1em;
-  }
-  
-  .about-section-title { 
-    font-size: 2.6rem; 
-    text-align: center;
-  }
-  
-  .about-underline {
-    margin: 0 auto 2.5rem auto;
-    width: 10rem;
-  }
-  
-  .about-content { 
-    padding-right: 0; 
-    margin-bottom: 4rem;
-    text-align: center;
-  }
-  
-  .about-content::before {
-    display: none;
-  }
-  
-  .about-text {
-    text-align: left;
-    margin-bottom: 2.5rem;
-  }
-  
-  .about-image-container {
-    min-height: 30rem;
-  }
-  
-  .about-image {
-    min-height: 30rem;
-  }
-}
 
 /* ==========================================
   5. SECTIONS: JOIN ARTISTS (COLLECTORS)
@@ -4029,7 +3865,7 @@ body:has(.ox-collect) .footer { margin-top: 0 !important; }
 /* =========================================================
    ARTIST · Hero (ox-artist-hero)
    The artist's featured work hangs on the dark wall and is painted in
-   (ox-artist-paint.js); name, bio and actions sit beside it.
+   (ox-paint.js); name, bio and actions sit beside it.
    ========================================================= */
 .ox-artist-hero {
   --wall: #0c1d31;
@@ -4133,7 +3969,6 @@ a.ox-artist-hero__frame { cursor: pointer; }
   overflow: hidden; background: #ebe6da; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08);
 }
 .ox-artist-hero__img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
-.ox-artist-hero__paint { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
 .ox-artist-hero__light { /* a gallery spotlight over the work */
   position: absolute; left: 50%; top: -18%; z-index: -1;
   width: 140%; height: 130%; transform: translateX(-50%);
@@ -4183,7 +4018,6 @@ html.ox-motion .ox-artist-hero__cue {
 html.ox-motion .ox-artist-hero__cue { transform: translate(-50%, 1rem); }
 html.ox-motion .ox-artist-hero__light { opacity: 0; transition: opacity 2.4s ease; }
 html.ox-motion .ox-artist-hero__frame { opacity: 0; transition: opacity 1.2s ease, transform .6s cubic-bezier(.2, .7, .2, 1), box-shadow .6s ease; }
-html.ox-motion .ox-artist-hero.is-armed .ox-artist-hero__img { opacity: 0; transition: opacity 1.4s ease; }
 
 html.ox-motion .ox-artist-hero.is-in .ox-artist-hero__frame { opacity: 1; }
 html.ox-motion .ox-artist-hero.is-in .ox-artist-hero__text > * { opacity: 1; transform: none; }
@@ -4193,10 +4027,183 @@ html.ox-motion .ox-artist-hero.is-in .ox-artist-hero__text > :nth-child(3) { tra
 html.ox-motion .ox-artist-hero.is-in .ox-artist-hero__text > :nth-child(4) { transition-delay: 1.6s; }
 html.ox-motion .ox-artist-hero.is-in .ox-artist-hero__text > :nth-child(5) { transition-delay: 1.9s; }
 html.ox-motion .ox-artist-hero.is-in .ox-artist-hero__text > :nth-child(n+6) { transition-delay: 2.2s; }
-html.ox-motion .ox-artist-hero.is-painted .ox-artist-hero__img { opacity: 1; }
 html.ox-motion .ox-artist-hero.is-painted .ox-artist-hero__light { opacity: 1; }
 html.ox-motion .ox-artist-hero.is-painted .ox-artist-hero__caption { opacity: 1; transform: none; transition-delay: .2s; }
 html.ox-motion .ox-artist-hero.is-painted .ox-artist-hero__cue { opacity: 1; transform: translate(-50%, 0); transition-delay: .8s; }
 @media (hover: hover) and (pointer: fine) {
   .ox-artist-hero.is-painted a.ox-artist-hero__frame:hover { transform: translateY(-.6rem); box-shadow: var(--frame-shadow-up); }
 }
+
+/* =========================================================
+   Shared painting effect (ox-paint.js): [data-ox-paint] > [data-ox-paint-box] > img[data-ox-paint-img]
+   ========================================================= */
+.ox-paint__canvas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+html.ox-motion [data-ox-paint].is-armed [data-ox-paint-img] { opacity: 0; transition: opacity 1.4s ease; }
+html.ox-motion [data-ox-paint].is-armed.is-painted [data-ox-paint-img] { opacity: 1; }
+
+/* =========================================================
+   ABOUT · Nuestra historia (ox-about)
+   Opening on the dark wall: the family photo is the gallery's
+   "Obra n.º 1", painted in (ox-paint.js). Then the story in three
+   chapters on the light wall, and an open door to close.
+   ========================================================= */
+.ox-about { --pad: clamp(2.4rem, 6.5vw, 10rem); }
+
+/* opening */
+.ox-about__open {
+  --chalk: #f7f6ef;
+  --muted: rgba(247, 246, 239, .66);
+  --faint: rgba(247, 246, 239, .18);
+  --mat: clamp(1.4rem, 1.8vw, 2.4rem);
+  --frame-shadow: 0 3rem 5rem -2.4rem rgba(0, 0, 0, .75), 0 0 0 1px rgba(0, 0, 0, .5);
+  position: relative;
+  min-height: calc(100svh - 7rem);
+  display: flex; flex-direction: column; justify-content: center;
+  padding: clamp(4rem, 6vw, 8rem) var(--pad) clamp(8rem, 9vw, 11rem);
+  color: var(--chalk);
+  background:
+    radial-gradient(90rem 60rem at 70% 0%, rgba(255, 226, 170, .09), transparent 62%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .012) 0 2px, transparent 2px 5px),
+    #0c1d31;
+  overflow: hidden;
+}
+.ox-about__open-inner {
+  width: 100%; max-width: 150rem; margin: 0 auto;
+  display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: clamp(4rem, 7vw, 11rem); align-items: center;
+}
+.ox-about__eyebrow {
+  margin: 0 0 2.6rem;
+  font-family: var(--font-title); font-size: 1.2rem; font-weight: 600;
+  letter-spacing: .32em; text-transform: uppercase; color: var(--ox-yellow);
+}
+.ox-about__title {
+  margin: 0; font-family: var(--font-subtitle); font-weight: 400;
+  font-size: clamp(4.8rem, 6.8vw, 10.4rem); line-height: .98; letter-spacing: -.015em; color: var(--chalk);
+}
+.ox-about__title-line { display: block; }
+.ox-about__title-line--accent { font-style: italic; color: var(--ox-yellow); padding-left: .5em; }
+.ox-about__lede {
+  max-width: 46rem; margin: 3.2rem 0 0;
+  font-family: var(--font-subtitle); font-style: italic; font-size: clamp(1.9rem, 1.6vw, 2.3rem); line-height: 1.55; color: var(--muted);
+}
+.ox-about__work { position: relative; margin: 0; display: flex; flex-direction: column; align-items: center; }
+.ox-about__photo { /* a printed photo, not a framed work */
+  position: relative; display: block; width: 100%; max-width: min(100%, calc(60vh * 4 / 3 + 3.2rem));
+  padding: clamp(1.2rem, 1.4vw, 1.8rem) clamp(1.2rem, 1.4vw, 1.8rem) 0;
+  background: #fbf8f1; border-radius: 3px;
+  box-shadow: 0 3rem 5rem -2.4rem rgba(0, 0, 0, .7), 0 .2rem .6rem rgba(0, 0, 0, .25);
+  transform: rotate(-1.6deg);
+}
+.ox-about__canvas {
+  position: relative; display: block; width: 100%; aspect-ratio: 4 / 3;
+  overflow: hidden; background: #ebe6da; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08);
+}
+.ox-about__img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+.ox-about__light {
+  position: absolute; left: 50%; top: -20%; z-index: -1; width: 140%; height: 135%; transform: translateX(-50%);
+  background: radial-gradient(ellipse 48% 52% at 50% 42%, rgba(255, 232, 190, .15), transparent 70%);
+  pointer-events: none;
+}
+.ox-about__photo-note {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 1.2rem;
+  padding: clamp(1.4rem, 1.8vw, 2.2rem) .4rem clamp(1.6rem, 2vw, 2.4rem);
+}
+.ox-about__photo-who { font-family: var(--font-subtitle); font-style: italic; font-size: clamp(2.2rem, 2vw, 2.8rem); color: var(--ox-blue); }
+.ox-about__photo-where { font-family: var(--font-title); font-size: 1.2rem; letter-spacing: .14em; text-transform: uppercase; color: rgba(16, 46, 80, .55); }
+.ox-about__cue {
+  position: absolute; left: 50%; bottom: 2.6rem; transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 1rem;
+  font-family: var(--font-title); font-size: 1.1rem; font-weight: 600; letter-spacing: .28em; text-transform: uppercase;
+  color: var(--muted); text-decoration: none; transition: color .3s ease;
+}
+.ox-about__cue:hover, .ox-about__cue:focus-visible { color: var(--chalk); }
+.ox-about__cue i { animation: oxArtistCue 2.4s ease-in-out infinite; }
+
+/* story: three chapters joined by a painted line */
+.ox-about__story {
+  padding: clamp(9rem, 12vw, 16rem) var(--pad) clamp(6rem, 8vw, 10rem);
+  background: #f7f4ee; color: var(--ox-blue);
+}
+.ox-about__chapters { list-style: none; margin: 0 auto; padding: 0; max-width: 96rem; }
+.ox-about__chapter {
+  position: relative;
+  display: grid; grid-template-columns: clamp(8rem, 12vw, 14rem) minmax(0, 1fr); gap: clamp(2.4rem, 4vw, 6rem);
+  padding-bottom: clamp(7rem, 9vw, 11rem);
+}
+.ox-about__chapter:last-child { padding-bottom: 0; }
+.ox-about__chapter::before { /* the line that joins the chapters */
+  content: ''; position: absolute; left: calc(clamp(8rem, 12vw, 14rem) / 2); top: 9rem; bottom: 1.6rem; width: 2px;
+  background: linear-gradient(to bottom, var(--ox-orange), rgba(231, 139, 72, .15));
+  border-radius: 2px; transform-origin: top;
+  transition: transform 1.8s cubic-bezier(.2, .7, .2, 1) .4s;
+}
+.ox-about__chapter:last-child::before { display: none; }
+.ox-about__num {
+  justify-self: center;
+  font-family: var(--font-subtitle); font-style: italic; font-weight: 400;
+  font-size: clamp(5.6rem, 7vw, 9rem); line-height: 1; color: var(--ox-orange);
+}
+.ox-about__chapter-title {
+  margin: 1.2rem 0 1.8rem;
+  font-family: var(--font-title); font-size: 1.3rem; font-weight: 600; letter-spacing: .32em; text-transform: uppercase;
+  color: var(--ox-blue);
+}
+.ox-about__chapter-body p {
+  margin: 0; max-width: 62rem;
+  font-family: var(--font-subtitle); font-size: clamp(2.2rem, 2.1vw, 3rem); line-height: 1.5; color: var(--ox-blue);
+}
+html.ox-motion .ox-about__chapter:not(.is-in)::before { transform: scaleY(0); }
+
+/* closing */
+.ox-about__close { padding: clamp(4rem, 6vw, 8rem) var(--pad) clamp(10rem, 12vw, 16rem); background: #f7f4ee; text-align: center; }
+.ox-about__close-inner { display: flex; flex-direction: column; align-items: center; }
+.ox-about__mark { width: clamp(5rem, 6vw, 7rem); height: auto; margin-bottom: 3.2rem; }
+.ox-about__close-title {
+  margin: 0; font-family: var(--font-subtitle); font-style: italic; font-weight: 400;
+  font-size: clamp(3.6rem, 5vw, 6.8rem); line-height: 1.05; color: var(--ox-blue);
+}
+.ox-about__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.4rem 1.6rem; margin-top: 4.4rem; }
+.ox-about .ox-hero__btn--primary:hover, .ox-about .ox-hero__btn--primary:focus-visible { background: var(--ox-blue); color: #fff; }
+.ox-about__ghost {
+  display: inline-flex; align-items: center; min-height: 5rem; padding: 0 2.6rem;
+  font-family: var(--font-title); font-size: 1.25rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--ox-blue); text-decoration: none; border: 1px solid rgba(16, 46, 80, .25); border-radius: 2px;
+  transition: border-color .35s ease, transform .35s ease;
+}
+.ox-about__ghost:hover, .ox-about__ghost:focus-visible { color: var(--ox-blue); border-color: var(--ox-blue); transform: translateY(-2px); }
+body:has(.ox-about) .footer { margin-top: 0 !important; }
+
+@media (max-width: 991.98px) {
+  .ox-about__open { min-height: 0; padding-top: 4rem; }
+  .ox-about__open-inner { grid-template-columns: minmax(0, 1fr); gap: 4.8rem; }
+  .ox-about__photo { max-width: 100%; transform: rotate(-1deg); }
+}
+@media (max-width: 575.98px) {
+  .ox-about__open { --mat: 1.2rem; }
+  .ox-about__chapter { grid-template-columns: 5.6rem minmax(0, 1fr); gap: 1.8rem; }
+  .ox-about__chapter::before { left: 2.8rem; top: 7rem; }
+  .ox-about__num { font-size: 4.8rem; }
+  .ox-about__actions > * { flex: 1 1 100%; justify-content: center; }
+}
+
+/* motion: the photo is painted first, the words follow softly */
+html.ox-motion .ox-about__intro > *,
+html.ox-motion .ox-about__cue {
+  opacity: 0; transform: translateY(1.4rem);
+  transition: opacity 1.4s cubic-bezier(.2, .7, .2, 1), transform 1.6s cubic-bezier(.2, .7, .2, 1);
+}
+html.ox-motion .ox-about__cue { transform: translate(-50%, 1rem); }
+html.ox-motion .ox-about__title-line { display: block; opacity: 0; transform: translateY(1.6rem); transition: opacity 1.6s cubic-bezier(.2, .7, .2, 1), transform 1.8s cubic-bezier(.2, .7, .2, 1); }
+html.ox-motion .ox-about__light { opacity: 0; transition: opacity 2.4s ease; }
+html.ox-motion .ox-about__photo { opacity: 0; transition: opacity 1.2s ease; }
+html.ox-motion .ox-about__open.is-in .ox-about__photo { opacity: 1; }
+html.ox-motion .ox-about__photo-note { opacity: 0; transition: opacity 1.4s ease .2s; }
+html.ox-motion .ox-about__open.is-painted .ox-about__photo-note { opacity: 1; }
+html.ox-motion .ox-about__open.is-in .ox-about__intro > * { opacity: 1; transform: none; }
+html.ox-motion .ox-about__open.is-in .ox-about__eyebrow { transition-delay: .4s; }
+html.ox-motion .ox-about__open.is-in .ox-about__title-line { opacity: 1; transform: none; transition-delay: .9s; }
+html.ox-motion .ox-about__open.is-in .ox-about__title-line--accent { transition-delay: 2.2s; }
+html.ox-motion .ox-about__open.is-in .ox-about__lede { transition-delay: 3.2s; }
+html.ox-motion .ox-about__open.is-painted .ox-about__light { opacity: 1; }
+html.ox-motion .ox-about__open.is-painted .ox-about__cue { opacity: 1; transform: translate(-50%, 0); transition-delay: 1s; }

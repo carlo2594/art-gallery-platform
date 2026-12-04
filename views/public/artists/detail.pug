@@ -22,7 +22,7 @@ block content
     - const followersCount = typeof artist.followersCount === 'number' ? artist.followersCount : 0
     - const heroTechniques = (stats && stats.techniques ? stats.techniques : []).map(function (t) { t = String(t || '').trim(); return t ? t.charAt(0).toUpperCase() + t.slice(1).toLowerCase() : ''; }).filter(Boolean).slice(0, 4)
     - const longBio = artist.bio && artist.bio.length > 260
-    section.ox-artist-hero(class=heroArt ? '' : 'ox-artist-hero--solo')
+    section.ox-artist-hero(class=heroArt ? '' : 'ox-artist-hero--solo' data-ox-paint)
       .ox-artist-hero__inner
         .ox-artist-hero__text
           p.ox-artist-hero__eyebrow
@@ -78,8 +78,9 @@ block content
             - const workTag = featured ? 'a' : 'span'
             #{workTag}.ox-piece__frame.ox-artist-hero__frame(href=featured ? featured.href : undefined)
               span.ox-piece__mat
-                span.ox-artist-hero__canvas
+                span.ox-artist-hero__canvas(data-ox-paint-box)
                   img.ox-artist-hero__img(
+                    data-ox-paint-img
                     src=heroArt.media.src
                     srcset=heroArt.media.srcset
                     sizes=heroArt.media.sizes
@@ -173,4 +174,4 @@ block content
 
 
 block scriptsExtra
-  script(src='/js/ox-artist-paint.js?v=' + assetVersion)
+  script(src='/js/ox-paint.js?v=' + assetVersion)

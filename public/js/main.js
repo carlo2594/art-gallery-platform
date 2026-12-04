@@ -2346,3 +2346,18 @@ __onReady(function () {
     }
   } catch (_) {}
 });
+
+// ==========================
+// "Leer más" for clamped texts (artist hero bio)
+// ==========================
+(function readMore(){
+  if (typeof document === 'undefined') return;
+  document.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest && e.target.closest('.ox-artist-hero__more');
+    if (!btn) return;
+    var target = document.getElementById(btn.getAttribute('aria-controls'));
+    var open = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (target) target.classList.toggle('is-clamped', !open);
+  });
+})();
