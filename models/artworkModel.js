@@ -8,7 +8,13 @@ const norm = (s) =>
     .toLowerCase()
     .trim();
 
-const STATUS = ["draft", "submitted", "approved", "rejected", "trashed"];
+// Estados de la obra (modelo sin revisión previa):
+// - unpublished: solo la ve el artista (borrador)
+// - published:   visible en el perfil del artista y en la sección Obras
+// - trashed:     en papelera (soft delete)
+// La curaduría ("Selección Ox") y la moderación van en campos aparte.
+const STATUS = ["unpublished", "published", "trashed"];
+const CURATION_REQUEST_STATUS = ["pending", "declined"];
 const AVAILABILITY = [
   "for_sale",
   "reserved",
@@ -62,7 +68,7 @@ const artworkSchema = new mongoose.Schema(
     imageUrl: {
       type: String,
       required: function () {
-        return this.status !== "draft";
+        return this.status === "published";
       },
     }, // URL pública
     imagePublicId: { type: String }, // ID de Cloudinary
@@ -70,7 +76,9 @@ const artworkSchema = new mongoose.Schema(
     imageHeight_px: { type: Number }, // opcional
 
     // (3) Galería de imágenes adicional
-    images: [{ type: String }], // Opcional: URLs adicionales
+    // Incluye la imagen principal en la posición 0.
+    // El máximo por obra depende del plan (config/plans.js → maxImagesPerArtwork).
+    images: [{ type: String }],
 
     size: { type: String }, // texto derivado de width_cm/height_cm
     technique: { type: String },
@@ -78,7 +86,7 @@ const artworkSchema = new mongoose.Schema(
     width_cm: {
       type: Number,
       required: function () {
-        return this.status !== "draft";
+        return this.status === "published";
       },
       min: 0.01,
       set: roundDimension,
@@ -86,7 +94,7 @@ const artworkSchema = new mongoose.Schema(
     height_cm: {
       type: Number,
       required: function () {
-        return this.status !== "draft";
+        return this.status === "published";
       },
       min: 0.01,
       set: roundDimension,
@@ -119,6 +127,7 @@ const artworkSchema = new mongoose.Schema(
     },
 
     // Campos normalizados para búsquedas/indexación
+    title_norm: { type: String },
     type_norm: { type: String, index: true },
     technique_norm: { type: String, index: true },
 
@@ -129,22 +138,38 @@ const artworkSchema = new mongoose.Schema(
     // Fecha de creación en inglés (formato largo)
     createdAt_en: { type: String },
 
-    /* ------ Workflow ----- */
-    status: { type: String, enum: STATUS, default: "draft", index: true },
+    /* ------ Publicación ------ */
+    status: { type: String, enum: STATUS, default: "unpublished", index: true },
+    publishedAt: { type: Date },
 
-    review: {
-      reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    /* ------ Curaduría: "Selección Ox" ------ */
+    // true = la obra aparece en la portada / exposiciones curadas
+    curated: { type: Boolean, default: false, index: true },
+    curatedAt: { type: Date },
+    curatedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    // Postulación del artista a Selección Ox (si fue aceptada, se limpia y curated = true)
+    curationRequest: {
+      status: { type: String, enum: CURATION_REQUEST_STATUS },
+      requestedAt: { type: Date },
       reviewedAt: { type: Date },
-      rejectReason: {
+      reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+      note: {
         type: String,
         trim: true,
-        maxlength: [
-          100,
-          "La razón del rechazo no puede superar 100 caracteres.",
-        ],
+        maxlength: [300, "La nota no puede superar 300 caracteres."],
       },
-      comment: { type: String, trim: true },
     },
+
+    /* ------ Moderación ------ */
+    // Oculta por un admin: no se muestra aunque el artista la tenga publicada
+    hiddenByAdmin: { type: Boolean, default: false, index: true },
+    hiddenReason: {
+      type: String,
+      trim: true,
+      maxlength: [300, "La razón no puede superar 300 caracteres."],
+    },
+    hiddenAt: { type: Date },
+    hiddenBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
 
     /* ------ Soft-delete (papelera) ------ */
     deletedAt: { type: Date, default: null },
@@ -222,6 +247,17 @@ artworkSchema.index({
   createdAt: -1,
 });
 artworkSchema.index({ availability: 1, price_cents: 1 });
+// Selección Ox: portada y exposiciones curadas
+artworkSchema.index({
+  curated: 1,
+  status: 1,
+  hiddenByAdmin: 1,
+  deletedAt: 1,
+  createdAt: -1,
+});
+// Cola de postulaciones para el admin y conteo mensual por artista
+artworkSchema.index({ "curationRequest.status": 1, "curationRequest.requestedAt": 1 });
+artworkSchema.index({ artist: 1, "curationRequest.requestedAt": -1 });
 // Index para búsqueda por título normalizado (admin)
 artworkSchema.index({ title_norm: 1 });
 
@@ -256,38 +292,92 @@ artworkSchema.virtual("artistName").get(function () {
   return undefined;
 });
 
-/* ====== Métodos de Workflow ====== */
+/* ====== Métodos de Publicación (artista) ====== */
+// Los límites del plan se validan en el controlador/middleware antes de llamar estos métodos.
 
-// artist: draft â†’ submitted
-artworkSchema.methods.submit = function () {
-  // Permitir transicion a 'submitted' desde cualquier estado
-  this.status = "submitted";
+artworkSchema.methods.publish = function () {
+  if (this.status === "trashed") return this;
+  this.status = "published";
+  if (!this.publishedAt) this.publishedAt = new Date();
   return this.save();
 };
 
-// admin: iniciar revisión (sin estado intermedio)
-artworkSchema.methods.startReview = function (adminId) {
-  if (this.status !== "submitted") return this;
-  this.review = { reviewedBy: adminId };
+artworkSchema.methods.unpublish = function () {
+  if (this.status === "trashed") return this;
+  this.status = "unpublished";
+  // Una obra no publicada no puede estar en la vitrina curada
+  this.curated = false;
+  // Cancela una postulación pendiente, pero conserva requestedAt para que
+  // siga contando en el cupo mensual del plan.
+  if (this.curationRequest && this.curationRequest.status === "pending") {
+    this.curationRequest.status = undefined;
+  }
+  return this.save({ validateBeforeSave: false });
+};
+
+/* ====== Métodos de Curaduría: Selección Ox ====== */
+
+// artista: postular la obra (debe estar publicada).
+// El cupo mensual se cuenta por requestedAt (una por obra); el controlador debe
+// impedir volver a postular una obra que ya se postuló en el mes en curso.
+artworkSchema.methods.requestCuration = function () {
+  if (this.curated) return this;
+  if (this.curationRequest && this.curationRequest.status === "pending") return this;
+  this.curationRequest = { status: "pending", requestedAt: new Date() };
   return this.save();
 };
 
-// admin: aprobar (desde submitted)
-artworkSchema.methods.approve = function (adminId) {
-  this.status = "approved";
-  this.review = { reviewedBy: adminId, reviewedAt: new Date() };
+// admin: aceptar (desde una postulación o directo)
+artworkSchema.methods.curate = function (adminId) {
+  this.curated = true;
+  this.curatedAt = new Date();
+  this.curatedBy = adminId;
+  if (this.curationRequest && this.curationRequest.requestedAt) {
+    this.curationRequest.status = undefined;
+    this.curationRequest.reviewedAt = new Date();
+    this.curationRequest.reviewedBy = adminId;
+  }
   return this.save();
 };
 
-// admin: rechazar (desde submitted)
-artworkSchema.methods.reject = function (adminId, reason = "") {
-  this.status = "rejected";
-  this.review = {
-    reviewedBy: adminId,
+// admin: rechazar postulación
+artworkSchema.methods.declineCuration = function (adminId, note = "") {
+  const prev = this.curationRequest || {};
+  this.curationRequest = {
+    requestedAt: prev.requestedAt,
+    status: "declined",
     reviewedAt: new Date(),
-    rejectReason: reason,
+    reviewedBy: adminId,
+    note,
   };
   return this.save();
+};
+
+// admin: sacar de Selección Ox
+artworkSchema.methods.uncurate = function () {
+  this.curated = false;
+  this.curatedAt = undefined;
+  this.curatedBy = undefined;
+  return this.save();
+};
+
+/* ====== Métodos de Moderación (admin) ====== */
+
+artworkSchema.methods.hide = function (adminId, reason = "") {
+  this.hiddenByAdmin = true;
+  this.hiddenReason = reason;
+  this.hiddenAt = new Date();
+  this.hiddenBy = adminId;
+  this.curated = false;
+  return this.save({ validateBeforeSave: false });
+};
+
+artworkSchema.methods.unhide = function () {
+  this.hiddenByAdmin = false;
+  this.hiddenReason = undefined;
+  this.hiddenAt = undefined;
+  this.hiddenBy = undefined;
+  return this.save({ validateBeforeSave: false });
 };
 
 /* ====== Métodos de Trash ====== */
@@ -298,24 +388,18 @@ artworkSchema.methods.moveToTrash = function (userId) {
   this.deletedAt = new Date();
   this.deletedBy = userId;
   this.status = "trashed";
+  this.curated = false;
   // Evitar validaciones de campos requeridos (imagen, dimensiones, precio) al mandar a papelera
   return this.save({ validateBeforeSave: false });
 };
 
-// restaurar desde papelera
+// restaurar desde papelera (vuelve como no publicada)
 artworkSchema.methods.restore = function () {
   if (!this.deletedAt) return this;
   this.deletedAt = undefined;
   this.deletedBy = undefined;
-  this.status = "draft"; // o el estado previo si lo guardas aparte
-  return this.save();
-};
-
-// forzar draft (excepto si está en papelera)
-artworkSchema.methods.setDraft = function () {
-  if (this.status === "trashed") return this;
-  this.status = "draft";
-  return this.save();
+  this.status = "unpublished";
+  return this.save({ validateBeforeSave: false });
 };
 
 /* ====== Métodos de Disponibilidad ====== */
@@ -362,9 +446,40 @@ artworkSchema.methods.setOnLoan = function () {
 
 /* ====== Estáticos ====== */
 
-// Catálogo público: aprobados y no en papelera
-artworkSchema.statics.findApproved = function (filter = {}) {
-  return this.find({ status: "approved", deletedAt: null, ...filter });
+// Filtros reutilizables de visibilidad (usar estos en controladores/utils)
+const PUBLIC_FILTER = Object.freeze({
+  status: "published",
+  hiddenByAdmin: false,
+  deletedAt: null,
+});
+const CURATED_FILTER = Object.freeze({ ...PUBLIC_FILTER, curated: true });
+
+artworkSchema.statics.STATUS = STATUS;
+artworkSchema.statics.PUBLIC_FILTER = PUBLIC_FILTER;
+artworkSchema.statics.CURATED_FILTER = CURATED_FILTER;
+
+// Perfil del artista y sección Obras: publicadas, no ocultas, no en papelera
+artworkSchema.statics.findPublic = function (filter = {}) {
+  return this.find({ ...PUBLIC_FILTER, ...filter });
+};
+
+// Portada y exposiciones: solo Selección Ox
+artworkSchema.statics.findCurated = function (filter = {}) {
+  return this.find({ ...CURATED_FILTER, ...filter });
+};
+
+// Cuenta obras de un artista por estado (para validar límites del plan)
+artworkSchema.statics.countByArtistAndStatus = function (artistId, status) {
+  return this.countDocuments({ artist: artistId, status, deletedAt: null });
+};
+
+// Postulaciones a Selección Ox de un artista en el mes calendario actual
+artworkSchema.statics.countCurationRequestsThisMonth = function (artistId, now = new Date()) {
+  const start = new Date(now.getFullYear(), now.getMonth(), 1);
+  return this.countDocuments({
+    artist: artistId,
+    "curationRequest.requestedAt": { $gte: start },
+  });
 };
 
 // Buscar por rango de precio en USD (min/max en dólares)
@@ -421,7 +536,9 @@ artworkSchema.pre("save", async function (next) {
   if (typeof this.width_cm === "number" && typeof this.height_cm === "number") {
     this.size = `${this.height_cm} x ${this.width_cm} cm`;
   }
-  // Normalizar facetas\n  this.title_norm = norm(this.title);\n  this.type_norm = norm(this.type);
+  // Normalizar facetas
+  this.title_norm = norm(this.title);
+  this.type_norm = norm(this.type);
   this.technique_norm = norm(this.technique);
 
   // Asegurar entero y no-negativo para el precio
@@ -443,11 +560,13 @@ artworkSchema.pre("save", async function (next) {
 });
 
 /* ====== Hooks to resync exhibition participants ====== */
-// Mark if we should resync participants when status or deletedAt changes
+// Mark if we should resync participants when visibility changes
 artworkSchema.pre("save", function (next) {
   try {
     this._shouldResyncExhibitions = !!(
-      this.isModified("status") || this.isModified("deletedAt")
+      this.isModified("status") ||
+      this.isModified("deletedAt") ||
+      this.isModified("hiddenByAdmin")
     );
   } catch (_) {
     this._shouldResyncExhibitions = false;
@@ -473,11 +592,10 @@ artworkSchema.post("save", async function (doc, next) {
       );
       let artistIds = [];
       if (artIds.length) {
-        // Only artists from visible artworks (approved and not trashed)
+        // Only artists from visible artworks
         artistIds = await ArtworkModel.find({
           _id: { $in: artIds },
-          status: "approved",
-          deletedAt: null,
+          ...PUBLIC_FILTER,
         }).distinct("artist");
       }
       const artistSet = new Set(

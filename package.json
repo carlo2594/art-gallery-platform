@@ -11,7 +11,8 @@
     "db:seed": "node scripts/seedTestData.js",
     "db:reset": "npm run db:clean && npm run db:seed",
     "views:refresh": "node scripts/refreshArtworkViews.js",
-    "artworks:purge-trashed": "node scripts/purgeTrashedArtworks.js"
+    "artworks:purge-trashed": "node scripts/purgeTrashedArtworks.js",
+    "db:migrate-plans": "node scripts/migrateArtistPlans.js"
   },
   "keywords": [
     "galeria",
@@ -49,6 +50,7 @@
     "@routes": "routes",
     "@utils": "utils",
     "@middlewares": "middlewares",
-    "@services": "services"
+    "@services": "services",
+    "@config": "config"
   }
 }

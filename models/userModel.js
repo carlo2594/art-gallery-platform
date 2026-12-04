@@ -6,6 +6,12 @@ const {
   isModeratePassword,
   MODERATE_PASSWORD_MESSAGE
 } = require('@utils/passwordPolicy');
+const {
+  PLAN_IDS,
+  DEFAULT_PLAN,
+  getEffectivePlanId,
+  getPlanForUser
+} = require('@config/plans');
 
 const userSchema = new mongoose.Schema({
   name:     { type: String, required: true, trim: true, maxlength: 20 },
@@ -72,6 +78,20 @@ const userSchema = new mongoose.Schema({
     linkedin: { type: String, trim: true, maxlength: 80 },
     youtube: { type: String, trim: true, maxlength: 80 },
     tiktok: { type: String, trim: true, maxlength: 80 }
+  },
+  // Plan de artista (límites en config/plans.js)
+  plan: { type: String, enum: PLAN_IDS, default: DEFAULT_PLAN, index: true },
+  planStartedAt: { type: Date },
+  // null = sin vencimiento (Gratis, o Fundador asignado a mano sin fecha)
+  planExpiresAt: { type: Date, default: null, index: true },
+  // Datos del proveedor de pago (Fase 7); no se exponen en vistas
+  billing: {
+    type: new mongoose.Schema({
+      provider: { type: String, trim: true },        // 'tilopay' | 'onvo'
+      customerId: { type: String, trim: true },
+      subscriptionId: { type: String, trim: true }
+    }, { _id: false }),
+    select: false
   },
   // Métrica pública
   followersCount: { type: Number, default: 0 },
@@ -155,6 +175,26 @@ userSchema.pre('save', async function (next) {
 userSchema.methods.correctPassword = function (candidatePassword) {
   if (!this.password) return false;            // evita bcrypt error si el hash no está presente
   return bcrypt.compare(candidatePassword, this.password);
+};
+
+/* ---------- Plan de artista ---------- */
+// Plan vigente (si el pagado venció, devuelve 'free')
+userSchema.methods.getEffectivePlanId = function (now = new Date()) {
+  return getEffectivePlanId(this, now);
+};
+
+// Objeto de límites del plan vigente (ver config/plans.js)
+userSchema.methods.getPlanLimits = function (now = new Date()) {
+  return getPlanForUser(this, now);
+};
+
+// Asignar plan (admin a mano o webhook de pago). expiresAt null = sin vencimiento.
+userSchema.methods.setPlan = function (planId, expiresAt = null) {
+  if (!PLAN_IDS.includes(planId)) throw new Error(`Plan inválido: ${planId}`);
+  this.plan = planId;
+  this.planStartedAt = new Date();
+  this.planExpiresAt = planId === DEFAULT_PLAN ? null : expiresAt;
+  return this.save({ validateModifiedOnly: true });
 };
 
 // Recalcular contador de seguidores
