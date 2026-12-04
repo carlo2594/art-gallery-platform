@@ -20,7 +20,7 @@ const PLANS = {
     // Postulaciones a "Selección Ox" por mes calendario
     curationRequestsPerMonth: 1,
     // Mínimo de obras publicadas para aparecer en el buscador de artistas
-    minPublishedForDirectory: 3,
+    minPublishedForDirectory: 1,
     detailedStats: false,     // solo total de vistas
     customProfile: false,     // portada, bio larga, todas las redes, sitio web
     canApplyToExhibitions: false,
