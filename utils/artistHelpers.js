@@ -41,7 +41,7 @@ const findArtistByIdOrSlug = async (UserModel, artistId) => {
 const getRelatedArtworks = async (ArtworkModel, artistId, excludeId, limit = 6) => {
   return ArtworkModel.find({
     artist: artistId,
-    status: 'approved',
+    status: 'published', hiddenByAdmin: false,
     deletedAt: null,
     _id: { $ne: excludeId }
   })

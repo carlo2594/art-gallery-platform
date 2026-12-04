@@ -4,7 +4,7 @@ block content
   - var dateText = '';
   //- Filtrar obras aprobadas y no eliminadas
   - var approvedArtworks = Array.isArray(artworks) ? artworks.filter(function(a){
-  -   try { return a && a.status === 'approved' && !a.deletedAt; } catch(e) { return false; }
+  -   try { return a && a.status === 'published' && !a.hiddenByAdmin && !a.deletedAt; } catch(e) { return false; }
   - }) : [];
   //- Ids de artistas que tienen al menos una obra aprobada visible
   - var visibleArtistIds = Array.isArray(approvedArtworks) ? approvedArtworks.map(function(a){

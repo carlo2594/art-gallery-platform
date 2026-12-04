@@ -7,7 +7,7 @@ const { viewsCache } = require('./cache');
 const getAllTechniques = async (ArtworkModel) => {
   return viewsCache.getOrCompute('all-techniques', async () => {
     const techniquesAgg = await ArtworkModel.aggregate([
-      { $match: { status: 'approved', deletedAt: null } },
+      { $match: { status: 'published', hiddenByAdmin: false, deletedAt: null } },
       { $group: { _id: '$technique', technique: { $first: '$technique' } } },
       { $project: { _id: 0, technique: 1 } },
       { $sort: { technique: 1 } }
@@ -23,7 +23,7 @@ const getAllTechniques = async (ArtworkModel) => {
 const getGlobalPriceBounds = async (ArtworkModel) => {
   return viewsCache.getOrCompute('global-price-bounds', async () => {
     const boundsAgg = await ArtworkModel.aggregate([
-      { $match: { status: 'approved', deletedAt: null } },
+      { $match: { status: 'published', hiddenByAdmin: false, deletedAt: null } },
       { $group: { _id: null, minPriceCents: { $min: '$price_cents' }, maxPriceCents: { $max: '$price_cents' } } },
       { $project: { _id: 0, minPriceCents: 1, maxPriceCents: 1 } }
     ]).hint({ status: 1, deletedAt: 1, createdAt: -1 });
@@ -40,7 +40,7 @@ const getArtistTechniques = async (ArtworkModel, artistId) => {
   
   return viewsCache.getOrCompute(cacheKey, async () => {
     const techniquesAgg = await ArtworkModel.aggregate([
-      { $match: { artist: artistId, status: 'approved', deletedAt: null } },
+      { $match: { artist: artistId, status: 'published', hiddenByAdmin: false, deletedAt: null } },
       { $group: { _id: '$technique', technique: { $first: '$technique' } } },
       { $project: { _id: 0, technique: 1 } },
       { $sort: { technique: 1 } }
@@ -58,7 +58,7 @@ const getArtistPriceBounds = async (ArtworkModel, artistId) => {
   
   return viewsCache.getOrCompute(cacheKey, async () => {
     const boundsAgg = await ArtworkModel.aggregate([
-      { $match: { artist: artistId, status: 'approved', deletedAt: null } },
+      { $match: { artist: artistId, status: 'published', hiddenByAdmin: false, deletedAt: null } },
       { $group: { _id: null, minPriceCents: { $min: '$price_cents' }, maxPriceCents: { $max: '$price_cents' } } },
       { $project: { _id: 0, minPriceCents: 1, maxPriceCents: 1 } }
     ]).hint({ artist: 1, status: 1, deletedAt: 1, createdAt: -1 });

@@ -1,10 +1,13 @@
+const { PLANS } = require('@config/plans');
+const PAID_PLANS = Object.keys(PLANS).filter((id) => id !== 'free');
+
 /**
- * Utility para obtener artistas que tienen al menos una obra aprobada
+ * Utility para obtener artistas que tienen obras publicadas
  * Centraliza la lógica de aggregation para reutilización en múltiples controladores
  */
 
 /**
- * Construye el pipeline base para obtener artistas con obras aprobadas
+ * Construye el pipeline base para obtener artistas con obras publicadas
  * @param {string} search - Término de búsqueda (opcional)
  * @returns {Array} Pipeline de aggregation de MongoDB
  */
@@ -26,9 +29,9 @@ function buildArtistsWithArtworksPipeline(search = '') {
     });
   }
 
-  // Agregar el lookup y filtro de obras aprobadas
+  // Agregar el lookup y filtro de obras publicadas
   pipeline.push(
-    // Lookup para contar obras aprobadas de cada artista
+    // Lookup para contar obras publicadas de cada artista
     {
       $lookup: {
         from: 'artworks',
@@ -37,7 +40,7 @@ function buildArtistsWithArtworksPipeline(search = '') {
           {
             $match: {
               $expr: { $eq: ['$artist', '$$artistId'] },
-              status: 'approved',
+              status: 'published', hiddenByAdmin: false,
               deletedAt: null
             }
           },
@@ -47,10 +50,18 @@ function buildArtistsWithArtworksPipeline(search = '') {
       }
     },
     
-    // Solo artistas con al menos 1 obra aprobada
+    // Gratis: mínimo de obras publicadas para aparecer (config/plans.js).
+    // Pro/Fundador vigente: basta con 1 obra publicada.
     {
       $match: {
-        'artworkStats.0.approvedCount': { $gt: 0 }
+        'artworkStats.0.approvedCount': { $gt: 0 },
+        $or: [
+          { 'artworkStats.0.approvedCount': { $gte: PLANS.free.minPublishedForDirectory } },
+          {
+            plan: { $in: PAID_PLANS },
+            $or: [{ planExpiresAt: null }, { planExpiresAt: { $gt: new Date() } }]
+          }
+        ]
       }
     },
     
@@ -69,7 +80,7 @@ function buildArtistsWithArtworksPipeline(search = '') {
 }
 
 /**
- * Obtiene el conteo total de artistas con obras aprobadas
+ * Obtiene el conteo total de artistas con obras publicadas
  * @param {Object} UserModel - Modelo de usuario de Mongoose
  * @param {string} search - Término de búsqueda (opcional)
  * @returns {Promise<number>} Número total de artistas
@@ -83,7 +94,7 @@ async function countArtistsWithArtworks(UserModel, search = '') {
 }
 
 /**
- * Obtiene artistas con obras aprobadas con paginación y ordenamiento
+ * Obtiene artistas con obras publicadas con paginación y ordenamiento
  * @param {Object} UserModel - Modelo de usuario de Mongoose
  * @param {string} search - Término de búsqueda (opcional)
  * @param {Object} sort - Objeto de ordenamiento de MongoDB
@@ -108,7 +119,7 @@ async function getArtistsWithArtworks(UserModel, search = '', sort = { name: 1 }
 
 /**
  * Etapas que agregan a cada artista (ya paginado):
- * - previewArtworks: hasta 3 obras aprobadas recientes (título, slug, imagen)
+ * - previewArtworks: hasta 3 obras publicadas recientes (título, slug, imagen)
  * - exhibitionsCount: exposiciones publicadas que incluyen alguna de sus obras
  * Se agregan después de $limit para no recorrer artistas de otras páginas.
  * @returns {Array} Etapas de aggregation
@@ -120,7 +131,7 @@ function buildArtistShowcaseStages() {
         from: 'artworks',
         let: { artistId: '$_id' },
         pipeline: [
-          { $match: { $expr: { $eq: ['$artist', '$$artistId'] }, status: 'approved', deletedAt: null } },
+          { $match: { $expr: { $eq: ['$artist', '$$artistId'] }, status: 'published', hiddenByAdmin: false, deletedAt: null } },
           { $sort: { createdAt: -1 } },
           { $project: { _id: 1, title: 1, slug: 1, imageUrl: 1, exhibitions: 1 } }
         ],

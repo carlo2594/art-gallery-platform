@@ -1,155 +1,93 @@
 extends /layouts/public
 
 block content
+  - const fmtLimit = (n) => (n === null || n === undefined) ? 'Sin límite' : n
   section.py-5
     .container
       .row.justify-content-center
-        .col-lg-8
+        .col-lg-9
           h1.display-5.fw-bold.mb-3 Vender mi arte
           p.lead.text-muted.mb-4
-            | ¿Eres artista y quieres vender tus obras en Galería del Ox?
-            |  Comienza creando tu cuenta y comparte tu portfolio con nuestra comunidad.
-          if success
-            .alert.alert-success(role='alert') Tu solicitud fue enviada correctamente. Te contactaremos pronto.
+            | Crea tu perfil de artista en Galería del Ox y publica tus obras hoy mismo.
+            |  Sin solicitudes ni esperas.
           if error
             .alert.alert-danger(role='alert')= error
 
-          // Beneficios rápidos
-          .row.g-3.mb-4
-            .col-12.col-md-6
-              .p-3.bg-white.rounded-3.shadow-sm
-                i.fas.fa-palette.me-2.text-primary
-                span Exhibe y vende tus obras
-            .col-12.col-md-6
-              .p-3.bg-white.rounded-3.shadow-sm
-                i.fas.fa-user-group.me-2.text-primary
-                span Llega a coleccionistas reales
-            .col-12.col-md-6
-              .p-3.bg-white.rounded-3.shadow-sm
-                i.fas.fa-shield-halved.me-2.text-primary
-                span Curaduría y revisión de calidad
-            .col-12.col-md-6
-              .p-3.bg-white.rounded-3.shadow-sm
-                i.fas.fa-money-bill-wave.me-2.text-primary
-                span Gestión de reservas y ventas
+          //- Cómo funciona
+          .row.g-3.mb-5
+            .col-12.col-md-4
+              .p-3.bg-white.rounded-3.shadow-sm.h-100
+                .fw-bold.mb-1
+                  i.fas.fa-user-plus.me-2.text-primary
+                  | 1. Activa tu perfil
+                p.small.text-muted.mb-0 Es inmediato y gratis.
+            .col-12.col-md-4
+              .p-3.bg-white.rounded-3.shadow-sm.h-100
+                .fw-bold.mb-1
+                  i.fas.fa-palette.me-2.text-primary
+                  | 2. Publica tus obras
+                p.small.text-muted.mb-0 Tú decides qué se ve en tu perfil y cuándo.
+            .col-12.col-md-4
+              .p-3.bg-white.rounded-3.shadow-sm.h-100
+                .fw-bold.mb-1
+                  i.fas.fa-star.me-2.text-primary
+                  | 3. Postula a Selección Ox
+                p.small.text-muted.mb-0 Nuestro equipo elige las obras que aparecen en la portada y las exposiciones.
 
-          // CTAs según estado de sesión
-          //- currentUserIsArtist viene del layout (layouts/public.pug)
+          //- Planes
+          h2.h4.fw-bold.mb-3 Planes
+          .table-responsive.mb-2
+            table.table.align-middle.bg-white.shadow-sm.rounded-3
+              thead
+                tr
+                  th(scope='col')
+                  th(scope='col') Gratis
+                  th(scope='col') Pro
+              tbody
+                tr
+                  th(scope='row') Obras publicadas
+                  td= fmtLimit(plans.free.maxPublished)
+                  td= fmtLimit(plans.pro.maxPublished)
+                tr
+                  th(scope='row') Obras sin publicar
+                  td= fmtLimit(plans.free.maxUnpublished)
+                  td= fmtLimit(plans.pro.maxUnpublished)
+                tr
+                  th(scope='row') Fotos por obra
+                  td= fmtLimit(plans.free.maxImagesPerArtwork)
+                  td= fmtLimit(plans.pro.maxImagesPerArtwork)
+                tr
+                  th(scope='row') Postulaciones a Selección Ox por mes
+                  td= fmtLimit(plans.free.curationRequestsPerMonth)
+                  td= fmtLimit(plans.pro.curationRequestsPerMonth)
+                tr
+                  th(scope='row') Estadísticas detalladas
+                  td
+                    i.fas.fa-xmark.text-muted(aria-label='No')
+                  td
+                    i.fas.fa-check.text-success(aria-label='Sí')
+                tr
+                  th(scope='row') Perfil personalizado
+                  td
+                    i.fas.fa-xmark.text-muted(aria-label='No')
+                  td
+                    i.fas.fa-check.text-success(aria-label='Sí')
+          p.small.text-muted.mb-4
+            | Las consultas de compra siempre llegan directo a ti, en cualquier plan.
+            |  El plan Pro estará disponible pronto; los primeros artistas reciben el plan Fundador con los beneficios de Pro.
+
+          //- CTA según sesión
           if !currentUser
-            a.btn.btn-primary.btn-lg.rounded-pill.fw-bold.mb-3(href='/signup?intent=artist' aria-label='Crear cuenta de artista')
+            a.btn.btn-primary.btn-lg.rounded-pill.fw-bold.mb-3(href='/signup' aria-label='Crear cuenta')
               i.fas.fa-user-plus.me-2
-              | Crear cuenta de artista
+              | Crear cuenta
             p.small.text-muted
-              | ¿Ya tienes cuenta? Inicia sesión y completa tu solicitud.
-          else if currentUserIsArtist
-            .alert.alert-success(role='status')
-              i.fas.fa-circle-check.me-2
-              | Ya eres artista en la galería. ¡Bienvenido!
-            a.btn.btn-outline-primary.rounded-pill.fw-bold(href='/artworks' aria-label='Explorar obras')
-              i.fas.fa-images.me-2
-              | Explorar obras
-          else if application
-            // Estado de solicitud existente
-            - var st = application && application.status
-            - var isRejected = (st === 'rejected')
-            - var percent = (st === 'pending') ? 33 : ((st === 'under_review') ? 66 : 100)
-            - var progressWidthClass = `progress-width-${percent}`
-            - var step3 = isRejected ? 'Rechazada' : 'Aprobada'
-            .card.mb-4
-              .card-body
-                h2.h5.fw-bold.mb-3 Estado de tu solicitud
-                p.mb-2
-                  | Estado actual:
-                  if st === 'pending'
-                    span.badge.text-bg-warning.ms-2 Recibida
-                  else if st === 'under_review'
-                    span.badge.text-bg-info.ms-2 En revisión
-                  else if st === 'approved'
-                    span.badge.text-bg-success.ms-2 Aprobada
-                  else if st === 'rejected'
-                    span.badge.text-bg-danger.ms-2 Rechazada
-                .progress.mb-3.artist-application-progress
-                  if isRejected
-                    .progress-bar.bg-danger(class=progressWidthClass role='progressbar', aria-valuenow=percent aria-valuemin='0' aria-valuemax='100')
-                  else
-                    .progress-bar.bg-success(class=progressWidthClass role='progressbar', aria-valuenow=percent aria-valuemin='0' aria-valuemax='100')
-                .d-flex.justify-content-between.text-center.mb-2
-                  .flex-fill
-                    if st === 'pending'
-                      i.fas.fa-hourglass-half.text-warning
-                      div.small.fw-bold Recibida
-                    else
-                      i.fas.fa-check.text-success
-                      div.small.text-success Recibida
-                  .flex-fill
-                    if st === 'under_review'
-                      i.fas.fa-magnifying-glass.text-info
-                      div.small.fw-bold En revisión
-                    else if st === 'approved' || st === 'rejected'
-                      i.fas.fa-check.text-success
-                      div.small.text-success En revisión
-                    else
-                      i.fas.fa-circle.text-muted
-                      div.small.text-muted En revisión
-                  .flex-fill
-                    if st === 'approved'
-                      i.fas.fa-circle-check.text-success
-                      div.small.fw-bold Aprobada
-                    else if st === 'rejected'
-                      i.fas.fa-circle-xmark.text-danger
-                      div.small.fw-bold Rechazada
-                    else
-                      i.fas.fa-circle.text-muted
-                      div.small.text-muted= step3
-                - var updated = application && application.updatedAt ? new Date(application.updatedAt) : null
-                if application && application.createdAt
-                  - var created = new Date(application.createdAt)
-                  p.small.text-muted.mb-0
-                    | Enviada: #{created.toLocaleString((typeof dateLocale !== 'undefined' ? dateLocale : 'es-ES'))}
-                if updated
-                  p.small.text-muted.mt-0
-                    | Última actualización: #{updated.toLocaleString((typeof dateLocale !== 'undefined' ? dateLocale : 'es-ES'))}
-                if isRejected
-                  if application && application.adminNotes
-                    .alert.alert-warning.mt-2
-                      strong Motivo del rechazo:
-                      div.mt-1.text-prewrap= application.adminNotes
-                  p.mt-2
-                    | Si tienes dudas, contáctanos para más información. 
-                    a(href='/contact') Contacto
+              | ¿Ya tienes cuenta?
+              |
+              a(href='/login') Inicia sesión
+              |  y activa tu perfil de artista.
           else
-            // Formulario de solicitud de artista
-            form#artistAppForm(action='/api/v1/artist-applications' method='POST' enctype='multipart/form-data')
-              //- Honeypot anti-spam
-              input.honeypot-field(type='text' name='company' tabindex='-1' autocomplete='off' aria-hidden='true')
-
-              .mb-3
-                label.form-label Redes sociales, páginas web y links de interés
-                // Lista dinámica de enlaces
-                .links-list
-                  .input-group.mb-2.links-item
-                    span.input-group-text
-                      i.fas.fa-link
-                    input.form-control(type='url' name='links' placeholder='https://tuweb.com o https://instagram.com/usuario' required)
-                    button.btn.btn-outline-secondary(type='button' data-action='remove-link' aria-label='Eliminar enlace' title='Eliminar' disabled)
-                      i.fas.fa-xmark
-                button.btn.btn-outline-primary.btn-sm(type='button' id='addLinkBtn')
-                  i.fas.fa-plus.me-1
-                  | Agregar enlace
-                .form-text Puedes añadir hasta 5 enlaces (redes sociales, páginas web, portafolios, links de interés).
-
-              .mb-3
-                label.form-label(for='resume') CV (PDF)
-                input#resume.form-control(type='file' name='resume' accept='.pdf,application/pdf' required)
-                .form-text Solo PDF. Máximo 10 MB.
-
-              .mb-3
-                label.form-label(for='statement') Sobre tu trabajo (opcional)
-                textarea#statement.form-control(name='statement' rows='5' maxlength='1500' placeholder='Cuéntanos brevemente sobre tu obra, técnica y experiencia (máx. 1500 caracteres).')
-
-              button.btn.btn-primary.rounded-pill.fw-bold(type='submit')
-                i.fas.fa-paper-plane.me-2
-                | Enviar solicitud
-
-          block scriptsExtra
-            // JS de lista dinámica movido a /js/main.js
+            form(action='/api/v1/users/me/become-artist' method='POST')
+              button.btn.btn-primary.btn-lg.rounded-pill.fw-bold(type='submit')
+                i.fas.fa-palette.me-2
+                | Activar mi perfil de artista

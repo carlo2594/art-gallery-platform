@@ -5,7 +5,7 @@ const Favorite = require('@models/favoriteModel');
 
 const router = express.Router();
 
-// Ruta pública: favoritos de un usuario (solo artworks con status 'approved')
+// Ruta pública: favoritos de un usuario (solo obras publicadas y visibles)
 router.get('/user/:userId', favoriteController.getFavoritesByUser);
 
 // Proteger todas las rutas siguientes con requireUser

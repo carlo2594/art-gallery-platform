@@ -1,74 +1,49 @@
 // services/emailTemplates.js
 const { renderEmailLayout } = require('./emailLayout');
 
-function artworkStatusSubject(status) {
-  if (status === 'under_review' || status === 'submitted') return 'Your artwork is under review';
-  if (status === 'approved') return 'Your artwork was approved!';
-  if (status === 'rejected') return 'Your artwork was rejected';
+// ------- Selección Ox (curaduría) y moderación -------
+// type: 'curated' | 'declined' | 'hidden'
+function curationSubject(type) {
+  if (type === 'curated') return 'Your artwork joined the Ox Selection!';
+  if (type === 'declined') return 'About your Ox Selection application';
+  if (type === 'hidden') return 'Your artwork was hidden from the gallery';
   return 'Update about your artwork';
 }
 
-function artworkStatusText({ status, artistName = '', artworkTitle = '', reason = '' }) {
-  if (status === 'under_review') {
-    return `Hi ${artistName || ''}, your artwork "${artworkTitle}" has entered the review process.\n\nWe will let you know as soon as it is approved or rejected.`;
+function curationLines({ type, artworkTitle = '', note = '' }) {
+  const lines = [];
+  if (type === 'curated') {
+    lines.push(`Congratulations! Your artwork "${artworkTitle}" was selected for the Ox Selection.`);
+    lines.push('It can now appear on the home page and in curated exhibitions.');
+  } else if (type === 'declined') {
+    lines.push(`Thank you for applying with "${artworkTitle}". This time it was not selected for the Ox Selection.`);
+    lines.push('Your artwork is still published on your profile.');
+  } else if (type === 'hidden') {
+    lines.push(`Your artwork "${artworkTitle}" was hidden from the gallery by our team.`);
+    lines.push('Reply to this email if you think this was a mistake.');
+  } else {
+    lines.push(`There is an update about your artwork "${artworkTitle}".`);
   }
-  if (status === 'approved') {
-    return `Congratulations ${artistName || ''}! Your artwork "${artworkTitle}" has been approved for exhibition.\n\nIt is now visible to collectors visiting the site.`;
-  }
-  if (status === 'rejected') {
-    return `Hi ${artistName || ''}, we are sorry to inform you that your artwork "${artworkTitle}" was rejected.\nReason: ${reason}`;
-  }
-  return `Hi ${artistName || ''}, there is an update about your artwork "${artworkTitle}".`;
+  if (note && String(note).trim()) lines.push(`Note from the gallery: ${String(note).trim()}`);
+  return lines;
 }
 
-function artworkStatusHtml({ status, artistName = '', artworkTitle = '', reason = '', artworkUrl = '' } = {}) {
-  const normalizedStatus = status === 'submitted' ? 'under_review' : status;
-  let previewText = 'Update about your artwork';
-  let title = 'Update about your artwork';
-  const bodyLines = [];
+function curationText({ type, artistName = '', artworkTitle = '', note = '', artworkUrl = '' } = {}) {
+  const lines = [`Hi ${artistName || ''},`, '', ...curationLines({ type, artworkTitle, note })];
+  if (artworkUrl) lines.push('', `View artwork: ${artworkUrl}`);
+  return lines.join('\n');
+}
 
-  if (normalizedStatus === 'under_review') {
-    previewText = 'Your artwork is under review.';
-    title = 'Your artwork is under review';
-    bodyLines.push(`Your artwork "${artworkTitle}" has started the review process.`);
-    bodyLines.push('We will notify you as soon as it is approved or rejected.');
-  } else if (normalizedStatus === 'approved') {
-    previewText = 'Your artwork was approved!';
-    title = 'Your artwork was approved!';
-    bodyLines.push(`Congratulations! Your artwork "${artworkTitle}" has been approved for exhibition.`);
-    bodyLines.push('It is now visible to collectors visiting the gallery.');
-  } else if (normalizedStatus === 'rejected') {
-    previewText = 'Your artwork was rejected.';
-    title = 'Your artwork was rejected';
-    bodyLines.push(`We are sorry to inform you that your artwork "${artworkTitle}" was rejected.`);
-    if (reason) bodyLines.push(`Reason: ${reason}`);
-  } else {
-    bodyLines.push(`There is an update about your artwork "${artworkTitle}".`);
-  }
-
+function curationHtml({ type, artistName = '', artworkTitle = '', note = '', artworkUrl = '' } = {}) {
+  const title = curationSubject(type);
   return renderEmailLayout({
-    previewText,
+    previewText: title,
     title,
     greeting: artistName || '',
-    bodyLines,
+    bodyLines: curationLines({ type, artworkTitle, note }),
     actionLabel: artworkUrl ? 'View artwork' : undefined,
     actionUrl: artworkUrl
   });
-}
-
-function adminSubmissionSubject() {
-  return 'New artwork submitted for review';
-}
-
-function adminSubmissionText({ art, artist }) {
-  const info = [
-    `Title: ${art.title}`,
-    `Description: ${art.description || '(no description)'}`,
-    `Artist: ${artist?.name} (${artist?.email})`,
-    `Artwork ID: ${art._id}`
-  ].join('\n');
-  const extra = `\n\nThis email was also sent to the other administrators.\nIf you do not see the artwork in the review queue, another admin may have already approved or rejected it.\nYou can check the approval history to confirm the final status of the artwork.`;
-  return `${info}${extra}`;
 }
 
 // ------- Purchase inquiry templates -------
@@ -116,11 +91,9 @@ function purchaseInquiryTextPlain({ artworkTitle = '', artistName = '', buyerNam
 }
 
 module.exports = {
-  artworkStatusSubject,
-  artworkStatusText,
-  artworkStatusHtml,
-  adminSubmissionSubject,
-  adminSubmissionText,
+  curationSubject,
+  curationText,
+  curationHtml,
   // Nuevos helpers para consulta de compra
   purchaseInquirySubject,
   purchaseInquiryTextHtml,

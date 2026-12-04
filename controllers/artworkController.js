@@ -20,17 +20,24 @@ const buildTransformedUrl = (secureUrl) => secureUrl;
 const getAspectPolicy = () => 'none';
 const buildAspectErrorPayload = () => ({ code: 'ASPECT_VALIDATION_DISABLED' });
 
-const ALLOWED_STATUS = ['draft', 'submitted', 'approved', 'rejected'];
-const MAX_REJECT_REASON_LENGTH = 100;
+// Estados que se pueden consultar (la papelera no se lista por estos endpoints)
+const QUERYABLE_STATUS = ['unpublished', 'published'];
+const MAX_NOTE_LENGTH = 300;
 
-
+const { curationSubject, curationText, curationHtml } = require('@services/emailTemplates');
 const {
-  artworkStatusSubject,
-  artworkStatusText,
-  artworkStatusHtml,
-  adminSubmissionSubject,
-  adminSubmissionText
-} = require('@services/emailTemplates');
+  bypassesLimits,
+  publishBlockers,
+  publishBlockersError,
+  checkCanPublish,
+  checkCanCreateUnpublished,
+  checkImagesCount,
+  checkCanRequestCuration,
+  planLimitResponse
+} = require('@utils/planLimits');
+
+// Normaliza texto para filtros (sin tildes, minúsculas)
+const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
 // =======================
 // HELPERS
@@ -60,140 +67,6 @@ function buildArtworkPublicUrl(req, art) {
 
 // moved to @utils/priceInput
 
-
-// =======================
-// PATCH /:id/start-review  submitted → (no-op, solo marca revisor)
-// =======================
-exports.startReview = catchAsync(async (req, res, next) => {
-  if (!isValidObjectId(req.params.id)) {
-    return next(new AppError('ID de obra inválido.', 400));
-  }
-  const art = await Artwork.findOne({ _id: req.params.id, deletedAt: null })
-    .populate({ path: 'artist', select: 'name +email' });
-  if (!art) return next(new AppError('Obra no encontrada.', 404));
-
-  // Mantener estado "submitted"; solo marca quién inicia revisión
-  art.review = { reviewedBy: req.user.id };
-  await art.save();
-  
-  // Notificar al artista que su obra fue tomada para revisión
-  if (art.artist && art.artist.email) {
-    const artworkUrl = buildArtworkPublicUrl(req, art);
-    await sendMail({
-      to: art.artist.email,
-      subject: artworkStatusSubject('under_review'),
-      text: artworkStatusText({ status: 'under_review', artistName: art.artist.name, artworkTitle: art.title }),
-      html: artworkStatusHtml({
-        status: 'under_review',
-        artistName: art.artist.name,
-        artworkTitle: art.title,
-        artworkUrl
-      })
-    });
-  }
-  
-  sendResponse(res, art, 'La revisión de la obra ha iniciado.');
-});
-
-// =======================
-// PATCH /:id/approve  under_review → approved (admin)
-// =======================
-exports.approveArtwork = catchAsync(async (req, res, next) => {
-  if (!isValidObjectId(req.params.id)) {
-    return next(new AppError('ID de obra inválido.', 400));
-  }
-  const art = await Artwork.findOne({ _id: req.params.id, deletedAt: null })
-    .populate({ path: 'artist', select: 'name +email' });
-  if (!art) return next(new AppError('Obra no encontrada.', 404));
-
-  if (art.status === 'approved') {
-    return res.status(400).json({ status: 'fail', message: 'La obra ya está aprobada.' });
-  }
-
-  // Validar que tenga campos mínimos antes de aprobar
-  const missing = [];
-  if (!art.imageUrl) missing.push('imageUrl');
-  if (!Number.isFinite(art.width_cm)) missing.push('width_cm');
-  if (!Number.isFinite(art.height_cm)) missing.push('height_cm');
-  if (missing.length) {
-    return res.status(400).json({
-      status: 'fail',
-      message: 'Faltan campos requeridos para aprobar la obra.',
-      missing
-    });
-  }
-
-  art.status = 'approved';
-  art.review = { reviewedBy: req.user.id, reviewedAt: new Date() };
-  await art.save();
-
-  // Notificar al artista que su obra fue aprobada
-  if (art.artist && art.artist.email) {
-    const artworkUrl = buildArtworkPublicUrl(req, art);
-    await sendMail({
-      to: art.artist.email,
-      subject: artworkStatusSubject('approved'),
-      text: artworkStatusText({ status: 'approved', artistName: art.artist.name, artworkTitle: art.title }),
-      html: artworkStatusHtml({
-        status: 'approved',
-        artistName: art.artist.name,
-        artworkTitle: art.title,
-        artworkUrl
-      })
-    });
-  }
-
-  sendResponse(res, art, 'La obra fue aprobada.');
-});
-
-// =======================
-// PATCH /:id/reject  under_review → rejected (admin)
-// =======================
-exports.rejectArtwork = catchAsync(async (req, res, next) => {
-  if (!isValidObjectId(req.params.id)) {
-    return next(new AppError('ID de obra inválido.', 400));
-  }
-  const art = await Artwork.findOne({ _id: req.params.id, deletedAt: null })
-    .populate({ path: 'artist', select: 'name +email' });
-  if (!art) return next(new AppError('Obra no encontrada.', 404));
-
-  if (art.status === 'rejected') {
-    return res.status(400).json({ status: 'fail', message: 'La obra ya está rechazada.' });
-  }
-
-  const reason = typeof req.body.reason === 'string' ? req.body.reason.trim() : '';
-  if (!reason) {
-    return next(new AppError('Debes especificar el motivo del rechazo.', 400));
-  }
-  if (reason.length > MAX_REJECT_REASON_LENGTH) {
-    return next(
-      new AppError(`El motivo del rechazo no puede superar ${MAX_REJECT_REASON_LENGTH} caracteres.`, 400)
-    );
-  }
-
-  art.status = 'rejected';
-  art.review = { reviewedBy: req.user.id, reviewedAt: new Date(), rejectReason: reason };
-  await art.save();
-
-  // Notificar al artista que su obra fue rechazada
-  if (art.artist && art.artist.email) {
-    const artworkUrl = buildArtworkPublicUrl(req, art);
-    await sendMail({
-      to: art.artist.email,
-      subject: artworkStatusSubject('rejected'),
-      text: artworkStatusText({ status: 'rejected', artistName: art.artist.name, artworkTitle: art.title, reason }),
-      html: artworkStatusHtml({
-        status: 'rejected',
-        artistName: art.artist.name,
-        artworkTitle: art.title,
-        reason,
-        artworkUrl
-      })
-    });
-  }
-
-  sendResponse(res, art, 'La obra fue rechazada.');
-});
 
 /* ------------------------------------------------------------------ */
 /*  Disponibilidad y Ventas                                           */
@@ -349,23 +222,30 @@ exports.getAllArtworks = catchAsync(async (req, res, next) => {
   let filter = { deletedAt: null };
 
   const statusParam = req.query.status;
+  const isAdmin = Boolean(req.user && hasRole(req.user, 'admin'));
   if (statusParam) {
-    if (!ALLOWED_STATUS.includes(statusParam))
+    if (!QUERYABLE_STATUS.includes(statusParam))
       return next(new AppError('El parámetro de estado es inválido.', 400));
 
     if (
-      statusParam !== 'approved' &&
-      (!req.user || (!hasRole(req.user, 'admin') && req.query.artist !== 'my'))
+      statusParam !== 'published' &&
+      (!req.user || (!isAdmin && req.query.artist !== 'my'))
     ) {
       return next(new AppError('No tienes autorización para ver este estado.', 403));
     }
 
     filter.status = statusParam;
   } else {
-    if (req.query.include !== 'all') filter.status = 'approved';
-    else if (!req.user || !hasRole(req.user, 'admin'))
+    if (req.query.include !== 'all') filter.status = 'published';
+    else if (!isAdmin)
       return next(new AppError('El parámetro include=all es solo para administradores.', 403));
   }
+
+  // El público nunca ve obras ocultas por un admin
+  if (!isAdmin && req.query.artist !== 'my') filter.hiddenByAdmin = false;
+
+  // Solo Selección Ox: ?curated=1
+  if (req.query.curated === '1' || req.query.curated === 'true') filter.curated = true;
 
   if (req.query.artist === 'my') {
     if (!req.user) return next(new AppError('Debes iniciar sesión.', 401));
@@ -406,11 +286,6 @@ exports.getArtwork = catchAsync(async (req, res, next) => {
   const art = await Artwork.findOne({ _id: req.params.id }).populate('artist exhibitions');
   if (!art) return next(new AppError('Obra no encontrada.', 404));
 
-  // Validar status
-  if (!ALLOWED_STATUS.includes(art.status)) {
-    return next(new AppError('Estado de la obra inválido.', 400));
-  }
-
   sendResponse(res, art, 'Detalle de la obra.');
 });
 
@@ -419,7 +294,8 @@ exports.getArtwork = catchAsync(async (req, res, next) => {
 /* ------------------------------------------------------------------ */
 
 exports.createArtwork = catchAsync(async (req, res, next) => {
-  req.body.status = 'draft'; // fuerza borrador
+  // Toda obra nueva empieza sin publicar; el artista la publica después
+  delete req.body.status;
   const draftOnly = (() => {
     try {
       const raw = String(req.body._draftOnly || req.body.mode || '').toLowerCase();
@@ -431,7 +307,7 @@ exports.createArtwork = catchAsync(async (req, res, next) => {
   // Permitimos amount (USD) o price_cents (entero)
   const allowed = [
     'title', 'description', 'type', 'width_cm', 'height_cm', 'technique',
-    'exhibitions', 'status', 'amount', 'price_cents', 'images', 'completedAt'
+    'exhibitions', 'amount', 'price_cents', 'images', 'completedAt'
   ];
   // Permitir que admin indique el artista destino
   if (req.user && hasRole(req.user, 'admin')) allowed.push('artist');
@@ -539,17 +415,7 @@ exports.createArtwork = catchAsync(async (req, res, next) => {
   } else {
     data.artist = req.user.id;
   }
-  // Límite de borradores por artista
-  try {
-    const MAX_DRAFTS = parseInt(process.env.MAX_DRAFTS_PER_ARTIST || '10', 10);
-    const draftsCount = await Artwork.countDocuments({ artist: data.artist, status: 'draft', deletedAt: null });
-    if (Number.isFinite(MAX_DRAFTS) && draftsCount >= MAX_DRAFTS) {
-      return res.status(429).json({
-        status: 'fail',
-        error: { code: 'MAX_DRAFTS_REACHED', message: `Has alcanzado el límite de ${MAX_DRAFTS} borradores. Elimina algún borrador o edita uno existente.` }
-      });
-    }
-  } catch (_) {}
+  data.status = 'unpublished';
   if (imageUrlToSave) data.imageUrl = imageUrlToSave;
   if (imagePublicId)  data.imagePublicId = imagePublicId;
   if (imageWidth_px)  data.imageWidth_px = imageWidth_px;
@@ -561,6 +427,18 @@ exports.createArtwork = catchAsync(async (req, res, next) => {
     data.images = arrayUnique([imageUrlToSave, ...req.body.images.filter(Boolean)]);
   } else if (imageUrlToSave) {
     data.images = [imageUrlToSave];
+  }
+
+  // Límites del plan (los admins no tienen límites)
+  if (!bypassesLimits(req.user)) {
+    const limitErr =
+      (await checkCanCreateUnpublished(Artwork, data.artist)) ||
+      (await checkImagesCount(data.artist, (data.images || []).length));
+    if (limitErr) {
+      // La imagen ya se subió: limpiarla para no dejar archivos huérfanos
+      try { if (imagePublicId) await deleteImage(imagePublicId); } catch (_) {}
+      return planLimitResponse(res, limitErr);
+    }
   }
 
   const artwork = await Artwork.create(data);
@@ -588,8 +466,8 @@ exports.updateArtwork = catchAsync(async (req, res, next) => {
 
   // El artista puede editar campos básicos; admin además exhibitions e images.
   const artistAllowed = ['title', 'description', 'type', 'width_cm', 'height_cm', 'technique', 'amount', 'price_cents', 'completedAt'];
-  // Admin también puede cambiar estado y motivo de rechazo
-  const adminAllowed  = [...artistAllowed, 'exhibitions', 'images', 'status', 'reason', 'rejectReason'];
+  // Admin también puede cambiar exposiciones, galería de imágenes y estado
+  const adminAllowed  = [...artistAllowed, 'exhibitions', 'images', 'status'];
   const allowedFields = hasRole(req.user, 'admin') ? adminAllowed : artistAllowed;
 
   // Limpiar flags/meta que puedan venir del formulario
@@ -604,10 +482,7 @@ exports.updateArtwork = catchAsync(async (req, res, next) => {
 
   const dataToUpdate = filterObject(req.body, ...allowedFields);
   const requestedStatus = Object.prototype.hasOwnProperty.call(dataToUpdate, 'status') ? String(dataToUpdate.status) : undefined;
-  const rejectionReason = (dataToUpdate.rejectReason ?? dataToUpdate.reason);
   if (Object.prototype.hasOwnProperty.call(dataToUpdate, 'status')) delete dataToUpdate.status;
-  if (Object.prototype.hasOwnProperty.call(dataToUpdate, 'rejectReason')) delete dataToUpdate.rejectReason;
-  if (Object.prototype.hasOwnProperty.call(dataToUpdate, 'reason')) delete dataToUpdate.reason;
   // Validar título si viene en actualización
   if (Object.prototype.hasOwnProperty.call(dataToUpdate, 'title')) {
     if (typeof dataToUpdate.title !== 'string' || dataToUpdate.title.trim() === '') {
@@ -697,110 +572,42 @@ exports.updateArtwork = catchAsync(async (req, res, next) => {
   // Asignar el resto de cambios primero (sin status)
   Object.assign(art, dataToUpdate);
 
-  // Si el admin solicitó cambio de estado, manejar transiciones
+  // Una obra publicada no puede quedarse sin un dato obligatorio al editarla
+  // (solo se revisan los campos que vienen en esta edición, para no bloquear obras antiguas)
+  if (art.status === 'published' && !requestedStatus) {
+    const { missing } = publishBlockers(art);
+    const removed = missing.filter((f) => Object.prototype.hasOwnProperty.call(dataToUpdate, f));
+    if (removed.length) {
+      return planLimitResponse(res, publishBlockersError(art));
+    }
+  }
+
+  // Si el admin solicitó cambio de estado, manejar transiciones (sin límites de plan)
   let alreadySaved = false;
   if (hasRole(req.user, 'admin') && requestedStatus) {
-    // Estados permitidos según el esquema (incluye 'trashed')
-    const allowedStatuses = (Artwork.schema && Artwork.schema.path('status') && Artwork.schema.path('status').enumValues) || ['draft','submitted','approved','rejected','trashed'];
-    if (!allowedStatuses.includes(requestedStatus)) {
+    if (!Artwork.STATUS.includes(requestedStatus)) {
       return next(new AppError('Estado solicitado inválido.', 400));
     }
 
-    // Manejar cada transición específicamente
     if (requestedStatus === 'trashed') {
       await art.moveToTrash(req.user._id);
       alreadySaved = true;
-    } else if (requestedStatus === 'draft') {
-      if (art.deletedAt) {
-        await art.restore();
-        alreadySaved = true;
-      } else {
-        art.status = 'draft';
-      }
-    } else if (requestedStatus === 'submitted') {
-      // Requiere los mismos campos mínimos que una obra no-borrador
-      const missing = [];
-      if (!art.imageUrl) missing.push('imageUrl');
-      if (!Number.isFinite(art.width_cm)) missing.push('width_cm');
-      if (!Number.isFinite(art.height_cm)) missing.push('height_cm');
-      if (missing.length) {
-        return res.status(400).json({
-          status: 'fail',
-          message: 'Completa los campos requeridos antes de enviar a revisión.',
-          missing
-        });
-      }
-      art.status = 'submitted';
-      // limpiar metadata de rechazo si hubiera
-      if (art.review) art.review.rejectReason = undefined;
-    } else if (requestedStatus === 'approved') {
-      // Validaciones mínimas para aprobación (misma lógica que approveArtwork)
-      const missing = [];
-      if (!art.imageUrl) missing.push('imageUrl');
-      if (!Number.isFinite(art.width_cm)) missing.push('width_cm');
-      if (!Number.isFinite(art.height_cm)) missing.push('height_cm');
-      if (missing.length) {
-        return res.status(400).json({
-          status: 'fail',
-          message: 'Faltan campos requeridos para aprobar la obra.',
-          missing
-        });
-      }
-      art.status = 'approved';
-      art.review = { reviewedBy: req.user.id, reviewedAt: new Date() };
-    } else if (requestedStatus === 'rejected') {
-      const reasonStr = (typeof rejectionReason === 'string') ? rejectionReason.trim() : '';
-      if (!reasonStr) {
-        return next(new AppError('Debes especificar el motivo del rechazo.', 400));
-      }
-      if (reasonStr.length > MAX_REJECT_REASON_LENGTH) {
-        return next(
-          new AppError(`El motivo del rechazo no puede superar ${MAX_REJECT_REASON_LENGTH} caracteres.`, 400)
-        );
-      }
-      art.status = 'rejected';
-      art.review = { reviewedBy: req.user.id, reviewedAt: new Date(), rejectReason: reasonStr };
+    } else if (requestedStatus === 'unpublished') {
+      if (art.deletedAt) await art.restore();
+      else await art.unpublish();
+      alreadySaved = true;
+    } else if (requestedStatus === 'published') {
+      const blockErr = publishBlockersError(art);
+      if (blockErr && blockErr.code === 'MISSING_FIELDS') return planLimitResponse(res, blockErr);
+      if (art.deletedAt) { art.deletedAt = undefined; art.deletedBy = undefined; }
+      await art.publish();
+      alreadySaved = true;
     }
   }
 
   // Guardar si no se guardó ya dentro de una transición especial
   if (!alreadySaved) {
     await art.save({ validateModifiedOnly: true });
-  }
-
-  // Notificaciones por email si el admin cambió a approved/rejected
-  if (hasRole(req.user, 'admin') && requestedStatus && art.artist) {
-    try {
-      const artworkUrl = buildArtworkPublicUrl(req, art);
-      if (requestedStatus === 'approved' && art.artist.email) {
-        await sendMail({
-          to: art.artist.email,
-          subject: artworkStatusSubject('approved'),
-          text: artworkStatusText({ status: 'approved', artistName: art.artist.name, artworkTitle: art.title }),
-          html: artworkStatusHtml({
-            status: 'approved',
-            artistName: art.artist.name,
-            artworkTitle: art.title,
-            artworkUrl
-          })
-        });
-      }
-      if (requestedStatus === 'rejected' && art.artist.email) {
-        const reason = art?.review?.rejectReason || '';
-        await sendMail({
-          to: art.artist.email,
-          subject: artworkStatusSubject('rejected'),
-          text: artworkStatusText({ status: 'rejected', artistName: art.artist.name, artworkTitle: art.title, reason }),
-          html: artworkStatusHtml({
-            status: 'rejected',
-            artistName: art.artist.name,
-            artworkTitle: art.title,
-            reason,
-            artworkUrl
-          })
-        });
-      }
-    } catch (_) {}
   }
 
   sendResponse(res, art, 'Obra actualizada correctamente.');
@@ -815,7 +622,7 @@ exports.moveToTrash = catchAsync(async (req, res, next) => {
   const artwork = await Artwork.findById(req.params.id);
   if (!artwork) return res.status(404).json({ message: 'Obra no encontrada.' });
 
-  if (checkAlreadyInStatus(res, artwork, 'trashed', 'La obra ya está en la papelera. Solo puedes restaurarla a borrador.')) return;
+  if (checkAlreadyInStatus(res, artwork, 'trashed', 'La obra ya está en la papelera.')) return;
 
   await artwork.moveToTrash(req.user._id);
 
@@ -829,111 +636,179 @@ exports.restoreArtwork = catchAsync(async (req, res, next) => {
   const art = await Artwork.findById(req.params.id);
   if (!art) return next(new AppError('Obra no encontrada.', 404));
 
-  if (checkAlreadyInStatus(res, art, 'draft', 'La obra ya está en estado borrador.')) return;
+  if (!art.deletedAt) return sendResponse(res, art, 'La obra no está en la papelera.');
+
+  if (!bypassesLimits(req.user)) {
+    const limitErr = await checkCanCreateUnpublished(Artwork, art.artist);
+    if (limitErr) return planLimitResponse(res, limitErr);
+  }
 
   await art.restore();
-  sendResponse(res, art, 'La obra fue restaurada y está en estado borrador.');
+  sendResponse(res, art, 'La obra fue restaurada y quedó sin publicar.');
 });
 
 /* ------------------------------------------------------------------ */
-/*  Flujo de aprobación                                               */
+/*  Publicación (artista dueño o admin)                               */
 /* ------------------------------------------------------------------ */
 
-/** PATCH /:id/submit  draft → submitted */
-exports.submitArtwork = catchAsync(async (req, res, next) => {
-  if (!isValidObjectId(req.params.id)) {
-    return next(new AppError('ID de obra inválido.', 400));
-  }
-  // Busca la obra y el artista
-  const art = await Artwork.findOne({ _id: req.params.id, deletedAt: null })
+async function findActiveArtwork(id) {
+  if (!isValidObjectId(id)) return null;
+  return Artwork.findOne({ _id: id, deletedAt: null })
     .populate({ path: 'artist', select: 'name +email' });
+}
+
+function artistIdOf(art) {
+  return (art.artist && art.artist._id) || art.artist;
+}
+
+/** PATCH /:id/publish  unpublished → published */
+exports.publishArtwork = catchAsync(async (req, res, next) => {
+  const art = await findActiveArtwork(req.params.id);
+  if (!art) return next(new AppError('Obra no encontrada.', 404));
+  if (art.status === 'published') return sendResponse(res, art, 'La obra ya está publicada.');
+
+  const blockErr = publishBlockersError(art);
+  if (blockErr) return planLimitResponse(res, blockErr);
+
+  if (!bypassesLimits(req.user)) {
+    const limitErr = await checkCanPublish(Artwork, artistIdOf(art), art._id);
+    if (limitErr) return planLimitResponse(res, limitErr);
+  }
+
+  await art.publish();
+  sendResponse(res, art, 'La obra fue publicada.');
+});
+
+/** PATCH /:id/unpublish  published → unpublished */
+exports.unpublishArtwork = catchAsync(async (req, res, next) => {
+  const art = await findActiveArtwork(req.params.id);
+  if (!art) return next(new AppError('Obra no encontrada.', 404));
+  if (art.status === 'unpublished') return sendResponse(res, art, 'La obra ya está sin publicar.');
+
+  await art.unpublish();
+  sendResponse(res, art, 'La obra ya no está publicada.');
+});
+
+/* ------------------------------------------------------------------ */
+/*  Selección Ox                                                      */
+/* ------------------------------------------------------------------ */
+
+async function notifyArtist(req, art, type, note = '') {
+  if (!art.artist || !art.artist.email) return;
+  try {
+    const artworkUrl = buildArtworkPublicUrl(req, art);
+    const payload = { type, artistName: art.artist.name, artworkTitle: art.title, note, artworkUrl };
+    await sendMail({
+      to: art.artist.email,
+      subject: curationSubject(type),
+      text: curationText(payload),
+      html: curationHtml(payload)
+    });
+  } catch (err) {
+    try { console.error(`Error enviando email (${type}):`, err.message); } catch (_) {}
+  }
+}
+
+function readNote(req) {
+  const raw = req.body && (req.body.note ?? req.body.reason);
+  return typeof raw === 'string' ? raw.trim() : '';
+}
+
+/** PATCH /:id/curation-request  el artista postula su obra (dueño) */
+exports.requestCuration = catchAsync(async (req, res, next) => {
+  const art = await findActiveArtwork(req.params.id);
   if (!art) return next(new AppError('Obra no encontrada.', 404));
 
-  if (checkAlreadyInStatus(res, art, 'submitted', 'La obra ya fue enviada a revisión.')) return;
-
-  // Límite de obras enviadas por artista
-  try {
-    const MAX_SUBMITTED = parseInt(process.env.MAX_SUBMITTED_PER_ARTIST || '10', 10);
-    const submittedCount = await Artwork.countDocuments({ artist: art.artist._id || art.artist, status: 'submitted', deletedAt: null });
-    if (Number.isFinite(MAX_SUBMITTED) && submittedCount >= MAX_SUBMITTED) {
-      return res.status(429).json({
-        status: 'fail',
-        error: { code: 'MAX_SUBMITTED_REACHED', message: `Has alcanzado el límite de ${MAX_SUBMITTED} obras enviadas a aprobación. Espera a que se revisen o elimina alguna solicitud.` }
-      });
-    }
-  } catch (_) {}
-
-  // Validaciones mínimas antes de permitir envío a revisión
-  const missing = [];
-  if (!art.imageUrl) missing.push('imageUrl');
-  if (!Number.isFinite(art.width_cm)) missing.push('width_cm');
-  if (!Number.isFinite(art.height_cm)) missing.push('height_cm');
-  if (missing.length) {
-    return res.status(400).json({
-      status: 'fail',
-      message: 'Completa los campos requeridos antes de enviar a revisión.',
-      missing
-    });
+  if (art.status !== 'published' || art.hiddenByAdmin) {
+    return next(new AppError('Solo puedes postular obras publicadas.', 400));
+  }
+  if (art.curated) return sendResponse(res, art, 'La obra ya forma parte de Selección Ox.');
+  if (art.curationRequest && art.curationRequest.status === 'pending') {
+    return sendResponse(res, art, 'La obra ya está postulada.');
   }
 
-  await art.submit();
-
-  // Notifica a todos los administradores
-  const User = require('@models/userModel');
-  const admins = await User.find({
-    active: true,
-    $or: [{ roles: 'admin' }, { role: 'admin' }]
-  }).select('name +email');
-
-  const artworkInfo = `
-Título: ${art.title}
-Descripción: ${art.description || '(sin descripción)'}
-Artista: ${art.artist.name} (${art.artist.email})
-ID de obra: ${art._id}
-`;
-
-  let extraInfo = '';
-  if (admins.length > 1) {
-    extraInfo = `
-
-This email was also sent to the other administrators.
-If you do not see the artwork in the review queue, another admin may have already approved or rejected it.
-You can check the approval history to confirm the final status of the artwork.`;
+  // Una misma obra se puede postular una vez por mes
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const lastRequest = art.curationRequest && art.curationRequest.requestedAt;
+  if (lastRequest && lastRequest >= monthStart) {
+    return next(new AppError('Ya postulaste esta obra este mes. Podrás volver a hacerlo el próximo mes.', 400));
   }
 
-  for (const admin of admins) {
-    const artworkUrl = buildArtworkPublicUrl(req, art);
-    const adminSubmissionHtml = renderEmailLayout({
-      previewText: `New artwork submitted by ${art.artist.name || 'an artist'}.`,
-      title: 'New artwork submitted for review',
-      greeting: admin.name || 'Admin',
-      bodyLines: [
-        `${art.artist.name} submitted the artwork "${art.title}" for review.`,
-        'Key details:'
-      ],
-      listItems: [
-        `Description: ${art.description || '(no description)'}`,
-        `Artist: ${art.artist.name} (${art.artist.email})`,
-        `Artwork ID: ${art._id}`
-      ],
-      actionLabel: artworkUrl ? 'View artwork' : undefined,
-      actionUrl: artworkUrl,
-      footerLines: extraInfo ? [extraInfo.trim()] : []
-    });
-
-    await sendMail({
-      to: admin.email,
-      subject: adminSubmissionSubject(),
-      text: adminSubmissionText({ art, artist: art.artist }),
-      html: adminSubmissionHtml
-    });
+  if (!bypassesLimits(req.user)) {
+    const limitErr = await checkCanRequestCuration(Artwork, artistIdOf(art), now);
+    if (limitErr) return planLimitResponse(res, limitErr);
   }
 
-  sendResponse(res, art, 'La obra fue enviada a revisión.');
+  await art.requestCuration();
+  sendResponse(res, art, 'Tu obra fue postulada a Selección Ox.');
 });
 
+/** PATCH /:id/curate  admin agrega la obra a Selección Ox */
+exports.curateArtwork = catchAsync(async (req, res, next) => {
+  const art = await findActiveArtwork(req.params.id);
+  if (!art) return next(new AppError('Obra no encontrada.', 404));
+  if (art.status !== 'published' || art.hiddenByAdmin) {
+    return next(new AppError('Solo se pueden seleccionar obras publicadas y visibles.', 400));
+  }
+  if (art.curated) return sendResponse(res, art, 'La obra ya forma parte de Selección Ox.');
 
-// Los métodos de revisión han sido eliminados porque el modelo ya no soporta review.
+  await art.curate(req.user._id || req.user.id);
+  await notifyArtist(req, art, 'curated', readNote(req));
+  sendResponse(res, art, 'La obra fue agregada a Selección Ox.');
+});
+
+/** PATCH /:id/curation-decline  admin rechaza la postulación */
+exports.declineCuration = catchAsync(async (req, res, next) => {
+  const art = await findActiveArtwork(req.params.id);
+  if (!art) return next(new AppError('Obra no encontrada.', 404));
+  if (!art.curationRequest || art.curationRequest.status !== 'pending') {
+    return next(new AppError('La obra no tiene una postulación pendiente.', 400));
+  }
+  const note = readNote(req);
+  if (note.length > MAX_NOTE_LENGTH) {
+    return next(new AppError(`La nota no puede superar ${MAX_NOTE_LENGTH} caracteres.`, 400));
+  }
+
+  await art.declineCuration(req.user._id || req.user.id, note);
+  await notifyArtist(req, art, 'declined', note);
+  sendResponse(res, art, 'La postulación fue rechazada.');
+});
+
+/** PATCH /:id/uncurate  admin saca la obra de Selección Ox */
+exports.uncurateArtwork = catchAsync(async (req, res, next) => {
+  const art = await findActiveArtwork(req.params.id);
+  if (!art) return next(new AppError('Obra no encontrada.', 404));
+  await art.uncurate();
+  sendResponse(res, art, 'La obra salió de Selección Ox.');
+});
+
+/* ------------------------------------------------------------------ */
+/*  Moderación (admin)                                                */
+/* ------------------------------------------------------------------ */
+
+/** PATCH /:id/hide  oculta la obra aunque esté publicada */
+exports.hideArtwork = catchAsync(async (req, res, next) => {
+  const art = await findActiveArtwork(req.params.id);
+  if (!art) return next(new AppError('Obra no encontrada.', 404));
+  const reason = readNote(req);
+  if (reason.length > MAX_NOTE_LENGTH) {
+    return next(new AppError(`La razón no puede superar ${MAX_NOTE_LENGTH} caracteres.`, 400));
+  }
+  if (art.hiddenByAdmin) return sendResponse(res, art, 'La obra ya está oculta.');
+
+  await art.hide(req.user._id || req.user.id, reason);
+  await notifyArtist(req, art, 'hidden', reason);
+  sendResponse(res, art, 'La obra fue ocultada.');
+});
+
+/** PATCH /:id/unhide */
+exports.unhideArtwork = catchAsync(async (req, res, next) => {
+  const art = await findActiveArtwork(req.params.id);
+  if (!art) return next(new AppError('Obra no encontrada.', 404));
+  await art.unhide();
+  sendResponse(res, art, 'La obra vuelve a ser visible.');
+});
 
 /* ------------------------------------------------------------------ */
 /*  Obtener obras por estado                                          */
@@ -941,7 +816,7 @@ You can check the approval history to confirm the final status of the artwork.`;
 
 exports.getArtworksByStatus = catchAsync(async (req, res, next) => {
   const { status } = req.params;
-  if (!ALLOWED_STATUS.includes(status)) {
+  if (!QUERYABLE_STATUS.includes(status)) {
     return next(new AppError('El estado solicitado es inválido.', 400));
   }
 
@@ -956,16 +831,15 @@ exports.getArtworksByStatus = catchAsync(async (req, res, next) => {
   sendResponse(res, artworks, `Obras con estado: ${status}.`);
 });
 
-exports.getApprovedArtwork = catchAsync(async (req, res, next) => {
+exports.getPublicArtwork = catchAsync(async (req, res, next) => {
   if (!isValidObjectId(req.params.id)) {
     return next(new AppError('ID de obra inválido.', 400));
   }
   const art = await Artwork.findOne({
     _id: req.params.id,
-    status: 'approved',
-    deletedAt: null
+    ...Artwork.PUBLIC_FILTER
   }).populate('artist exhibitions');
-  if (!art) return next(new AppError('Obra no encontrada o no aprobada.', 404));
+  if (!art) return next(new AppError('Obra no encontrada o no publicada.', 404));
 
-  sendResponse(res, art, 'Detalle de la obra aprobada.');
+  sendResponse(res, art, 'Detalle de la obra.');
 });

@@ -454,10 +454,6 @@ const PUBLIC_FILTER = Object.freeze({
 });
 const CURATED_FILTER = Object.freeze({ ...PUBLIC_FILTER, curated: true });
 
-artworkSchema.statics.STATUS = STATUS;
-artworkSchema.statics.PUBLIC_FILTER = PUBLIC_FILTER;
-artworkSchema.statics.CURATED_FILTER = CURATED_FILTER;
-
 // Perfil del artista y sección Obras: publicadas, no ocultas, no en papelera
 artworkSchema.statics.findPublic = function (filter = {}) {
   return this.find({ ...PUBLIC_FILTER, ...filter });
@@ -621,4 +617,10 @@ artworkSchema.post("save", async function (doc, next) {
   }
 });
 
-module.exports = mongoose.model("Artwork", artworkSchema);
+const Artwork = mongoose.model("Artwork", artworkSchema);
+// Constantes accesibles desde el modelo (Artwork.PUBLIC_FILTER, etc.)
+Artwork.STATUS = STATUS;
+Artwork.PUBLIC_FILTER = PUBLIC_FILTER;
+Artwork.CURATED_FILTER = CURATED_FILTER;
+
+module.exports = Artwork;

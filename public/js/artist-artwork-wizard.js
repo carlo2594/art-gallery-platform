@@ -738,7 +738,7 @@
       submitBtn.disabled = true;
       submitBtn.innerHTML =
         '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>' +
-        'Sending artwork...';
+        'Publicando obra...';
     }
     try {
       if (!currentArtworkId){
@@ -751,28 +751,28 @@
       const uploaded = await uploadImageIfNeeded();
       if (!uploaded) return;
 
-      const res = await fetch('/api/v1/artworks/' + encodeURIComponent(currentArtworkId) + '/submit', {
+      const res = await fetch('/api/v1/artworks/' + encodeURIComponent(currentArtworkId) + '/publish', {
         method: 'PATCH',
         credentials: 'same-origin',
         headers: { 'Accept': 'application/json' }
       });
       const data = await res.json();
       if (!res.ok){
-        const msg = (data && data.message) || (data && data.error && data.error.message) || 'No se pudo enviar la obra a revisión.';
+        const msg = (data && data.message) || (data && data.error && data.error.message) || 'No se pudo publicar la obra.';
         alertToast('danger', msg);
         return;
       }
-      alertToast('success', 'Obra enviada a revisión.');
+      alertToast('success', 'Obra publicada.');
       setTimeout(() => {
         window.location.href = '/artists/panel';
       }, 800);
     } catch(err){
-      alertToast('danger', err && err.message ? err.message : 'Error al enviar la obra.');
+      alertToast('danger', err && err.message ? err.message : 'Error al publicar la obra.');
     } finally {
       wizardSubmitBusy = false;
       if (submitBtn){
         submitBtn.disabled = false;
-        submitBtn.innerHTML = originalLabel || 'Enviar obra para revisión';
+        submitBtn.innerHTML = originalLabel || 'Publicar obra';
       }
     }
   }
@@ -857,9 +857,8 @@
     if (wizardSubmitBtn){
       wizardSubmitBtn.addEventListener('click', function(){
         const confirmed = window.confirm(
-          '¿Estás seguro de enviar la obra para revisión?\n\n' +
-          'Después de enviarla ya no podrás editar ni la información que subiste. ' +
-          'Si quieres hacer cambios más adelante, tendrás que eliminar esta solicitud y crear una nueva.'
+          '¿Quieres publicar esta obra en tu perfil?\n\n' +
+          'Podrás editarla o despublicarla cuando quieras desde tu panel.'
         );
         if (!confirmed) return;
         submitArtwork();

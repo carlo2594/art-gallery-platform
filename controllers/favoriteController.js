@@ -72,10 +72,10 @@ exports.getFavoritesByUser = catchAsync(async (req, res, next) => {
   const favorites = await Favorite.find({ user: userId })
     .populate({
       path: 'artwork',
-      match: { status: 'approved' }
+      match: { status: 'published', hiddenByAdmin: false, deletedAt: null }
     });
 
-  // Filtra los favoritos cuyo artwork fue populado (status approved)
+  // Filtra los favoritos cuyo artwork fue populado (publicada y visible)
   const filtered = favorites.filter(fav => fav.artwork);
 
   sendResponse(res, filtered, 'Favoritos públicos del usuario', 200, {

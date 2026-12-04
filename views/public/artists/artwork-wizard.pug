@@ -173,22 +173,22 @@ block content
                 .d-flex.justify-content-between.mt-4
                   button.btn.btn-outline-secondary(type='button', data-wizard-prev='3') Anterior
                   .d-flex.gap-2
-                    button#wizardSubmit.btn.btn-success(type='button', disabled) Enviar obra para revisión
+                    button#wizardSubmit.btn.btn-success(type='button', disabled) Publicar obra
 
     // Modal de confirmación de envío
     #artistSubmitConfirmModal.modal.fade(tabindex='-1' aria-labelledby='artistSubmitConfirmLabel' aria-hidden='true')
       .modal-dialog.modal-dialog-centered
         .modal-content
           .modal-header
-            h5#artistSubmitConfirmLabel.modal-title Confirmar envío
+            h5#artistSubmitConfirmLabel.modal-title Publicar obra
             button.btn-close(type='button', data-bs-dismiss='modal', aria-label='Cerrar')
           .modal-body
-            p.mb-2 ¿Quieres enviar esta obra para revisión?
-            p.text-muted.small.mb-0 Una vez enviada, no podrás editar la obra ni la información que subiste. Si necesitas hacer cambios después, tendrás que eliminar esta solicitud y crear una nueva.
+            p.mb-2 ¿Quieres publicar esta obra en tu perfil?
+            p.text-muted.small.mb-0 Podrás editarla o despublicarla cuando quieras desde tu panel.
           .modal-footer.d-flex.flex-column.flex-md-row.gap-2.justify-content-between
             button#artistSubmitKeepEditingBtn.btn.btn-outline-secondary(type='button', data-bs-dismiss='modal') Seguir editando
-            button#artistSubmitSaveDraftBtn.btn.btn-outline-secondary(type='button') Guardar en borrador
-            button#artistSubmitConfirmBtn.btn.btn-success(type='button') Enviar obra
+            button#artistSubmitSaveDraftBtn.btn.btn-outline-secondary(type='button') Guardar sin publicar
+            button#artistSubmitConfirmBtn.btn.btn-success(type='button') Publicar
 
 block scriptsExtra
   script(src='https://unpkg.com/cropperjs@1.6.1/dist/cropper.min.js')

@@ -3,7 +3,8 @@
 block content
   .container.py-5
     - const isAdmin = (typeof currentUserHasRole === 'function' && currentUser) ? currentUserHasRole('admin') : false
-    - const rejectReasonLimit = 100
+    - const STATUS_LABELS = { published: 'Publicada', unpublished: 'No publicada', trashed: 'Papelera' }
+    - const STATUS_BADGES = { published: 'text-bg-success', unpublished: 'text-bg-secondary', trashed: 'text-bg-dark' }
     h1.h3.mb-4.d-flex.justify-content-between.align-items-center
       span Obras
       if isAdmin
@@ -30,12 +31,15 @@ block content
       .col-sm-6.col-md-3
         select.form-select(name='status')
           option(value='') Estado: Todos
-          option(value='draft' selected=statusFilter === 'draft') Borrador
-          option(value='submitted' selected=statusFilter === 'submitted') Enviado
-          //- estado intermedio removido
-          option(value='approved' selected=statusFilter === 'approved') Aprobado
-          option(value='rejected' selected=statusFilter === 'rejected') Rechazado
+          option(value='published' selected=statusFilter === 'published') Publicada
+          option(value='unpublished' selected=statusFilter === 'unpublished') No publicada
           option(value='trashed' selected=statusFilter === 'trashed') Papelera
+      .col-sm-6.col-md-3
+        select.form-select(name='curation')
+          option(value='') Selección Ox: Todas
+          option(value='pending' selected=curationFilter === 'pending') Postulaciones pendientes
+          option(value='curated' selected=curationFilter === 'curated') En Selección Ox
+          option(value='hidden' selected=curationFilter === 'hidden') Ocultas por admin
       .col-sm-6.col-md-3
         select.form-select(name='sort')
           option(value='recent' selected=!sort || sort === 'recent') Recientes primero
@@ -45,7 +49,7 @@ block content
           option(value='price_desc' selected=sort === 'price_desc') Precio: mayor a menor
       .col-auto
         button.btn.btn-primary(type='submit') Buscar
-      if q || avail || sort || statusFilter
+      if q || avail || sort || statusFilter || curationFilter
         .col-auto
           a.btn.btn-outline-secondary(href='?') Limpiar
 
@@ -66,12 +70,20 @@ block content
               th Editar
           tbody
             each a in artworks
-              - const status = a.status || a.moderationStatus
+              - const status = a.status || 'unpublished'
               tr(id=`artRow-${a._id}`)
                 td.artwork-title-cell.text-break= a.title
                 td.text-break= (a.artist && a.artist.name) || '—'
                 td
-                  span.badge(class=status === 'approved' ? 'text-bg-success' : (status === 'submitted' ? 'text-bg-warning' : (status === 'rejected' ? 'text-bg-danger' : 'text-bg-secondary')))= status || 'draft'
+                  span.badge(class=STATUS_BADGES[status] || 'text-bg-secondary')= STATUS_LABELS[status] || status
+                  if a.curated
+                    span.badge.text-bg-warning.ms-1(title='Selección Ox')
+                      i.fas.fa-star(aria-hidden='true')
+                      |  Selección Ox
+                  else if a.curationRequest && a.curationRequest.status === 'pending'
+                    span.badge.text-bg-info.ms-1 Postulada
+                  if a.hiddenByAdmin
+                    span.badge.text-bg-dark.ms-1 Oculta
                 td
                   span.badge.text-capitalize(class=a.availability === 'for_sale' ? 'text-bg-success' : (a.availability === 'reserved' ? 'text-bg-warning' : (a.availability === 'sold' ? 'text-bg-secondary' : 'text-bg-info')))= a.availability || '—'
                 td= typeof a.price_cents === 'number' ? `$${(a.price_cents/100).toLocaleString('en-US')}` : '—'
@@ -87,7 +99,7 @@ block content
                   button.btn.btn-sm.btn-outline-secondary(type='button', data-bs-toggle='modal', data-bs-target=`#adminStatusArtwork-${a._id}`)
                     i.fas.fa-sliders.me-1
                     | Estado
-                  // Modal de estado
+                  //- Modal de publicación, Selección Ox y moderación
                   include ../modals/_artworkStatusModal.pug
                 // Columna Editar (modal por fila)
                 td
@@ -96,8 +108,6 @@ block content
                     | Editar
                   // Modal de edición de obra (extraído)
                   include ../modals/_artworkEditModal.pug
-                  // Modal de rechazo (motivo)
-                  include ../modals/_artworkRejectModal.pug
                   if isAdmin
                     button.btn.btn-sm.btn-outline-danger.ms-2(type='button', data-bs-toggle='modal', data-bs-target=`#confirmDeleteArtwork-${a._id}`)
                       i.fas.fa-trash-can.me-1

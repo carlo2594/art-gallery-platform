@@ -5,7 +5,6 @@ const Artwork = require('@models/artworkModel');
 const User = require('@models/userModel');
 const Exhibition = require('@models/exhibitionModel');
 const Favorite = require('@models/favoriteModel');
-const ArtistApplication = require('@models/artistApplicationModel');
 const { hasRole } = require('@utils/roleUtils');
 const { getSafeInternalPath } = require('@utils/http');
 const { consumeContactFormCookie } = require('@utils/contactForm');
@@ -90,13 +89,13 @@ exports.getSearchResults = catchAsync(async (req, res) => {
       .limit(perPage)
       .lean(),
     Artwork.aggregate([
-      { $match: { status: 'approved', deletedAt: null, availability: { $in: ['for_sale', 'reserved'] } } },
+      { $match: { status: 'published', hiddenByAdmin: false, deletedAt: null, availability: { $in: ['for_sale', 'reserved'] } } },
       { $group: { _id: '$technique', technique: { $first: '$technique' } } },
       { $project: { _id: 0, technique: 1 } },
       { $sort: { technique: 1 } }
     ]).hint({ status: 1, deletedAt: 1, technique: 1 }),
     Artwork.aggregate([
-      { $match: { status: 'approved', deletedAt: null, availability: { $in: ['for_sale', 'reserved'] } } },
+      { $match: { status: 'published', hiddenByAdmin: false, deletedAt: null, availability: { $in: ['for_sale', 'reserved'] } } },
       { $group: { _id: null, minPriceCents: { $min: '$price_cents' }, maxPriceCents: { $max: '$price_cents' } } },
       { $project: { _id: 0, minPriceCents: 1, maxPriceCents: 1 } }
     ]).hint({ status: 1, deletedAt: 1, createdAt: -1 })
@@ -274,7 +273,7 @@ exports.getHome = catchAsync(async (req, res) => {
     if (latestExhibition) {
       artworks = await Artwork.find({
         exhibitions: latestExhibition._id,
-        status: 'approved',
+        status: 'published', hiddenByAdmin: false,
         deletedAt: null
       })
         .select('title slug imageUrl imagePublicId imageWidth_px imageHeight_px technique width_cm height_cm artist availability price_cents')
@@ -311,8 +310,11 @@ exports.getHome = catchAsync(async (req, res) => {
 
   const artworksFromExhibition = Boolean(latestExhibition && artworks && artworks.length);
   if (!artworks || artworks.length === 0) {
-    const { getRecentArtworks } = require('@utils/artworkHelpers');
-    artworks = await getRecentArtworks(Artwork, 18);
+    // Sin exposición reciente: Selección Ox; si aún no hay obras curadas,
+    // las más recientes publicadas para que la portada nunca quede vacía.
+    const { getCuratedArtworks, getRecentArtworks } = require('@utils/artworkHelpers');
+    artworks = await getCuratedArtworks(Artwork, 18);
+    if (!artworks.length) artworks = await getRecentArtworks(Artwork, 18);
   }
 
   // Franja "Para ti" (solo con sesión). Si falla, la home se muestra igual.
@@ -392,13 +394,13 @@ exports.getActivity = catchAsync(async (req, res) => {
       .limit(50)
       .populate({
         path: 'artwork',
-        select: 'title slug imageUrl imagePublicId imageWidth_px imageHeight_px technique width_cm height_cm size completedAt views favoritesCount artist availability price_cents status deletedAt',
+        select: 'title slug imageUrl imagePublicId imageWidth_px imageHeight_px technique width_cm height_cm size completedAt views favoritesCount artist availability price_cents status hiddenByAdmin deletedAt',
         populate: { path: 'artist', select: 'name' }
       })
       .lean();
     likedArtworks = likes
       .map(l => l && l.artwork)
-      .filter(a => a && a.status === 'approved' && a.deletedAt == null);
+      .filter(a => a && a.status === 'published' && !a.hiddenByAdmin && a.deletedAt == null);
   } catch (_) {}
 
   // 3) Artistas seguidos
@@ -474,9 +476,9 @@ exports.getActivityWorks = catchAsync(async (req, res) => {
   if (tab === 'likes') {
     const likes = await Favorite.find({ user: uid })
       .sort({ createdAt: -1 })
-      .populate({ path: 'artwork', select: 'title slug imageUrl imagePublicId imageWidth_px imageHeight_px technique width_cm height_cm size completedAt views favoritesCount artist availability price_cents status deletedAt', populate: { path: 'artist', select: 'name' } })
+      .populate({ path: 'artwork', select: 'title slug imageUrl imagePublicId imageWidth_px imageHeight_px technique width_cm height_cm size completedAt views favoritesCount artist availability price_cents status hiddenByAdmin deletedAt', populate: { path: 'artist', select: 'name' } })
       .lean();
-    artworks = likes.map(l => l.artwork).filter(a => a && a.status === 'approved' && a.deletedAt == null);
+    artworks = likes.map(l => l.artwork).filter(a => a && a.status === 'published' && !a.hiddenByAdmin && a.deletedAt == null);
   } else {
     const views = await ArtworkView.find({ user: uid })
       .sort({ createdAt: -1 })
@@ -667,8 +669,8 @@ exports.getForgotPassword = (req, res) => {
 exports.getWelcome = catchAsync(async (req, res) => {
   const user = res.locals.currentUser; // ruta protegida con ensureLoggedInView
 
-  // Obras para elegir: aprobadas, con imagen y de artistas; mezcladas para variedad
-  let picks = await Artwork.find({ status: 'approved', deletedAt: null, imageUrl: { $exists: true, $ne: '' } })
+  // Obras para elegir: publicadas, con imagen y de artistas; mezcladas para variedad
+  let picks = await Artwork.find({ status: 'published', hiddenByAdmin: false, deletedAt: null, imageUrl: { $exists: true, $ne: '' } })
     .select('_id title slug imageUrl artist')
     .sort({ createdAt: -1 })
     .limit(24)
@@ -759,9 +761,9 @@ exports.getArtworks = catchAsync(async (req, res) => {
     if (ors.length) filter.$or = ors;
   }
 
-  // Base: aprobadas y no borradas (sin imponer disponibilidad por defecto)
+  // Base: publicadas, visibles y no borradas (sin imponer disponibilidad por defecto)
   const baseMatch = { 
-    status: 'approved', 
+    status: 'published', hiddenByAdmin: false, 
     deletedAt: null, 
     ...filter 
   };
@@ -798,8 +800,8 @@ exports.getArtworks = catchAsync(async (req, res) => {
 
   // 4) Consulta final: paginada
   const [totalArtworks, artworksRaw] = await Promise.all([
-    Artwork.countDocuments({ status: 'approved', deletedAt: null, ...filter }),
-    Artwork.findApproved(filter)
+    Artwork.countDocuments({ status: 'published', hiddenByAdmin: false, deletedAt: null, ...filter }),
+    Artwork.findPublic(filter)
       .select('title slug imageUrl imagePublicId imageWidth_px imageHeight_px technique width_cm height_cm size completedAt views favoritesCount artist availability price_cents')
       .sort(sort)
       .skip(skip)
@@ -946,10 +948,10 @@ exports.getArtistDetail = catchAsync(async (req, res, next) => {
 
   // --- FILTROS Y PAGINACIÓN PARA OBRAS DEL ARTISTA ---
   
-  // Filtro base: obras del artista aprobadas y no borradas
+  // Filtro base: obras del artista publicadas, visibles y no borradas
   const baseFilter = {
     artist: artist._id,
-    status: 'approved',
+    status: 'published', hiddenByAdmin: false,
     deletedAt: null
   };
 
@@ -1097,7 +1099,7 @@ exports.getExhibitionDetail = catchAsync(async (req, res, next) => {
     return res.redirect(301, `/exhibitions/${exhibition.slug}`);
   }
 
-  // Cargar obras asociadas, mostrando solo aprobadas y no eliminadas (paginadas)
+  // Cargar obras asociadas, mostrando solo publicadas, visibles y no eliminadas (paginadas)
   const { getPaginationParams } = require('@utils/pagination');
   const { page, perPage, skip } = getPaginationParams(req.query, 18, 60);
   let artworks = [];
@@ -1105,7 +1107,7 @@ exports.getExhibitionDetail = catchAsync(async (req, res, next) => {
   if (Array.isArray(exhibition.artworks) && exhibition.artworks.length) {
     const baseFilter = {
       _id: { $in: exhibition.artworks },
-      status: 'approved',
+      status: 'published', hiddenByAdmin: false,
       deletedAt: null
     };
     [totalArtworks, artworks] = await Promise.all([
@@ -1185,10 +1187,10 @@ exports.getMyArtistPanel = catchAsync(async (req, res, next) => {
   }
   const artist = artistDoc;
 
-  // Filtro base: obras del artista aprobadas y no borradas
+  // Filtro base: obras del artista publicadas, visibles y no borradas
   const baseFilter = {
     artist: artist._id,
-    status: 'approved',
+    status: 'published', hiddenByAdmin: false,
     deletedAt: null
   };
 
@@ -1319,33 +1321,18 @@ exports.getContact = (req, res) => {
   });
 };
 
-// Página informativa: Convertirse en artista / Vender mi arte
+// Página informativa: Vender mi arte (planes y activación inmediata)
 exports.getBecomeArtist = catchAsync(async (req, res) => {
   const currentUser = res.locals && res.locals.currentUser;
-  const success = !!req.query.success;
-  const error = req.query.error;
-
-  let application = null;
-  try {
-    if (currentUser && !hasRole(currentUser, 'artist')) {
-      const uid = currentUser.id || currentUser._id;
-      // Preferir solicitudes abiertas; si no hay, mostrar la más reciente
-      application = await ArtistApplication.findOne({
-        user: uid,
-        status: { $in: ['pending', 'under_review'] }
-      }).sort({ createdAt: -1 }).lean();
-      if (!application) {
-        application = await ArtistApplication.findOne({ user: uid }).sort({ createdAt: -1 }).lean();
-      }
-    }
-  } catch (_) {}
-
+  if (currentUser && hasRole(currentUser, 'artist')) {
+    return res.redirect(302, '/artists/panel');
+  }
+  const { PLANS } = require('@config/plans');
   return res.status(200).render('public/static/become-artist', {
     title: 'Vender mi arte · Galería del Ox',
     currentUser,
-    success,
-    error,
-    application
+    plans: { free: PLANS.free, pro: PLANS.pro },
+    error: req.query.error
   });
 });
 

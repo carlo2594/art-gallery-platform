@@ -21,9 +21,9 @@ const PAGES = {
     '/artworks?sort=popular', '/exhibitions?type=virtual'],
   collector: ['/', '/activity', '/activity/works', '/activity/artists', '/activity/exhibitions',
     '/edit-profile', '/become-artist', '/welcome', '/admin'],
-  artist: ['/artists/panel', '/artists/panel/artworks/new', '/edit-profile', '/become-artist'],
+  artist: ['/artists/panel', '/artists/panel/artworks/new', '/edit-profile'],
   admin: ['/admin', '/admin/artworks', '/admin/exhibitions', '/admin/users', '/admin/users?role=artist',
-    '/admin/collectors', '/admin/artist-applications'],
+    '/admin/collectors', '/admin/artworks?curation=pending'],
 };
 
 // Detail pages are discovered from links on these listing pages.

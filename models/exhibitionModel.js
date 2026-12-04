@@ -111,10 +111,11 @@ exhibitionSchema.pre("save", async function (next) {
     );
     let artistIds = [];
     if (ids.length) {
-      // Solo considerar obras visibles al p3blico: aprobadas y no en papelera
+      // Solo considerar obras visibles al p3blico: publicadas, visibles y no en papelera
       artistIds = await Artwork.find({
         _id: { $in: ids },
-        status: "approved",
+        status: "published",
+        hiddenByAdmin: false,
         deletedAt: null,
       }).distinct("artist");
     }

@@ -13,7 +13,7 @@ async function syncParticipantsFromArtworks(exhibitionDoc) {
     let artistIds = [];
     if (artIds.length) {
       // Solo artistas de obras aprobadas y no eliminadas (catálogo pAblico)
-      artistIds = await Artwork.find({ _id: { $in: artIds }, status: 'approved', deletedAt: null }).distinct('artist');
+      artistIds = await Artwork.find({ _id: { $in: artIds }, status: 'published', hiddenByAdmin: false, deletedAt: null }).distinct('artist');
     }
     const artistSet = new Set((artistIds || []).filter(Boolean).map(id => String(id)));
 

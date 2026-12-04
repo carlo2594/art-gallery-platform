@@ -1817,12 +1817,6 @@ body.loading .main-content { visibility: hidden; }
   width: 0%;
   transition: width 0.3s ease;
 }
-.artist-application-progress {
-  height: 10px;
-}
-.progress-width-33 { width: 33%; }
-.progress-width-66 { width: 66%; }
-.progress-width-100 { width: 100%; }
 
 /* Admin user cover cropper */
 .admin-users-cover-cropper-wrapper {
@@ -4207,3 +4201,10 @@ html.ox-motion .ox-about__open.is-in .ox-about__title-line--accent { transition-
 html.ox-motion .ox-about__open.is-in .ox-about__lede { transition-delay: 3.2s; }
 html.ox-motion .ox-about__open.is-painted .ox-about__light { opacity: 1; }
 html.ox-motion .ox-about__open.is-painted .ox-about__cue { opacity: 1; transform: translate(-50%, 0); transition-delay: 1s; }
+
+/* Panel de artista: miniatura en listas de obras */
+.artist-panel-thumb {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+}

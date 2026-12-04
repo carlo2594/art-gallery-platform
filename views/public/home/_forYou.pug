@@ -25,15 +25,11 @@ section.ox-fy#para-ti(aria-labelledby='oxFyTitle')
       if personal.admin || personal.artist
         .ox-fy__shortcuts
           if personal.admin
-            if personal.admin.pendingWorks
-              a.ox-fy__chip.is-alert(href='/admin/artworks?status=submitted')
-                strong= personal.admin.pendingWorks
-                |  obras por aprobar
-            if personal.admin.pendingApps
-              a.ox-fy__chip.is-alert(href='/admin/artist-applications')
-                strong= personal.admin.pendingApps
-                |  solicitudes de artista
-            if !personal.admin.pendingWorks && !personal.admin.pendingApps
+            if personal.admin.pendingCuration
+              a.ox-fy__chip.is-alert(href='/admin/artworks?curation=pending')
+                strong= personal.admin.pendingCuration
+                |  postulaciones a Selección Ox
+            else
               a.ox-fy__chip(href='/admin')
                 i.fas.fa-check(aria-hidden='true')
                 |  Panel de admin al día

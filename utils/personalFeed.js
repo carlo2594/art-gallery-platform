@@ -12,13 +12,12 @@ const Artwork = require('@models/artworkModel');
 const Favorite = require('@models/favoriteModel');
 const Follow = require('@models/followModel');
 const ArtworkView = require('@models/artworkViewModel');
-const ArtistApplication = require('@models/artistApplicationModel');
 const { hasRole } = require('@utils/roleUtils');
 
 const MIN_ITEMS = 3;
 const RAIL_SIZE = 8;
 const CARD_FIELDS = '_id title slug imageUrl imageWidth_px imageHeight_px artist availability price_cents technique createdAt';
-const PUBLIC = { status: 'approved', deletedAt: null };
+const PUBLIC = Artwork.PUBLIC_FILTER;
 
 function cardQuery(filter) {
   return Artwork.find({ ...PUBLIC, ...filter })
@@ -86,11 +85,11 @@ async function buildPersonalFeed(currentUser) {
   // Role shortcuts
   let admin = null;
   if (hasRole(currentUser, 'admin')) {
-    const [pendingWorks, pendingApps] = await Promise.all([
-      Artwork.countDocuments({ status: 'submitted', deletedAt: null }),
-      ArtistApplication.countDocuments({ status: { $in: ['pending', 'under_review'] } })
-    ]);
-    admin = { pendingWorks, pendingApps };
+    const pendingCuration = await Artwork.countDocuments({
+      'curationRequest.status': 'pending',
+      deletedAt: null
+    });
+    admin = { pendingCuration };
   }
 
   let artist = null;
@@ -102,7 +101,7 @@ async function buildPersonalFeed(currentUser) {
       ? await ArtworkView.countDocuments({ artwork: { $in: ids }, createdAt: { $gte: weekAgo } })
       : 0;
     artist = {
-      works: mine.filter((a) => a.status === 'approved').length,
+      works: mine.filter((a) => a.status === 'published').length,
       weekViews,
       favorites: mine.reduce((n, a) => n + (Number(a.favoritesCount) || 0), 0)
     };

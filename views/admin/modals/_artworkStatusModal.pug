@@ -1,47 +1,84 @@
-// Modal de cambio de estado de obra (usa variable local `a`)
+//- Modal de publicación, Selección Ox y moderación de una obra (usa variable local `a`)
+- const _st = a.status || 'unpublished'
+- const _cr = a.curationRequest || {}
 .modal.fade(id=`adminStatusArtwork-${a._id}` tabindex='-1' aria-labelledby=`adminStatusArtworkLabel-${a._id}` aria-hidden='true')
   .modal-dialog
     .modal-content
       .modal-header
-        h5.modal-title(id=`adminStatusArtworkLabel-${a._id}`) Cambiar estado — #{a.title}
-        button.btn-close(type='button' data-bs-dismiss='modal' aria-label='Close')
-      form.admin-status-artwork-form(data-artwork-id=a._id data-initial-status=(a.status || 'draft'))
-        .modal-body
-          .mb-2
-            small.text-muted Estado actual:
-            - const _st = a.status || 'draft'
-            div
-              span.badge(class=(_st === 'approved' ? 'text-bg-success' : (_st === 'submitted' ? 'text-bg-warning' : (_st === 'rejected' ? 'text-bg-danger' : 'text-bg-secondary'))))= _st
-          .mt-3
-            label.form-label Nuevo estado
-            .list-group
-              label.list-group-item
-                input.form-check-input.me-1(type='radio', name='status', value='draft', checked=_st==='draft')
-                | Borrador
-              label.list-group-item
-                input.form-check-input.me-1(type='radio', name='status', value='submitted', checked=_st==='submitted')
-                | Enviado
-              //- Estado "En revisión" removido del flujo
-              label.list-group-item
-                input.form-check-input.me-1(type='radio', name='status', value='approved', checked=_st==='approved')
-                | Aprobado
-              label.list-group-item
-                input.form-check-input.me-1(type='radio', name='status', value='rejected', checked=_st==='rejected')
-                | Rechazado
-          .mt-3
-            label.form-label(for=`rejectReason2-${a._id}`) Motivo del rechazo (solo si "Rechazado")
-            textarea.form-control(
-              id=`rejectReason2-${a._id}`
-              name='reason'
-              rows='3'
-              placeholder='Describe el motivo...'
-              maxlength=(rejectReasonLimit || 100)
-              data-reject-limit=(rejectReasonLimit || 100)
-              data-reject-counter=`rejectCounterStatus-${a._id}`
-            )
-            small.text-muted
-              span(id=`rejectCounterStatus-${a._id}`)= rejectReasonLimit || 100
-              |  caracteres disponibles. Si eliges "Rechazado", este texto se enviará al artista.
-        .modal-footer
-          button.btn.btn-secondary(type='button' data-bs-dismiss='modal') Cancelar
-          button.btn.btn-primary(type='submit') Guardar estado
+        h5.modal-title(id=`adminStatusArtworkLabel-${a._id}`) Estado — #{a.title}
+        button.btn-close(type='button' data-bs-dismiss='modal' aria-label='Cerrar')
+      .modal-body
+        //- Publicación
+        form.admin-status-artwork-form(data-artwork-id=a._id data-initial-status=_st)
+          h6.fw-bold Publicación
+          .list-group.mb-2
+            label.list-group-item
+              input.form-check-input.me-1(type='radio', name='status', value='published', checked=_st==='published')
+              | Publicada
+            label.list-group-item
+              input.form-check-input.me-1(type='radio', name='status', value='unpublished', checked=_st==='unpublished')
+              | No publicada
+            if _st === 'trashed'
+              label.list-group-item.text-muted
+                input.form-check-input.me-1(type='radio', name='status', value='trashed', checked)
+                | En papelera
+          p.small.text-muted Como admin puedes publicar aunque el artista haya llegado al límite de su plan.
+          button.btn.btn-primary.btn-sm(type='submit') Guardar publicación
+
+        hr
+
+        //- Selección Ox
+        h6.fw-bold Selección Ox
+        if a.curated
+          p.mb-2
+            span.badge.text-bg-success Forma parte de Selección Ox
+          button.btn.btn-outline-secondary.btn-sm(type='button' data-artwork-action='uncurate' data-artwork-id=a._id) Sacar de Selección Ox
+        else if _cr.status === 'pending'
+          p.mb-2
+            span.badge.text-bg-warning El artista postuló esta obra
+          label.form-label.small(for=`curationNote-${a._id}`) Nota para el artista (opcional)
+          textarea.form-control.mb-2(
+            id=`curationNote-${a._id}`
+            rows='2'
+            maxlength='300'
+            data-note-limit='300'
+            data-note-counter=`curationNoteCounter-${a._id}`
+          )
+          small.text-muted.d-block.mb-2
+            span(id=`curationNoteCounter-${a._id}`) 300
+            |  caracteres disponibles.
+          .d-flex.gap-2
+            button.btn.btn-success.btn-sm(type='button' data-artwork-action='curate' data-artwork-id=a._id data-note-from=`#curationNote-${a._id}`) Aceptar en Selección Ox
+            button.btn.btn-outline-danger.btn-sm(type='button' data-artwork-action='curation-decline' data-artwork-id=a._id data-note-from=`#curationNote-${a._id}`) Rechazar postulación
+        else
+          if _cr.status === 'declined'
+            p.small.text-muted.mb-2 Su última postulación fue rechazada.
+          button.btn.btn-outline-success.btn-sm(type='button' data-artwork-action='curate' data-artwork-id=a._id disabled=(_st !== 'published' || a.hiddenByAdmin)) Agregar a Selección Ox
+          if _st !== 'published'
+            p.small.text-muted.mt-1.mb-0 Solo se pueden seleccionar obras publicadas.
+
+        hr
+
+        //- Moderación
+        h6.fw-bold Moderación
+        if a.hiddenByAdmin
+          p.mb-2
+            span.badge.text-bg-dark Oculta por admin
+          if a.hiddenReason
+            p.small.text-muted Motivo: #{a.hiddenReason}
+          button.btn.btn-outline-secondary.btn-sm(type='button' data-artwork-action='unhide' data-artwork-id=a._id) Mostrar de nuevo
+        else
+          label.form-label.small(for=`hideReason-${a._id}`) Motivo (se envía al artista)
+          textarea.form-control.mb-2(
+            id=`hideReason-${a._id}`
+            rows='2'
+            maxlength='300'
+            data-note-limit='300'
+            data-note-counter=`hideReasonCounter-${a._id}`
+          )
+          small.text-muted.d-block.mb-2
+            span(id=`hideReasonCounter-${a._id}`) 300
+            |  caracteres disponibles.
+          button.btn.btn-outline-dark.btn-sm(type='button' data-artwork-action='hide' data-artwork-id=a._id data-note-from=`#hideReason-${a._id}`) Ocultar obra
+      .modal-footer
+        button.btn.btn-secondary(type='button' data-bs-dismiss='modal') Cerrar

@@ -97,7 +97,6 @@ block content
                   a#artistAddArtworkBtn.btn.btn-primary.btn-lg.px-4.py-2.artist-add-artwork-btn(
                     href='/artists/panel/artworks/new'
                     aria-label='Agregar obras'
-                    data-max-artworks='10'
                   )
                     i.fas.fa-plus.me-2.artist-add-artwork-icon
                     | Agregar obras
@@ -129,7 +128,6 @@ block content
               a#artistAddArtworkBtn.btn.btn-primary.btn-lg.px-4.py-2.artist-add-artwork-btn(
                 href='/artists/panel/artworks/new'
                 aria-label='Agregar obras'
-                data-max-artworks='10'
               )
                 i.fas.fa-plus.me-2.artist-add-artwork-icon
                 | Agregar obras
@@ -159,51 +157,37 @@ block content
                  p.text-muted.artist-portfolio-message Este artista está preparando su portfolio. ¡Vuelve pronto para ver sus creaciones!
 
     if isMyPanel
-      // Gestión de obras del artista (borradores y enviadas)
+      //- Gestión de obras del artista: no publicadas / publicadas
       section.artist-manage-section.py-5
         .container
           .row
             .col-12
               h2.h4.mb-3 Gestión de mis obras
-              p.text-muted.small Administra tus obras en borrador y envíalas a revisión.
+              p.text-muted.small Publica tus obras cuando estén listas y postula las mejores a Selección Ox.
               #artistPanelAlerts
           .row.g-4
-            .col-12.col-lg-4
+            .col-12.col-lg-6
               .card.shadow-sm
                 .card-header.bg-light.d-flex.align-items-center.justify-content-between
-                  span.fw-semibold Borradores
-                    span#countDrafts.badge.bg-secondary.ms-2 0
-                  button.btn.btn-sm.btn-outline-primary#reloadDrafts(type='button')
+                  span.fw-semibold No publicadas
+                    span#countUnpublished.badge.bg-secondary.ms-2 0
+                  button.btn.btn-sm.btn-outline-primary(type='button' data-action='reload-lists')
                     i.fas.fa-rotate-right.me-1
                     | Actualizar
                 .card-body
-                  ul.list-group.list-group-flush#artistDraftsList
-                    li.list-group-item.text-muted.small No hay borradores.
-            .col-12.col-lg-4
+                  ul.list-group.list-group-flush#artistUnpublishedList
+                    li.list-group-item.text-muted.small No tienes obras sin publicar.
+            .col-12.col-lg-6
               .card.shadow-sm
                 .card-header.bg-light.d-flex.align-items-center.justify-content-between
-                  span.fw-semibold Enviadas
-                    span#countSubmitted.badge.bg-secondary.ms-2 0
-                  button.btn.btn-sm.btn-outline-primary#reloadSubmitted(type='button')
+                  span.fw-semibold Publicadas
+                    span#countPublished.badge.bg-secondary.ms-2 0
+                  button.btn.btn-sm.btn-outline-primary(type='button' data-action='reload-lists')
                     i.fas.fa-rotate-right.me-1
                     | Actualizar
                 .card-body
-                  ul.list-group.list-group-flush#artistSubmittedList
-                    li.list-group-item.text-muted.small No hay obras enviadas.
-            //- Columna de rechazadas: visible solo si hay elementos (la muestra JS)
-            .col-12.col-lg-4.artist-rejected-column#rejectedColumn
-              .card.shadow-sm
-                .card-header.bg-light.d-flex.align-items-center.justify-content-between
-                  span.fw-semibold Rechazadas
-                    span#countRejected.badge.bg-secondary.ms-2 0
-                  button.btn.btn-sm.btn-outline-primary#reloadRejected(type='button')
-                    i.fas.fa-rotate-right.me-1
-                    | Actualizar
-                .card-body
-                  p.text-muted.small.mb-2 Motivo del rechazo (si aplica)
-                  p.text-muted.small.mb-3 Para intentarlo de nuevo, crea una nueva solicitud desde cero. Esta obra permanecerá en estado rechazado.
-                  ul.list-group.list-group-flush#artistRejectedList
-                    li.list-group-item.text-muted.small No hay obras rechazadas recientes.
+                  ul.list-group.list-group-flush#artistPublishedList
+                    li.list-group-item.text-muted.small Aún no tienes obras publicadas.
 
     // Botón de volver
   section.back-navigation.py-4
@@ -219,18 +203,6 @@ block content
     // Modal para editar portada
     //- include ./_artistAddArtworkModal.pug
     include ./_artistCoverModal.pug
-    // Modal de límite de borradores alcanzado
-    .modal.fade#artistDraftLimitModal(tabindex='-1' aria-labelledby='artistDraftLimitLabel' aria-hidden='true')
-      .modal-dialog
-        .modal-content
-          .modal-header
-            h5.modal-title#artistDraftLimitLabel Límite de borradores alcanzado
-            button.btn-close(type='button' data-bs-dismiss='modal' aria-label='Cerrar')
-          .modal-body
-            p.mb-2 Has alcanzado el número máximo de obras en borrador.
-            p.small.text-muted Para agregar nuevas obras, envía algunas a aprobación o elimina borradores existentes.
-          .modal-footer
-            button.btn.btn-primary(type='button' data-bs-dismiss='modal') Entendido
 
 block scriptsExtra
   if isMyPanel

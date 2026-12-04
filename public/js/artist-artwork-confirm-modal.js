@@ -95,7 +95,7 @@
         confirmBtn.disabled = true;
         confirmBtn.innerHTML =
           '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>' +
-          'Sending...';
+          'Publicando...';
         if (saveDraftModalBtn) saveDraftModalBtn.disabled = true;
         if (keepEditingBtn) keepEditingBtn.disabled = true;
 

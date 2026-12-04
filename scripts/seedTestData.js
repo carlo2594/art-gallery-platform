@@ -27,7 +27,6 @@ const ArtworkView = require('../models/artworkViewModel'); // <-- AGREGA ESTA L�
 const Comment = require('../models/commentModel');
 const PasswordResetToken = require('../models/passwordResetTokenModel');
 const Newsletter = require('../models/newsletterModel');
-const ArtistApplication = require('../models/artistApplicationModel');
 
 if (!process.env.DATABASE) {
   console.error('[SEED] Variable DATABASE no está definida en el archivo .env');
@@ -99,7 +98,7 @@ function norm(s) {
 }
 
 // Agrega el arreglo de statuses permitidos
-const ARTWORK_STATUSES = ['draft', 'submitted', 'approved', 'rejected', 'trashed'];
+const ARTWORK_STATUSES = ['unpublished', 'published', 'trashed'];
 const AVAILABILITY_STATUSES = ['for_sale', 'reserved', 'sold', 'not_for_sale', 'on_loan'];
 
 /**
@@ -121,7 +120,6 @@ async function seed() {
     await Comment.syncIndexes();
     await PasswordResetToken.syncIndexes();
     await Newsletter.syncIndexes();
-    await ArtistApplication.syncIndexes();
     console.log('✅ Índices sincronizados');
   } catch (error) {
     console.log('⚠️  Advertencia sincronizando índices:', error.message);
@@ -138,8 +136,7 @@ async function seed() {
     ArtworkView.deleteMany({}), // <-- AGREGA ESTA LÍNEA
     Comment.deleteMany({}),
     PasswordResetToken.deleteMany({}),
-    Newsletter.deleteMany({}),
-    ArtistApplication.deleteMany({})
+    Newsletter.deleteMany({})
   ]);
   console.log('✅ Datos eliminados');
 
@@ -220,35 +217,6 @@ async function seed() {
     users.push(created);
   }
 
-  // Crear al menos 5 solicitudes de artista con distintos estados
-  const collectors = users.filter(u => Array.isArray(u.roles) && u.roles.includes('collector'));
-  const owner = collectors.length ? collectors : users; // fallback si no hubiese collectors
-  const pickUser = (idx) => owner[idx % owner.length];
-  const appSeed = [
-    { status: 'pending', links: ['https://portfolio.example.com/alfa', 'https://instagram.com/alfa'] },
-    { status: 'under_review', links: ['https://portfolio.example.com/bravo'] },
-    { status: 'approved', links: ['https://site.example.com/charlie'] },
-    { status: 'rejected', links: ['https://portfolio.example.com/delta'] },
-    { status: 'under_review', links: ['https://behance.net/echo'] }
-  ];
-  const cloudName = process.env.CLOUDINARY_CLOUD_NAME || 'demo';
-  const fakeResumeUrl = (publicId) => `https://res.cloudinary.com/${cloudName}/raw/upload/v1720000000/${publicId}.pdf`;
-  const applicationsToInsert = appSeed.map((cfg, i) => {
-    const u = pickUser(i);
-    const publicId = `artist-applications/resumes/seed-cv-${i+1}`;
-    return {
-      user: u._id,
-      links: cfg.links,
-      statement: `Mi statement de prueba ${i+1}. Me interesa formar parte de la galería y aportar obras en pequeño y mediano formato.`,
-      resumePublicId: publicId,
-      resumeUrl: fakeResumeUrl(publicId),
-      resumeOriginalName: `cv-${(u.name || 'user').toString().toLowerCase().replace(/\s+/g,'-')}.pdf`,
-      status: cfg.status,
-      adminNotes: cfg.status === 'rejected' ? 'Perfil no encaja en esta convocatoria.' : (cfg.status === 'under_review' ? 'Pendiente ampliar info de trayectoria.' : '')
-    };
-  });
-  await ArtistApplication.insertMany(applicationsToInsert);
-  console.log(`✅ ${applicationsToInsert.length} solicitudes de artista creadas`);
 
   // Tamaños reales de canvas (en cm)
   const canvasSizes = [
@@ -318,7 +286,10 @@ async function seed() {
       technique_norm: norm(technique),
       createdBy: leonardoUser._id,
       artist: leonardoUser._id,
-      status: "approved",
+      status: "published",
+      publishedAt: new Date(),
+      curated: true, // Selección Ox
+      curatedAt: new Date(),
       availability: "for_sale", // Agregar disponibilidad por defecto
       views: randomInt(50, 800), // Más vistas para Leonardo
       completedAt,
@@ -398,7 +369,9 @@ async function seed() {
       technique_norm: norm(technique),
       createdBy: user._id,
       artist: user._id,
-      status: "approved",
+      status: "published",
+      publishedAt: new Date(),
+      curated: i % 4 === 0, // una de cada cuatro en Selección Ox
       availability: randomFromArray(AVAILABILITY_STATUSES), // Agregar disponibilidad aleatoria
       views: randomInt(0, 500),
       completedAt,
@@ -409,6 +382,15 @@ async function seed() {
     });
   }
   const artworks = await Artwork.insertMany(artworkData);
+
+  // Planes: Leonardo (muchas obras) como Fundador; el resto queda en Gratis
+  await User.updateOne({ _id: leonardoUser._id }, { $set: { plan: 'founder', planStartedAt: new Date(), planExpiresAt: null } });
+
+  // Una postulación pendiente a Selección Ox para probar la cola del admin
+  const toRequest = artworks.find((a) => !a.curated && String(a.artist) !== String(leonardoUser._id));
+  if (toRequest) {
+    await Artwork.updateOne({ _id: toRequest._id }, { $set: { curationRequest: { status: 'pending', requestedAt: new Date() } } });
+  }
 
   // Verificar cuántas obras tiene Leonardo en este seed reducido
   const leonardoArtworkCount = artworks.filter(artwork => 
@@ -629,7 +611,10 @@ async function seed() {
     technique_norm: norm(awTechnique),
     createdBy: showcaseArtist._id,
     artist: showcaseArtist._id,
-    status: 'approved',
+    status: 'published',
+    publishedAt: new Date(),
+    curated: true,
+    curatedAt: new Date(),
     availability: 'for_sale',
     views: randomInt(80, 450),
     favoritesCount: randomInt(5, 24),

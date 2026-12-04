@@ -41,9 +41,20 @@ This is a Node.js backend for an art gallery, using Express, Mongoose (MongoDB),
 - **Password reset:** Token (15 min for reset, 24h for first password). `POST /api/v1/auth/password/reset` expects `{ uid, token, newPassword, remember? }`.
 - **Rate limiting:** On `/signup` and `/login` via `middlewares/rateLimiter`.
 
+## Artist Plans
+- **Plans:** `free`, `pro`, `founder` (Pro benefits, assigned by hand). All limits live in `config/plans.js`; never hard-code them elsewhere.
+- **User fields:** `plan`, `planStartedAt`, `planExpiresAt` (null = no expiry). An expired paid plan behaves as `free` (`user.getEffectivePlanId()`).
+- **Limit checks:** `utils/planLimits.js` (`checkCanPublish`, `checkCanCreateUnpublished`, `checkImagesCount`, `checkCanRequestCuration`). Admins bypass plan limits.
+- **Becoming an artist:** self-serve via `POST /api/v1/users/me/become-artist` (no application or approval). Admin sets plans with `PATCH /api/v1/users/:id/plan`.
+
 ## Artworks Domain
-- **Status workflow:** `draft → submitted → under_review → approved/rejected`. Admin transitions via `/start-review`, `/approve`, `/reject` (see `controllers/artworkController.js`).
-- **Email notifications:** Use `services/emailTemplates` and `services/mailer`.
+- **Status:** `unpublished → published` (artist decides), plus `trashed`. No pre-publication review. Endpoints: `/publish`, `/unpublish`, `/restore`, `/trash`.
+- **Publish requirements:** `PUBLISH_REQUIREMENTS` in `config/plans.js` (required fields, minimum image size).
+- **Ox Selection (curation):** `curated: true` marks artworks chosen by the gallery (home page, curated exhibitions). Artists apply with `/curation-request` (monthly quota by plan); admins use `/curate`, `/curation-decline`, `/uncurate`. Admin queue: `/admin/artworks?curation=pending`.
+- **Moderation:** `hiddenByAdmin` hides an artwork even if published (`/hide`, `/unhide`, admin only).
+- **Visibility filters:** use `Artwork.PUBLIC_FILTER` (published, not hidden, not trashed) and `Artwork.CURATED_FILTER`; don't rebuild these by hand.
+- **Email notifications:** Use `services/emailTemplates` (curation/moderation templates) and `services/mailer`.
+- **Migration:** `npm run db:migrate-plans` (dry-run by default, `--apply` to write) moves old `draft/submitted/approved/rejected` data to the new model.
 - **Availability:** Managed via `controllers/artworkAvailabilityController.js` and related utils.
 
 ## Views & Forms

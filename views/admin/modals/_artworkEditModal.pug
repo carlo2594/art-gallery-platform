@@ -6,7 +6,7 @@
         h5.modal-title(id=`adminEditArtworkLabel-${a._id}`) Editar obra - #{a.title}
         button.btn-close(type='button' data-bs-dismiss='modal' aria-label='Close')
       .modal-body
-        form.admin-edit-artwork-form(id=`adminEditArtworkForm-${a._id}` data-artwork-id=a._id data-initial-status=(status || 'draft') data-initial-availability=a.availability enctype='multipart/form-data')
+        form.admin-edit-artwork-form(id=`adminEditArtworkForm-${a._id}` data-artwork-id=a._id data-initial-status=(status || 'unpublished') data-initial-availability=a.availability enctype='multipart/form-data')
           // Básicos
           .row.g-3
             .col-md-8
@@ -15,7 +15,8 @@
             .col-md-4
               label.form-label Estado
               .form-control-plaintext
-                span.badge(class=(status === 'approved' ? 'text-bg-success' : (status === 'submitted' ? 'text-bg-warning' : (status === 'rejected' ? 'text-bg-danger' : 'text-bg-secondary'))))= status || 'draft'
+                - const _labels = { published: 'Publicada', unpublished: 'No publicada', trashed: 'Papelera' }
+                span.badge(class=(status === 'published' ? 'text-bg-success' : 'text-bg-secondary'))= _labels[status] || status || 'No publicada'
           .mb-3
             label.form-label Descripción
             textarea.form-control(name='description' rows='3' data-allow-empty='true')= a.description || ''

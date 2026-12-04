@@ -82,14 +82,10 @@ router.get('/artist/:id', (req, res) => {
   res.redirect(301, `/artists/${req.params.id}`);
 });
 
-// =================== APLICAR COMO ARTISTA ==============
-// Página informativa y CTA para que usuarios apliquen a vender su arte
-router.get('/become-artist', (req, res, next) => {
-  if (res.locals && res.locals.currentUser) {
-    return res.redirect(302, '/');
-  }
-  return viewsController.getBecomeArtist(req, res, next);
-});
+// =================== VENDER MI ARTE ====================
+// Página informativa: invitados crean cuenta; usuarios activan su perfil de
+// artista al momento (sin solicitud); artistas van directo a su panel.
+router.get('/become-artist', viewsController.getBecomeArtist);
 // Alias en español
 router.get('/vender-mi-arte', (req, res) => res.redirect(301, '/become-artist'));
 

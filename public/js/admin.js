@@ -17,17 +17,18 @@ function formatUserRolesLabel(user){
   var roles = Array.isArray(user.roles) && user.roles.length ? user.roles.slice() : [];
   return roles.length ? roles.join(', ') : 'rol desconocido';
 }
-const MAX_REJECT_REASON = 100;
-function enforceRejectReasonLimit(textarea){
+// Límite de caracteres para notas al artista (Selección Ox / moderación)
+const MAX_NOTE_LENGTH = 300;
+function enforceNoteLimit(textarea){
   if (!textarea || typeof textarea.value !== 'string') return;
-  var limit = parseInt(textarea.getAttribute('data-reject-limit'), 10);
-  if (!Number.isFinite(limit) || limit <= 0) limit = MAX_REJECT_REASON;
+  var limit = parseInt(textarea.getAttribute('data-note-limit'), 10);
+  if (!Number.isFinite(limit) || limit <= 0) limit = MAX_NOTE_LENGTH;
   var value = textarea.value || '';
   if (value.length > limit) {
     value = value.slice(0, limit);
     textarea.value = value;
   }
-  var counterId = textarea.getAttribute('data-reject-counter');
+  var counterId = textarea.getAttribute('data-note-counter');
   if (counterId) {
     var counter = document.getElementById(counterId);
     if (counter) counter.textContent = Math.max(0, limit - value.length);
@@ -35,11 +36,11 @@ function enforceRejectReasonLimit(textarea){
 }
 document.addEventListener('input', function(e){
   var target = e.target;
-  if (!target || !target.matches || !target.matches('textarea[data-reject-limit]')) return;
-  enforceRejectReasonLimit(target);
+  if (!target || !target.matches || !target.matches('textarea[data-note-limit]')) return;
+  enforceNoteLimit(target);
 });
 document.addEventListener('DOMContentLoaded', function(){
-  document.querySelectorAll('textarea[data-reject-limit]').forEach(enforceRejectReasonLimit);
+  document.querySelectorAll('textarea[data-note-limit]').forEach(enforceNoteLimit);
 });
 
 document.addEventListener('DOMContentLoaded', function(){
@@ -366,13 +367,10 @@ document.addEventListener('DOMContentLoaded', function () {
       e.preventDefault();
       var id = form.getAttribute('data-artwork-id');
       if (!id) return;
-      // Capture initial vs new values for status/availability to drive dedicated endpoints
-      var initialStatus = form.getAttribute('data-initial-status') || '';
+      // Capture initial vs new availability to drive dedicated endpoints
       var initialAvail = form.getAttribute('data-initial-availability') || '';
-      var statusEl = form.querySelector('select[name="status"]');
       var availEl = form.querySelector('select[name="availability"]');
       var reservedUntilEl = form.querySelector('input[name="reservedUntil"]');
-      var newStatus = statusEl && statusEl.value || '';
       var newAvail = availEl && availEl.value || '';
       var reservedUntilVal = reservedUntilEl && reservedUntilEl.value || '';
 
@@ -438,70 +436,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
           }
         } catch(_){ }
-        // After generic PATCH, apply status/availability changes via dedicated endpoints
-        async function updateStatusIfNeeded(){
-          if (!statusEl) return;
-          if (newStatus === initialStatus) return;
-          var endpoint = null;
-          var options = { method: 'PATCH', credentials: 'include' };
-          if (newStatus === 'submitted') {
-            endpoint = '/api/v1/artworks/' + encodeURIComponent(id) + '/submit';
-            options.headers = { 'Content-Type': 'application/json' };
-            options.body = JSON.stringify({});
-          } else if (newStatus === 'under_review') {
-            // Estado removido: trata como 'submitted'
-            endpoint = '/api/v1/artworks/' + encodeURIComponent(id) + '/submit';
-            options.headers = { 'Content-Type': 'application/json' };
-            options.body = JSON.stringify({});
-          } else if (newStatus === 'approved') {
-            endpoint = '/api/v1/artworks/' + encodeURIComponent(id) + '/approve';
-          } else if (newStatus === 'rejected') {
-            // Abrir modal de rechazo para capturar motivo
-            var rejModal = document.getElementById('adminRejectArtwork-' + id);
-            if (rejModal && window.bootstrap && bootstrap.Modal) {
-              // Marcar pendiente para saber si hay que revertir si se cierra
-              rejModal.setAttribute('data-pending-reject', '1');
-              // Asegurar apunta al form de edición correcto
-              var rejForm = rejModal.querySelector('form.admin-reject-artwork-form');
-              if (rejForm) {
-                rejForm.setAttribute('data-artwork-id', id);
-                rejForm.setAttribute('data-edit-form-id', form.id);
-                rejForm.setAttribute('data-initial-status', initialStatus);
-              }
-              bootstrap.Modal.getOrCreateInstance(rejModal).show();
-            }
-            return; // No continuar aquí; el submit del modal hará la llamada
-          } else if (newStatus === 'trashed' || newStatus === 'draft') {
-            // Not handled here; keep UI consistent
-            statusEl.value = initialStatus;
-            if (window.showAdminToast) showAdminToast('Usa los controles de Papelera/Restaurar para este estado', 'warning');
-            return;
-          } else { return; }
-          var r = await fetch(endpoint, options);
-          if (!r.ok) {
-            statusEl.value = initialStatus;
-            var txt = 'No se pudo actualizar el estado';
-            try { var j = await r.json(); txt = (j && (j.message || (j.error && j.error.message))) || txt; } catch(_){ }
-            throw new Error(txt);
-          }
-          // Update badge on table row (prefer closest row)
-          var modalEl = form.closest('.modal');
-          var row = modalEl && modalEl.closest && modalEl.closest('tr');
-          if (!row) {
-            var triggerBtn = modalEl && document.querySelector('button[data-bs-target="#' + modalEl.id + '"]');
-            row = triggerBtn && triggerBtn.closest && triggerBtn.closest('tr');
-          }
-          var badge = row && row.querySelector('td:nth-child(3) .badge');
-          if (badge) {
-            badge.classList.remove('text-bg-success','text-bg-warning','text-bg-danger','text-bg-secondary');
-            var cls = (newStatus === 'approved') ? 'text-bg-success' : (newStatus === 'submitted') ? 'text-bg-warning' : (newStatus === 'rejected') ? 'text-bg-danger' : 'text-bg-secondary';
-            badge.classList.add(cls);
-            badge.textContent = newStatus || 'draft';
-          }
-          form.setAttribute('data-initial-status', newStatus);
-          if (window.showAdminToast) showAdminToast('Estado actualizado', 'success');
-        }
-
+        // After generic PATCH, apply availability changes via dedicated endpoints
         async function updateAvailabilityIfNeeded(){
           if (!availEl) return;
           if (newAvail === initialAvail) return;
@@ -548,7 +483,6 @@ document.addEventListener('DOMContentLoaded', function () {
           if (window.showAdminToast) showAdminToast('Disponibilidad actualizada', 'success');
         }
 
-        try { await updateStatusIfNeeded(); } catch (e) { console.error(e); if (window.showAdminToast) showAdminToast(e.message || 'Error al actualizar estado', 'danger'); }
         try { await updateAvailabilityIfNeeded(); } catch (e) { console.error(e); if (window.showAdminToast) showAdminToast(e.message || 'Error al actualizar disponibilidad', 'danger'); }
 
         if (window.showAdminToast) showAdminToast('Cambios guardados', 'success');
@@ -663,208 +597,83 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   });
 
-  // Submit handler for reject modal
-  document.addEventListener('submit', async function(e){
-    var form = e.target.closest && e.target.closest('form.admin-reject-artwork-form');
-    if (!form) return;
-    e.preventDefault();
-    var id = form.getAttribute('data-artwork-id');
-    var editFormId = form.getAttribute('data-edit-form-id');
-    var initialStatus = form.getAttribute('data-initial-status') || '';
-    var reasonEl = form.querySelector('textarea[name="reason"]');
-    var reason = (reasonEl && reasonEl.value || '').trim();
-    if (reason.length > MAX_REJECT_REASON) {
-      reason = reason.slice(0, MAX_REJECT_REASON);
-      if (reasonEl) { reasonEl.value = reason; enforceRejectReasonLimit(reasonEl); }
+  // ---------- Publicación, Selección Ox y moderación (modal "Estado") ----------
+  async function artworkAction(id, action, body){
+    var options = { method: 'PATCH', credentials: 'include' };
+    if (body) {
+      options.headers = { 'Content-Type': 'application/json' };
+      options.body = JSON.stringify(body);
     }
-    if (reason.length > MAX_REJECT_REASON) {
-      reason = reason.slice(0, MAX_REJECT_REASON);
-      if (reasonEl) { reasonEl.value = reason; enforceRejectReasonLimit(reasonEl); }
+    var res = await fetch('/api/v1/artworks/' + encodeURIComponent(id) + '/' + action, options);
+    if (!res.ok) {
+      var txt = 'No se pudo completar la acción';
+      try { var j = await res.json(); txt = (j && ((j.error && j.error.message) || j.message)) || txt; } catch(_){ }
+      throw new Error(txt);
     }
-    if (!id || !reason) { if (window.showAdminToast) showAdminToast('Debes indicar un motivo', 'warning'); return; }
-    var btn = form.querySelector('button[type="submit"]');
-    var oldText = btn && btn.textContent; if (btn){ btn.disabled = true; btn.textContent = 'Sending...'; }
-    try {
-      var res = await fetch('/api/v1/artworks/' + encodeURIComponent(id) + '/reject', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ reason: reason })
-      });
-      if (!res.ok) throw new Error('No se pudo rechazar la obra');
-      // Update UI: badge + form initial status
-      var editForm = document.getElementById(editFormId);
-      if (editForm) {
-        editForm.setAttribute('data-initial-status', 'rejected');
-        var sel = editForm.querySelector('select[name="status"]');
-        if (sel) sel.value = 'rejected';
-      }
-      // Table badge
-      var modalEl = form.closest('.modal');
-      var triggerBtn = modalEl && document.querySelector('button[data-bs-target="#' + (editFormId && editFormId.replace('Form','')) + '"]');
-      // Fallback: find the corresponding edit modal and then its trigger
-      var editModal = document.getElementById((editFormId || '').replace('Form',''));
-      if (editModal) triggerBtn = document.querySelector('button[data-bs-target="#' + editModal.id + '"]');
-      var row = triggerBtn && triggerBtn.closest('tr');
-      var badge = row && row.querySelector('td:nth-child(3) .badge');
-      if (badge){
-        badge.classList.remove('text-bg-success','text-bg-warning','text-bg-danger','text-bg-secondary');
-        badge.classList.add('text-bg-danger');
-        badge.textContent = 'rejected';
-      }
-      // Close reject modal and edit modal
-      var rejModal = form.closest('.modal');
-      if (rejModal && window.bootstrap && bootstrap.Modal) {
-        rejModal.removeAttribute('data-pending-reject');
-        bootstrap.Modal.getOrCreateInstance(rejModal).hide();
-      }
-      if (editFormId) {
-        var editModalEl = document.getElementById((editFormId || '').replace('Form',''));
-        if (editModalEl && window.bootstrap && bootstrap.Modal) {
-          bootstrap.Modal.getOrCreateInstance(editModalEl).hide();
-        }
-      }
-      if (window.showAdminToast) showAdminToast('Obra rechazada', 'success');
-    } catch (err) {
-      console.error(err);
-      if (window.showAdminToast) showAdminToast(err && err.message || 'No se pudo rechazar la obra', 'danger');
-      // Revert select to initial on failure
-      var ef = document.getElementById(editFormId);
-      if (ef) { var s = ef.querySelector('select[name="status"]'); if (s) s.value = initialStatus; }
-    } finally {
-      if (btn){ btn.disabled = false; btn.textContent = oldText || 'Confirmar rechazo'; }
-    }
-  }, true);
+    try { return await res.json(); } catch(_) { return null; }
+  }
 
-  // Submit handler for status modal (centraliza cambios de estado)
+  function reloadSoon(msg){
+    if (window.showAdminToast) showAdminToast(msg, 'success');
+    setTimeout(function(){ window.location.reload(); }, 600);
+  }
+
+  // Guardar publicación (publicada / no publicada), restaurando primero si está en papelera
   document.addEventListener('submit', async function(e){
     var form = e.target.closest && e.target.closest('form.admin-status-artwork-form');
     if (!form) return;
     e.preventDefault();
     var id = form.getAttribute('data-artwork-id');
     var initialStatus = form.getAttribute('data-initial-status') || '';
-    if (!id) return;
     var statusInput = form.querySelector('input[name="status"]:checked');
     var newStatus = statusInput && statusInput.value;
-    var reasonEl = form.querySelector('textarea[name="reason"]');
-    var reason = (reasonEl && reasonEl.value || '').trim();
-    if (!newStatus) { if (window.showAdminToast) showAdminToast('Selecciona un estado', 'warning'); return; }
-    var endpoint = null, options = { method: 'PATCH', credentials: 'include' };
-
-    async function restoreIfTrashed(){
-      if (initialStatus !== 'trashed') return true;
-      // Restaurar a borrador primero
-      var res = await fetch('/api/v1/artworks/' + encodeURIComponent(id) + '/draft', { method: 'PATCH', credentials: 'include' });
-      if (!res.ok) {
-        var txt = 'No se pudo restaurar la obra desde la papelera';
-        try { var j = await res.json(); txt = (j && (j.message || (j.error && j.error.message))) || txt; } catch(_){ }
-        throw new Error(txt);
-      }
-      // Actualiza UI a draft de inmediato
-      try {
-        var modalEl0 = form.closest('.modal');
-        var row0 = modalEl0 && modalEl0.closest && modalEl0.closest('tr');
-        if (!row0) {
-          var triggerBtn0 = modalEl0 && document.querySelector('button[data-bs-target="#' + modalEl0.id + '"]');
-          row0 = triggerBtn0 && triggerBtn0.closest && triggerBtn0.closest('tr');
-        }
-        var badge0 = row0 && row0.querySelector('td:nth-child(3) .badge');
-        if (badge0) {
-          badge0.classList.remove('text-bg-success','text-bg-warning','text-bg-danger','text-bg-secondary');
-          badge0.classList.add('text-bg-secondary');
-          badge0.textContent = 'draft';
-        }
-      } catch(_){ }
-      return true;
-    }
-    if (newStatus === 'submitted') {
-      endpoint = '/api/v1/artworks/' + encodeURIComponent(id) + '/submit';
-      options.headers = { 'Content-Type': 'application/json' };
-      options.body = JSON.stringify({});
-      } else if (newStatus === 'under_review') {
-        // Estado removido: usa 'submitted'
-        endpoint = '/api/v1/artworks/' + encodeURIComponent(id) + '/submit';
-        options.headers = { 'Content-Type': 'application/json' };
-        options.body = JSON.stringify({});
-      } else if (newStatus === 'approved') {
-      endpoint = '/api/v1/artworks/' + encodeURIComponent(id) + '/approve';
-    } else if (newStatus === 'rejected') {
-      if (!reason) { if (window.showAdminToast) showAdminToast('Indica el motivo de rechazo', 'warning'); return; }
-      endpoint = '/api/v1/artworks/' + encodeURIComponent(id) + '/reject';
-      options.headers = { 'Content-Type': 'application/json' };
-      options.body = JSON.stringify({ reason: reason });
-    } else {
-      if (window.showAdminToast) showAdminToast('Estado no soportado desde este modal', 'warning');
-      return;
-    }
+    if (!id || !newStatus) return;
+    if (newStatus === initialStatus) { if (window.showAdminToast) showAdminToast('Sin cambios', 'info'); return; }
     var btn = form.querySelector('button[type="submit"]');
     var old = btn && btn.textContent; if (btn){ btn.disabled = true; btn.textContent = 'Guardando...'; }
     try {
-      // Si estaba en papelera y el nuevo estado no es 'trashed', restaurar primero (a draft)
-      await restoreIfTrashed();
-      if (newStatus === 'draft') {
-        // Ya restaurado, solo cerrar y actualizar estado inicial del form
-        form.setAttribute('data-initial-status', 'draft');
-        var modalElDraft = form.closest('.modal');
-        if (modalElDraft && window.bootstrap && bootstrap.Modal) bootstrap.Modal.getOrCreateInstance(modalElDraft).hide();
-        if (window.showAdminToast) showAdminToast('Obra restaurada a borrador', 'success');
-        return;
-      }
-      var res = await fetch(endpoint, options);
-      if (!res.ok) {
-        var txt = 'No se pudo actualizar el estado';
-        try { var j = await res.json(); txt = (j && (j.message || (j.error && j.error.message))) || txt; } catch(_){ }
-        if (res.status === 404) {
-          txt = txt || 'Obra no encontrada.';
-          txt += ' Verifica que la obra no esté en la papelera o haya sido eliminada.';
-        }
-        throw new Error(txt);
-      }
-      // Update status badge on row
-      var modalEl = form.closest('.modal');
-      var row = modalEl && modalEl.closest && modalEl.closest('tr');
-      if (!row) {
-        var triggerBtn = modalEl && document.querySelector('button[data-bs-target="#' + modalEl.id + '"]');
-        row = triggerBtn && triggerBtn.closest && triggerBtn.closest('tr');
-      }
-      var badge = row && row.querySelector('td:nth-child(3) .badge');
-      if (badge) {
-        badge.classList.remove('text-bg-success','text-bg-warning','text-bg-danger','text-bg-secondary');
-        var cls = (newStatus === 'approved') ? 'text-bg-success' : (newStatus === 'submitted') ? 'text-bg-warning' : (newStatus === 'rejected') ? 'text-bg-danger' : 'text-bg-secondary';
-        badge.classList.add(cls);
-        badge.textContent = newStatus || 'draft';
-      }
-      // Close modal
-      if (modalEl && window.bootstrap && bootstrap.Modal) bootstrap.Modal.getOrCreateInstance(modalEl).hide();
-      // Also sync edit modal initial status if present
-      try {
-        var editForm = document.getElementById('adminEditArtworkForm-' + id);
-        if (editForm) editForm.setAttribute('data-initial-status', newStatus);
-      } catch(_){ }
-      if (window.showAdminToast) showAdminToast('Estado actualizado', 'success');
+      if (initialStatus === 'trashed') await artworkAction(id, 'restore');
+      if (newStatus === 'published') await artworkAction(id, 'publish');
+      else if (newStatus === 'unpublished' && initialStatus === 'published') await artworkAction(id, 'unpublish');
+      reloadSoon('Estado actualizado');
     } catch (err) {
       console.error(err);
       if (window.showAdminToast) showAdminToast(err && err.message || 'No se pudo actualizar el estado', 'danger');
     } finally {
-      if (btn){ btn.disabled = false; btn.textContent = old || 'Guardar estado'; }
+      if (btn){ btn.disabled = false; btn.textContent = old || 'Guardar publicación'; }
     }
   }, true);
 
-  // If reject modal closes without submitting, revert status select
-  document.addEventListener('hidden.bs.modal', function (e) {
-    var modal = e.target;
-    if (!modal || modal.id.indexOf('adminRejectArtwork-') !== 0) return;
-    if (modal.getAttribute('data-pending-reject') !== '1') return;
-    var editFormId = (modal.querySelector('form.admin-reject-artwork-form') || {}).getAttribute && modal.querySelector('form.admin-reject-artwork-form').getAttribute('data-edit-form-id');
-    var initialStatus = (modal.querySelector('form.admin-reject-artwork-form') || {}).getAttribute && modal.querySelector('form.admin-reject-artwork-form').getAttribute('data-initial-status');
-    if (editFormId) {
-      var ef = document.getElementById(editFormId);
-      if (ef) { var s = ef.querySelector('select[name="status"]'); if (s) s.value = initialStatus || s.value; }
+  // Botones de Selección Ox y moderación: data-artwork-action = curate | uncurate | curation-decline | hide | unhide
+  var ACTION_MESSAGES = {
+    'curate': 'Obra agregada a Selección Ox',
+    'uncurate': 'Obra fuera de Selección Ox',
+    'curation-decline': 'Postulación rechazada',
+    'hide': 'Obra ocultada',
+    'unhide': 'La obra vuelve a ser visible'
+  };
+  document.addEventListener('click', async function(e){
+    var btn = e.target.closest && e.target.closest('button[data-artwork-action]');
+    if (!btn) return;
+    e.preventDefault();
+    var id = btn.getAttribute('data-artwork-id');
+    var action = btn.getAttribute('data-artwork-action');
+    if (!id || !ACTION_MESSAGES[action]) return;
+    var noteSel = btn.getAttribute('data-note-from');
+    var noteEl = noteSel ? document.querySelector(noteSel) : null;
+    var note = noteEl ? String(noteEl.value || '').trim().slice(0, MAX_NOTE_LENGTH) : '';
+    if (action === 'hide' && !confirm('¿Ocultar esta obra? Dejará de verse en la galería y se avisará al artista.')) return;
+    var old = btn.textContent; btn.disabled = true; btn.textContent = 'Guardando...';
+    try {
+      await artworkAction(id, action, note ? { note: note } : {});
+      reloadSoon(ACTION_MESSAGES[action]);
+    } catch (err) {
+      console.error(err);
+      if (window.showAdminToast) showAdminToast(err && err.message || 'No se pudo completar la acción', 'danger');
+      btn.disabled = false; btn.textContent = old;
     }
-    modal.removeAttribute('data-pending-reject');
-  });
+  }, true);
 });
-
 
 ;/* ==== admin-exhibitions.js ==== */
 
@@ -1082,9 +891,9 @@ document.addEventListener('DOMContentLoaded', function(){
   function qsa(el, sel){ return Array.prototype.slice.call(el.querySelectorAll(sel)); }
   function normalize(s){ return (s||'').toLowerCase(); }
 
-  async function fetchApprovedArtworks(){
-    // Devuelve obras aprobadas (admin puede ver todas)
-    const res = await fetch('/api/v1/artworks?status=approved', { credentials: 'include' });
+  async function fetchPublishedArtworks(){
+    // Devuelve obras publicadas (incluye ocultas: el admin decide qué agregar)
+    const res = await fetch('/api/v1/artworks?status=published', { credentials: 'include' });
     if (!res.ok) throw new Error('No se pudieron cargar las obras');
     const json = await res.json();
     return json && json.data ? json.data : [];
@@ -1307,7 +1116,7 @@ document.addEventListener('DOMContentLoaded', function(){
     if (modal.getAttribute('data-loaded') === '1') return;
     const list = modal.querySelector('.artwork-list [data-role="loading"]');
     try {
-      const artworks = await fetchApprovedArtworks();
+      const artworks = await fetchPublishedArtworks();
       renderArtworkList(modal, artworks || []);
       resortAddList(modal);
       // Cargar obras actuales para Quitar
@@ -1532,124 +1341,4 @@ document.addEventListener('DOMContentLoaded', function(){
       updateRemoveSelectionState(modal);
     }
   });
-})();
-
-
-
-
-// ==== admin-artworks-bulk.js ====
-(function(){
-  function getSelected(){
-    return Array.prototype.slice.call(document.querySelectorAll('.artwork-select:checked')).map(function(cb){ return cb.value; });
-  }
-  function setBulkEnabled(){
-    var any = getSelected().length > 0;
-    ['#bulkStatusBtn','#bulkRestoreBtn','#bulkTrashBtn'].forEach(function(sel){ var b=document.querySelector(sel); if(b) b.disabled = !any; });
-    var master = document.getElementById('selectAllArtworks'); if (master) master.checked = any && document.querySelectorAll('.artwork-select:not(:checked)').length===0;
-    var masterH = document.getElementById('selectAllArtworksHead'); if (masterH) masterH.checked = any && document.querySelectorAll('.artwork-select:not(:checked)').length===0;
-  }
-  document.addEventListener('change', function(e){
-    var cb = e.target.closest && e.target.closest('.artwork-select');
-    if (cb) setBulkEnabled();
-    var all = e.target.closest && (e.target.closest('#selectAllArtworks') || e.target.closest('#selectAllArtworksHead'));
-    if (all){
-      var checked = e.target.checked;
-      document.querySelectorAll('.artwork-select').forEach(function(c){ c.checked = checked; });
-      setBulkEnabled();
-    }
-  });
-  document.addEventListener('click', function(e){
-    var btn = e.target.closest && e.target.closest('button[data-action="bulk-status"]');
-    if (btn){ e.preventDefault(); var modal = document.getElementById('adminBulkStatusModal'); if (modal && window.bootstrap && bootstrap.Modal) bootstrap.Modal.getOrCreateInstance(modal).show(); }
-  });
-  // Bulk restore
-  document.addEventListener('click', async function(e){
-    var btn = e.target.closest && e.target.closest('button[data-action="bulk-restore"]');
-    if (!btn) return;
-    e.preventDefault();
-    var ids = getSelected(); if (!ids.length) return;
-    var old = btn.textContent; btn.disabled = true; btn.textContent = 'Restaurando...';
-    try {
-      for (const id of ids){
-        var res = await fetch('/api/v1/artworks/' + encodeURIComponent(id) + '/draft', { method: 'PATCH', credentials: 'include' });
-        if (!res.ok) continue;
-        var row = document.getElementById('artRow-' + id);
-        if (row){ var b = row.querySelector('td:nth-child(3) .badge'); if (b){ b.classList.remove('text-bg-success','text-bg-warning','text-bg-danger','text-bg-secondary'); b.classList.add('text-bg-secondary'); b.textContent='draft'; } }
-      }
-      if (window.showAdminToast) showAdminToast('Obras restauradas a borrador','success');
-    } catch(err){ console.error(err); if (window.showAdminToast) showAdminToast('No se pudo restaurar algunas obras','danger'); }
-    finally { btn.disabled=false; btn.textContent = old; }
-  });
-  // Bulk trash
-  document.addEventListener('click', async function(e){
-    var btn = e.target.closest && e.target.closest('button[data-action="bulk-trash"]');
-    if (!btn) return;
-    e.preventDefault();
-    var ids = getSelected(); if (!ids.length) return;
-    if (!confirm('Enviar ' + ids.length + ' obra(s) a la papelera?')) return;
-    var old = btn.textContent; btn.disabled = true; btn.textContent = 'Sending...';
-    try {
-      for (const id of ids){
-        var res = await fetch('/api/v1/artworks/' + encodeURIComponent(id) + '/trash', { method: 'PATCH', credentials: 'include' });
-        if (!res.ok) continue;
-        var row = document.getElementById('artRow-' + id); if (row) row.remove();
-      }
-      if (window.showAdminToast) showAdminToast('Obras enviadas a la papelera','success');
-      setBulkEnabled();
-    } catch(err){ console.error(err); if (window.showAdminToast) showAdminToast('No se pudo enviar algunas obras a la papelera','danger'); }
-    finally { btn.disabled=false; btn.textContent = old; }
-  });
-  // Bulk status submit
-  document.addEventListener('submit', async function(e){
-    var form = e.target.closest && e.target.closest('form.admin-bulk-status-form');
-    if (!form) return;
-    e.preventDefault();
-    var ids = getSelected(); if (!ids.length) { if (window.showAdminToast) showAdminToast('Selecciona al menos una obra','warning'); return; }
-    var statusInput = form.querySelector('input[name="status"]:checked'); var newStatus = statusInput && statusInput.value;
-    var reasonEl = form.querySelector('textarea[name="reason"]'); var reason = (reasonEl && reasonEl.value || '').trim();
-    if (reason.length > MAX_REJECT_REASON) {
-      reason = reason.slice(0, MAX_REJECT_REASON);
-      if (reasonEl) { reasonEl.value = reason; enforceRejectReasonLimit(reasonEl); }
-    }
-    if (!newStatus) { if (window.showAdminToast) showAdminToast('Selecciona un estado','warning'); return; }
-    if (newStatus === 'rejected' && !reason) { if (window.showAdminToast) showAdminToast('Indica el motivo de rechazo','warning'); return; }
-    var btn = form.querySelector('button[type="submit"]'); var old = btn && btn.textContent; if (btn){ btn.disabled=true; btn.textContent='Aplicando...'; }
-    try {
-      for (const id of ids){
-        async function doChange(){
-          var endpoint = null, options = { method:'PATCH', credentials:'include' };
-          if (newStatus === 'draft') { endpoint = '/api/v1/artworks/' + encodeURIComponent(id) + '/draft'; }
-          else if (newStatus === 'submitted') { endpoint = '/api/v1/artworks/' + encodeURIComponent(id) + '/submit'; options.headers={ 'Content-Type':'application/json' }; options.body=JSON.stringify({}); }
-          else if (newStatus === 'under_review') { endpoint = '/api/v1/artworks/' + encodeURIComponent(id) + '/submit'; options.headers={ 'Content-Type':'application/json' }; options.body=JSON.stringify({}); }
-          else if (newStatus === 'approved') { endpoint = '/api/v1/artworks/' + encodeURIComponent(id) + '/approve'; }
-          else if (newStatus === 'rejected') { endpoint = '/api/v1/artworks/' + encodeURIComponent(id) + '/reject'; options.headers={ 'Content-Type':'application/json' }; options.body=JSON.stringify({ reason: reason }); }
-          if (!endpoint) return;
-          var r = await fetch(endpoint, options);
-          if (!r.ok) {
-            if (r.status === 404 && newStatus !== 'draft') {
-              var rr = await fetch('/api/v1/artworks/' + encodeURIComponent(id) + '/draft', { method:'PATCH', credentials:'include' });
-              if (rr.ok) {
-                if (newStatus === 'draft') return;
-                r = await fetch(endpoint, options);
-              }
-            }
-            if (!r.ok) return;
-          }
-          var row = document.getElementById('artRow-' + id);
-          if (row) {
-            var badge = row.querySelector('td:nth-child(3) .badge');
-            if (badge){
-              badge.classList.remove('text-bg-success','text-bg-warning','text-bg-danger','text-bg-secondary');
-        var cls = (newStatus === 'approved') ? 'text-bg-success' : (newStatus === 'submitted') ? 'text-bg-warning' : (newStatus === 'rejected') ? 'text-bg-danger' : 'text-bg-secondary';
-              badge.classList.add(cls); badge.textContent = newStatus || 'draft';
-            }
-          }
-        }
-        await doChange();
-      }
-      if (window.showAdminToast) showAdminToast('Estado aplicado a ' + ids.length + ' obra(s)','success');
-      var modal = document.getElementById('adminBulkStatusModal'); if (modal && window.bootstrap && bootstrap.Modal) bootstrap.Modal.getOrCreateInstance(modal).hide();
-    } catch(err){ console.error(err); if (window.showAdminToast) showAdminToast('No se pudo aplicar el estado a algunas obras','danger'); }
-    finally { if (btn){ btn.disabled=false; btn.textContent= old || 'Aplicar'; } }
-  }, true);
 })();

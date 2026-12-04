@@ -46,6 +46,15 @@ const PLANS = {
 // artistas (sin pago). Se distingue solo por la insignia.
 PLANS.founder = { ...PLANS.pro, id: 'founder', badge: 'founder' };
 
+// Requisitos mínimos para publicar una obra (aplican a todos los planes).
+// Es el control de calidad automático: no hay revisión humana para publicar.
+const PUBLISH_REQUIREMENTS = {
+  requiredFields: ['title', 'imageUrl', 'width_cm', 'height_cm', 'technique'],
+  // Lado más largo mínimo de la imagen principal, en px (null = sin mínimo).
+  // Solo se valida si conocemos las medidas de la imagen.
+  minImageLongSidePx: 1200,
+};
+
 /**
  * Devuelve el id del plan vigente de un usuario.
  * Si el plan pagado venció (planExpiresAt en el pasado), cae a 'free'.
@@ -79,6 +88,7 @@ module.exports = {
   PLAN_IDS,
   DEFAULT_PLAN,
   PLANS,
+  PUBLISH_REQUIREMENTS,
   getEffectivePlanId,
   getPlanForUser,
   isUnderLimit,

@@ -37,13 +37,13 @@ html(lang=(typeof lang !== 'undefined' && lang) ? lang : 'es' data-i18n-v=(typeo
               i.fas.fa-users.me-2
               | Coleccionistas
           li.mb-2
-            a.nav-link.admin-nav-link(href='/admin/artist-applications')
-              i.fas.fa-id-card.me-2
-              | Solicitudes artistas
-          li.mb-2
             a.nav-link.admin-nav-link(href='/admin/artworks')
               i.fas.fa-image.me-2
               | Obras
+          li.mb-2
+            a.nav-link.admin-nav-link(href='/admin/artworks?curation=pending')
+              i.fas.fa-star.me-2
+              | Postulaciones Selección Ox
           li.mb-2
             a.nav-link.admin-nav-link(href='/admin/exhibitions')
               i.fas.fa-landmark.me-2

@@ -27,6 +27,8 @@ const {
   ensureRolesArray,
   AVAILABLE_ROLES
 } = require('@utils/roleUtils');
+const { PLAN_IDS } = require('@config/plans');
+const { wantsHTML } = require('@utils/http');
 
 // CRUD estándar
 exports.getAllUsers = factory.getAll(User);
@@ -236,6 +238,49 @@ exports.changeUserRole = catchAsync(async (req, res, next) => {
   sendResponse(res, target, 'Roles actualizados');
 });
 
+
+// ADMIN: Cambiar el plan de artista (free | pro | founder)
+// body: { plan, expiresAt? }  expiresAt vacío = sin vencimiento
+exports.changeUserPlan = catchAsync(async (req, res, next) => {
+  const plan = String((req.body && req.body.plan) || '').trim();
+  if (!PLAN_IDS.includes(plan)) {
+    return next(new AppError(`Plan inválido. Usa: ${PLAN_IDS.join(', ')}`, 400));
+  }
+
+  let expiresAt = null;
+  const rawExpires = req.body && req.body.expiresAt;
+  if (rawExpires !== undefined && rawExpires !== null && String(rawExpires).trim() !== '') {
+    expiresAt = new Date(rawExpires);
+    if (isNaN(expiresAt.getTime())) return next(new AppError('Fecha de vencimiento inválida.', 400));
+    if (expiresAt <= new Date()) return next(new AppError('La fecha de vencimiento debe ser futura.', 400));
+  }
+
+  const target = await User.findById(req.params.id).select('+roles');
+  if (!target) return next(new AppError('Usuario no encontrado', 404));
+
+  await target.setPlan(plan, expiresAt);
+  sendResponse(res, {
+    _id: target._id,
+    name: target.name,
+    plan: target.plan,
+    planStartedAt: target.planStartedAt,
+    planExpiresAt: target.planExpiresAt
+  }, 'Plan actualizado');
+});
+
+// Usuario: activar su perfil de artista (sin solicitud ni aprobación)
+exports.becomeArtist = catchAsync(async (req, res, next) => {
+  const user = await User.findById(req.user.id).select('+roles');
+  if (!user) return next(new AppError('Usuario no encontrado', 404));
+
+  if (!hasRole(user, 'artist')) {
+    user.roles = [...ensureRolesArray(user), 'artist'];
+    await user.save({ validateModifiedOnly: true });
+  }
+
+  if (wantsHTML(req)) return res.redirect(303, '/artists/panel');
+  sendResponse(res, { _id: user._id, roles: user.roles, plan: user.plan }, 'Tu perfil de artista está activo.');
+});
 
 // ADMIN: Forzar cambio de contraseña
 exports.resetUserPassword = catchAsync(async (req, res, next) => {

@@ -35,7 +35,7 @@ router.get(
 
 
 router.get('/',    artworkController.getAllArtworks); // acepta req.query.status/include
-router.get('/:id', artworkController.getApprovedArtwork);
+router.get('/:id', artworkController.getPublicArtwork);
 /* ------------------------------------------------------------------ */
 /*  CRUD básico (usuario logueado)                                     */
 /* ------------------------------------------------------------------ */
@@ -43,7 +43,7 @@ router.post(
   '/',
   requireUser,
   upload.single('image'),
-  artworkController.createArtwork           // siempre inicia en 'draft'
+  artworkController.createArtwork           // siempre inicia sin publicar
 );
 
 router.patch(
@@ -66,49 +66,55 @@ router.patch(
   artworkController.moveToTrash
 );
 
-// Cambiar a estado draft (PATCH /artworks/:id/draft)
+// Restaurar desde la papelera (queda sin publicar)
 router.patch(
-  '/:id/draft',
+  '/:id/restore',
   requireUser,
   isOwner(Artwork, 'artist'),
   artworkController.restoreArtwork
 );
 
 /* ------------------------------------------------------------------ */
-/*  Flujo de aprobación                                                */
+/*  Publicación (dueño o admin; aplica límites del plan)               */
 /* ------------------------------------------------------------------ */
 
-// draft → submitted  (dueño o admin)
 router.patch(
-  '/:id/submit',
+  '/:id/publish',
   requireUser,
-  isOwner(Artwork, 'artist'), // <-- aquí validas que sea dueño o admin
-  artworkController.submitArtwork
+  isOwner(Artwork, 'artist'),
+  artworkController.publishArtwork
 );
 
-// submitted → (sin estado intermedio) (solo admin)
 router.patch(
-  '/:id/start-review',
+  '/:id/unpublish',
   requireUser,
-  restrictTo('admin'),
-  artworkController.startReview
+  isOwner(Artwork, 'artist'),
+  artworkController.unpublishArtwork
 );
 
-// under_review → approved  (solo admin)
+/* ------------------------------------------------------------------ */
+/*  Selección Ox                                                       */
+/* ------------------------------------------------------------------ */
+
+// El artista postula su obra publicada (cupo mensual según plan)
 router.patch(
-  '/:id/approve',
+  '/:id/curation-request',
   requireUser,
-  restrictTo('admin'),
-  artworkController.approveArtwork
+  isOwner(Artwork, 'artist'),
+  artworkController.requestCuration
 );
 
-// under_review → rejected  (solo admin)
-router.patch(
-  '/:id/reject',
-  requireUser,
-  restrictTo('admin'),
-  artworkController.rejectArtwork
-);
+// Admin: aceptar, rechazar postulación o sacar de Selección Ox
+router.patch('/:id/curate',           requireUser, restrictTo('admin'), artworkController.curateArtwork);
+router.patch('/:id/curation-decline', requireUser, restrictTo('admin'), artworkController.declineCuration);
+router.patch('/:id/uncurate',         requireUser, restrictTo('admin'), artworkController.uncurateArtwork);
+
+/* ------------------------------------------------------------------ */
+/*  Moderación (solo admin)                                            */
+/* ------------------------------------------------------------------ */
+
+router.patch('/:id/hide',   requireUser, restrictTo('admin'), artworkController.hideArtwork);
+router.patch('/:id/unhide', requireUser, restrictTo('admin'), artworkController.unhideArtwork);
 
 /* ------------------------------------------------------------------ */
 /*  Gestión de Disponibilidad y Ventas                                */

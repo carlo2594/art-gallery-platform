@@ -26,7 +26,7 @@ function readAvail(q) {
 
 function buildArtworkFilter(q) {
   const filter = { 
-    status: 'approved', 
+    status: 'published', hiddenByAdmin: false, 
     deletedAt: null
   };
   const typesN = normArr(q.type);
@@ -75,7 +75,7 @@ function buildArtworkFilter(q) {
 // Nueva funciÃ³n para filtros de artista sin restricciÃ³n de availability
 function buildArtistArtworkFilter(q) {
   const filter = { 
-    status: 'approved', 
+    status: 'published', hiddenByAdmin: false, 
     deletedAt: null
     // NO incluye filtro de availability para mostrar todas las obras del artista
   };

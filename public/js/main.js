@@ -1746,34 +1746,6 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   })();
 
-  // Artist application: auto-prefix http(s) for link inputs
-  (function normalizeArtistApplicationLinks(){
-    try {
-      var form = document.getElementById('artistAppForm');
-      if (!form) return;
-      function normalize(el){
-        try {
-          var v = (el && el.value || '').trim();
-          if (!v) return;
-          if (/^https?:\/\//i.test(v)) { el.value = v; return; }
-          if (/^\/\//.test(v)) { el.value = 'https:' + v; return; }
-          el.value = 'https://' + v;
-        } catch(_){ }
-      }
-      form.addEventListener('submit', function(){
-        var inputs = form.querySelectorAll('input[name="links"]');
-        inputs.forEach(normalize);
-      });
-      form.addEventListener('blur', function(e){
-        var t = e && e.target;
-        if (t && t.name === 'links' && t.tagName === 'INPUT') normalize(t);
-      }, true);
-      form.addEventListener('change', function(e){
-        var t = e && e.target;
-        if (t && t.name === 'links' && t.tagName === 'INPUT') normalize(t);
-      });
-    } catch(_){ }
-  })();
 });
 
 // ==========================
@@ -2225,54 +2197,6 @@ __onReady(function () {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setupForgot(); setupReset(); });
   else { setupForgot(); setupReset(); }
-})();
-
-// ==========================
-// Become-artist: lista dinámica de enlaces
-// ==========================
-(function becomeArtist(){
-  function updateStates(list, addBtn, MAX_LINKS){
-    if (!list) return;
-    var items = list.querySelectorAll('.links-item');
-    items.forEach(function(item){
-      var btn = item.querySelector('[data-action="remove-link"]');
-      if (btn) btn.disabled = (items.length <= 1);
-    });
-    if (addBtn) {
-      var count = items.length;
-      addBtn.disabled = (count >= MAX_LINKS);
-      addBtn.setAttribute('aria-disabled', addBtn.disabled ? 'true' : 'false');
-      addBtn.title = addBtn.disabled ? 'Máximo de enlaces alcanzado' : 'Agregar enlace';
-    }
-  }
-  function addLink(list, MAX_LINKS, value){
-    var current = list.querySelectorAll('.links-item').length;
-    if (current >= MAX_LINKS) { updateStates(list, document.getElementById('addLinkBtn'), MAX_LINKS); return; }
-    var group = document.createElement('div');
-    group.className = 'input-group mb-2 links-item';
-    group.innerHTML = '<span class="input-group-text"><i class="fas fa-link"></i></span>' +
-                      '<input class="form-control" type="url" name="links" placeholder="https://tuweb.com o https://instagram.com/usuario" ' + (value? ('value="'+String(value).replace(/"/g,'&quot;')+'"') : '') + ' required>' +
-                      '<button class="btn btn-outline-secondary" type="button" data-action="remove-link" aria-label="Eliminar enlace" title="Eliminar"><i class="fas fa-xmark"></i></button>';
-    list.appendChild(group);
-    updateStates(list, document.getElementById('addLinkBtn'), MAX_LINKS);
-  }
-  function setup(){
-    var addBtn = document.getElementById('addLinkBtn');
-    var list = document.querySelector('.links-list');
-    var MAX_LINKS = 5;
-    if (!list || !addBtn) return;
-    addBtn.addEventListener('click', function(){ addLink(list, MAX_LINKS, ''); });
-    list.addEventListener('click', function(e){
-      var t = e.target;
-      var isBtn = t && (t.getAttribute('data-action')==='remove-link' || (t.closest && t.closest('[data-action="remove-link"]')));
-      if (!isBtn) return;
-      var btn = t.getAttribute('data-action')==='remove-link' ? t : t.closest('[data-action="remove-link"]');
-      var item = btn && btn.closest('.links-item');
-      if (item && list.querySelectorAll('.links-item').length > 1){ item.remove(); updateStates(list, addBtn, MAX_LINKS); }
-    });
-    updateStates(list, addBtn, MAX_LINKS);
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup); else setup();
 })();
 
 // ==========================

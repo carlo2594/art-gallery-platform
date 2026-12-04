@@ -12,7 +12,7 @@ const findArtworkByIdOrSlug = async (ArtworkModel, artworkId) => {
     // Buscar por ID
     artwork = await ArtworkModel.findOne({ 
       _id: artworkId, 
-      status: 'approved', 
+      status: 'published', hiddenByAdmin: false, 
       deletedAt: null 
     })
     .populate({ 
@@ -36,7 +36,7 @@ const findArtworkByIdOrSlug = async (ArtworkModel, artworkId) => {
     // Buscar por slug
     artwork = await ArtworkModel.findOne({ 
       slug: artworkId, 
-      status: 'approved', 
+      status: 'published', hiddenByAdmin: false, 
       deletedAt: null 
     })
     .populate({ 
@@ -62,7 +62,7 @@ const findArtworkByIdOrSlug = async (ArtworkModel, artworkId) => {
 const getPopularArtworks = async (ArtworkModel, limit = 20) => {
   return ArtworkModel
     .find({ 
-      status: 'approved',
+      status: 'published', hiddenByAdmin: false,
       deletedAt: null 
     })
     .sort({ views: -1 })
@@ -76,7 +76,7 @@ const getPopularArtworks = async (ArtworkModel, limit = 20) => {
 const getRecentArtworks = async (ArtworkModel, limit = 20) => {
   return ArtworkModel
     .find({
-      status: 'approved',
+      status: 'published', hiddenByAdmin: false,
       deletedAt: null
     })
     .sort({ createdAt: -1 })
@@ -84,8 +84,20 @@ const getRecentArtworks = async (ArtworkModel, limit = 20) => {
     .populate({ path: 'artist', select: 'name' });
 };
 
+/**
+ * Obtiene obras de Selección Ox (curadas) para la página de inicio
+ */
+const getCuratedArtworks = async (ArtworkModel, limit = 20) => {
+  return ArtworkModel
+    .find({ ...ArtworkModel.CURATED_FILTER })
+    .sort({ curatedAt: -1, createdAt: -1 })
+    .limit(limit)
+    .populate({ path: 'artist', select: 'name' });
+};
+
 module.exports = {
   findArtworkByIdOrSlug,
   getPopularArtworks,
-  getRecentArtworks
+  getRecentArtworks,
+  getCuratedArtworks
 };
