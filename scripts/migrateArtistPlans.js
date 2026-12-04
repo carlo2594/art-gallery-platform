@@ -18,7 +18,11 @@
 //   node scripts/migrateArtistPlans.js --apply         # aplica cambios
 //   node scripts/migrateArtistPlans.js --apply --no-curate-approved
 //
-// IMPORTANTE: haz un respaldo de la base de datos antes de usar --apply.
+// Con --apply, primero copia artworks y users a colecciones
+// `<nombre>_backup_premigration_<fecha>` en la misma base. Para revertir:
+//   en Atlas Data Explorer o mongosh, vaciar `artworks` y copiar de vuelta
+//   el respaldo (db.artworks_backup_...aggregate([{ $out: 'artworks' }])).
+//   Igual para users. Borra los respaldos cuando ya no los necesites.
 
 require('module-alias/register');
 const fs = require('fs');
@@ -95,6 +99,21 @@ async function main() {
     console.log(`${TAG} DRY-RUN terminado. Usa --apply para ejecutar la migración.`);
     await mongoose.connection.close();
     return;
+  }
+
+  /* ---------- Respaldo dentro de la misma base ---------- */
+  // Copia completa de artworks y users antes de cambiar nada. Para revertir,
+  // se restaura desde estas colecciones (ver comentario al inicio del archivo).
+  const stamp = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
+  for (const name of ['artworks', 'users']) {
+    const backupName = `${name}_backup_premigration_${stamp}`;
+    await mongoose.connection.collection(name).aggregate([{ $match: {} }, { $out: backupName }]).toArray();
+    const [orig, copy] = await Promise.all([
+      mongoose.connection.collection(name).countDocuments({}),
+      mongoose.connection.collection(backupName).countDocuments({}),
+    ]);
+    if (orig !== copy) throw new Error(`Respaldo incompleto de ${name}: ${copy}/${orig}. No se aplicó nada.`);
+    console.log(`${TAG} Respaldo creado: ${backupName} (${copy} documentos)`);
   }
 
   /* ---------- Obras ---------- */
