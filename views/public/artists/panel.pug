@@ -1,210 +1,150 @@
 ﻿extends /layouts/public
 
 block headExtra
-  if isMyPanel
-    link(rel='stylesheet', href='https://unpkg.com/cropperjs@1.6.1/dist/cropper.min.css')
-
+  link(rel='stylesheet', href='https://unpkg.com/cropperjs@1.6.1/dist/cropper.min.css')
 
 block content
-  main.main-content.artist-detail-page
-    // Hero Section
-    section.artist-profile-hero.artist-hero-section.position-relative.artist-hero-fullscreen
-      .hero-background.artist-hero-bg.position-absolute.w-100.h-100
-        - const heroCover = artist.coverImage
-        if heroCover
-          img.hero-bg-image.artist-bg-image.w-100.h-100.artist-image-cover(
-            src=heroCover,
-            alt=artist.name
-          )
-        else
-          .hero-bg-placeholder.artist-bg-placeholder.w-100.h-100.artist-gradient-bg
-      .hero-overlay.artist-hero-overlay.position-absolute.w-100.h-100.exhibition-hero-overlay
-      .hero-content.artist-hero-content.position-absolute.bottom-0.start-0.w-100.artist-hero-z-index
-        .container
-          .row
-            .col-12.col-lg-8
-              .artist-hero-info.artist-info-desktop.text-white.pb-5.artist-hero-card.p-4.p-lg-5
-                h1.hero-title.artist-name-desktop.display-2.fw-bold.mb-3.artist-title-font.artist-text-shadow= artist.name
-                if stats && stats.techniques && stats.techniques.length
-                  .artist-techniques-inline.d-flex.flex-wrap.align-items-center.gap-3.mb-4
-                    span.artist-techniques-heading.text-white-75.text-uppercase.small.fw-semibold Tecnicas
-                    .artist-techniques-tags.d-flex.flex-wrap.align-items-center.gap-2
-                      each technique in stats.techniques.slice(0, 10)
-                        - var normalizedTechnique = technique ? technique.toString().trim() : ''
-                        - normalizedTechnique = normalizedTechnique ? normalizedTechnique.charAt(0).toUpperCase() + normalizedTechnique.slice(1).toLowerCase() : ''
-                        if normalizedTechnique
-                          span.small.text-warning.fw-bold.artist-technique-tag= normalizedTechnique
-                    if stats.techniques.length > 10
-                      span.small.text-white-50.artist-techniques-more +#{stats.techniques.length - 10} mas
-                if artist.createdAt
-                  h2.hero-subtitle.artist-member-since.h4.mb-4.text-white-50.artist-subtitle-font.artist-text-shadow-light= `Miembro desde ${new Date(artist.createdAt).getFullYear()}`
-                if artist.bio
-                  p.hero-bio.artist-bio-desktop.lead.mb-4.text-white-75.artist-bio-style= artist.bio
-                .hero-meta.artist-meta-desktop.d-flex.flex-wrap.gap-4.mb-4
-                  if artist.location
-                    .meta-item.artist-location-item.d-flex.align-items-center
-                      i.fas.fa-map-marker-alt.me-2.text-warning
-                      span.text-white-75= artist.location
-                  if artist.website
-                    .meta-item.artist-website-item
-                      a.text-warning.text-decoration-none(href=artist.website, target="_blank", rel="noopener")
-                        i.fas.fa-globe.me-2
-                        span Sitio web
-                  if artist.social && artist.social.instagram
-                    .meta-item.artist-social-instagram
-                      a.text-warning.text-decoration-none(href=`https://instagram.com/${artist.social.instagram}`, target="_blank", rel="noopener")
-                        i.fab.fa-instagram.me-2
-                        span Instagram
-                  if artist.social && artist.social.x
-                    .meta-item.artist-social-x
-                      a.text-warning.text-decoration-none(href=`https://x.com/${artist.social.x}`, target="_blank", rel="noopener")
-                        i.fab.fa-x.me-2
-                  if artist.social && artist.social.facebook
-                    .meta-item.artist-social-facebook
-                      a.text-warning.text-decoration-none(href=`https://facebook.com/${artist.social.facebook}`, target="_blank", rel="noopener")
-                        i.fab.fa-facebook.me-2
-                        span Facebook
-                if !isMyPanel
-                  .hero-actions.artist-actions-desktop.d-flex.gap-3
-                    // Botón Seguir/Siguiendo
-                    - var following = typeof isFollowing !== 'undefined' ? isFollowing : false;
-                    button.btn.btn-outline-light.btn-lg.px-4.artist-follow-btn.artist-action-btn(type="button" data-artist-id=artist._id aria-pressed=following ? 'true' : 'false' class= following ? 'active' : '')
-                      i.fas.fa-heart.me-2
-                      | #{following ? 'Siguiendo' : 'Seguir'}
-                    button.btn.btn-outline-light.btn-lg.px-4.artist-share-btn.artist-action-btn
-                      i.fas.fa-share.me-2
-                      | Compartir
-                if isMyPanel
-                  .hero-actions.artist-actions-desktop.mt-3.d-flex.flex-wrap.gap-2
-                    // Botón controlado por JS: abre modal de crear o el modal de límite
-                    //- Botón \"Agregar obra\" eliminado
-                    button.btn.btn-outline-light.btn-sm(data-bs-toggle='modal', data-bs-target='#artistCoverModal')
-                      i.fas.fa-image.me-2
-                      | Editar portada
-                    a.btn.btn-outline-light.btn-sm(href='/edit-profile')
-                      i.fas.fa-user-edit.me-2
-                      | Editar perfil
-
-    // Obras del artista
-    if artworks && artworks.length > 0
-      section.artist-artworks.artist-artworks-section.py-5.artist-artworks-bg
-        .container
-          .row.mb-5
-            .col-12
-              .d-flex.justify-content-between.align-items-center.mb-4
-                h2.section-title.artist-artworks-title.display-5.fw-bold.mb-0.artist-section-title= `Obras de ${artist.name}`
-                if isMyPanel
-                  a#artistAddArtworkBtn.btn.btn-primary.btn-lg.px-4.py-2.artist-add-artwork-btn(
-                    href='/artists/panel/artworks/new'
-                    aria-label='Agregar obras'
-                  )
-                    i.fas.fa-plus.me-2.artist-add-artwork-icon
-                    | Agregar obras
-              - var displayText = artworks.length === totalArtworks ? `${totalArtworks} obra${totalArtworks === 1 ? '' : 's'}` : `Mostrando ${artworks.length} de ${totalArtworks} obras`
-              p.lead.text-muted.artist-artworks-subtitle= `${displayText} de este talentoso artista`
-        if totalArtworks > 1
-          section.filters-toolbar.artist-filters-section.py-2
-            .container-xxl.d-flex.align-items-center.flex-wrap.gap-2.artist-container-padding
-              - var q = typeof q !== 'undefined' ? q : {};
-              - var techniques = typeof techniques !== 'undefined' ? techniques : [];
-              - var priceBounds = typeof priceBounds !== 'undefined' ? priceBounds : {};
-              - var appliedPrice = typeof appliedPrice !== 'undefined' ? appliedPrice : {};
-              - var actionUrl = `/artists/panel`;
-              include /public/artworks/_artworkFilters.pug
-        .container-xxl.artworks-flex.artist-artworks-grid.artist-container-padding
-          if artworks && artworks.length
-            .artworks-grid-paginate.artist-artworks-paginate
-              - var backTo = typeof currentPath !== 'undefined' ? currentPath : ''
-              include /public/artworks/_artworkGrid.pug
-              include /public/artworks/_artworkPagination.pug
+  - const firstName = (artist.name || '').split(/\s+/)[0] || artist.name
+  - const initials = (artist.name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('')
+  - const works = tab === 'unpublished' ? unpublished : published
+  main.main-content.ox-panel
+    .ox-panel__wrap
+      //- Encabezado compacto
+      section.ox-panel__head
+        .ox-panel__identity
+          if artist.profileImage
+            img.ox-panel__avatar(src=artist.profileImage alt='' aria-hidden='true')
           else
-            h3.h5.mt-4.text-muted.artist-no-filtered-artworks No se encontraron obras con estos filtros.
-    else
-      section.no-artworks.artist-no-artworks-section.py-5.text-center
-        .container
-          .d-flex.justify-content-between.align-items-center.mb-4
-            h2.section-title.artist-no-artworks-title.display-4.fw-bold.mb-0.artist-section-title= `Obras de ${artist.name}`
-            if isMyPanel
-              a#artistAddArtworkBtn.btn.btn-primary.btn-lg.px-4.py-2.artist-add-artwork-btn(
-                href='/artists/panel/artworks/new'
-                aria-label='Agregar obras'
-              )
-                i.fas.fa-plus.me-2.artist-add-artwork-icon
-                | Agregar obras
-          if stats.totalArtworks > 1
-            section.filters-toolbar.artist-no-artworks-filters.py-2.mb-4
-              .container-xxl.d-flex.align-items-center.flex-wrap.gap-2.artist-container-padding
-                - var q = typeof q !== 'undefined' ? q : {};
-                - var techniques = typeof techniques !== 'undefined' ? techniques : [];
-                - var priceBounds = typeof priceBounds !== 'undefined' ? priceBounds : {};
-                - var appliedPrice = typeof appliedPrice !== 'undefined' ? appliedPrice : {};
-                - var actionUrl = `/artists/panel`;
-                include /public/artworks/_artworkFilters.pug
-          .row.justify-content-center.mt-3
-            .col-lg-6
-              i.fas.fa-palette.fa-4x.text-muted.mb-4.artist-no-artworks-icon
-              if stats.totalArtworks > 1
-                h3.h4.mb-3.text-muted.artist-filtered-message No se encontraron obras con estos filtros
-                p.text-muted.artist-filter-help Prueba ajustar los filtros o
-                  |  
-                  a(href=actionUrl) limpiar todos los filtros
-                  |  para ver todas las obras de #{artist.name}
-              else if stats.totalArtworks === 1
-                h3.h4.mb-3.text-muted.artist-single-work= `${artist.name} tiene una obra publicada`
-                p.text-muted.artist-single-work-message Esta es la única obra disponible de este talentoso artista. ¡Vuelve pronto para ver más creaciones!
+            .ox-panel__avatar.ox-panel__avatar--initials(aria-hidden='true')= initials
+          .ox-panel__who
+            .ox-panel__title-row
+              h1.ox-panel__hello
+                | Hola,
+                |
+                em(translate='no')= firstName
+              span.ox-panel__plan(class=`is-${planId}`)= planLabel
+            p.ox-panel__meta
+              if artist.createdAt
+                | Miembro desde #{new Date(artist.createdAt).getFullYear()}
+              if artist.location
+                |  · #{artist.location}
+        .ox-panel__actions
+          if artist.slug
+            a.ox-panel__btn(href=`/artists/${artist.slug}`) Ver mi perfil público
+          button.ox-panel__btn(type='button' data-bs-toggle='modal' data-bs-target='#artistCoverModal') Editar portada
+          a.ox-panel__btn(href='/edit-profile') Editar perfil
+          a.ox-panel__btn.ox-panel__btn--primary(href='/artists/panel/artworks/new')
+            i.fas.fa-plus.me-2(aria-hidden='true')
+            | Subir obra
+
+      #artistPanelAlerts(aria-live='polite')
+
+      //- Primeros pasos (se oculta cuando están todos listos)
+      if stepsDone < steps.length
+        section.ox-panel__steps(aria-labelledby='panelStepsTitle')
+          .ox-panel__steps-top
+            h2#panelStepsTitle Completa tu perfil
+            span.ox-panel__steps-count #{stepsDone} de #{steps.length} listos
+          .ox-panel__progress(role='progressbar' aria-valuemin='0' aria-valuemax=steps.length aria-valuenow=stepsDone aria-label='Avance del perfil')
+            .ox-panel__progress-bar(style=`width: ${Math.round((stepsDone / steps.length) * 100)}%`)
+          ul.ox-panel__step-list
+            each st, i in steps
+              li
+                if st.modal
+                  button.ox-panel__step(type='button' class=st.done ? 'is-done' : '' data-bs-toggle='modal' data-bs-target=st.modal)
+                    span.ox-panel__step-dot(aria-hidden='true')= st.done ? '✓' : (i + 1)
+                    span.ox-panel__step-label= st.label
+                else
+                  a.ox-panel__step(href=st.href class=st.done ? 'is-done' : '')
+                    span.ox-panel__step-dot(aria-hidden='true')= st.done ? '✓' : (i + 1)
+                    span.ox-panel__step-label= st.label
+
+      //- Números
+      section.ox-panel__stats(aria-label='Resumen')
+        each s in stats
+          .ox-panel__stat
+            span.ox-panel__stat-label= s.label
+            span.ox-panel__stat-value= s.value
+            .ox-panel__meter(aria-hidden='true')
+              .ox-panel__meter-bar(class=`is-${s.tone}` style=`width: ${s.pct}%`)
+            span.ox-panel__stat-hint= s.hint
+
+      //- Obras + plan
+      section.ox-panel__main
+        .ox-panel__works
+          .ox-panel__works-top
+            h2 Mis obras
+            nav.ox-panel__tabs(aria-label='Estado de las obras')
+              a.ox-panel__tab(href='/artists/panel?tab=published' class=tab === 'published' ? 'is-active' : '' aria-current=tab === 'published' ? 'page' : false) Publicadas (#{published.length})
+              a.ox-panel__tab(href='/artists/panel?tab=unpublished' class=tab === 'unpublished' ? 'is-active' : '' aria-current=tab === 'unpublished' ? 'page' : false) No publicadas (#{unpublished.length})
+
+          if works.length
+            .ox-panel__grid
+              each w in works
+                article.ox-panel__card(id=`work-${w._id}`)
+                  .ox-panel__thumb
+                    if w.imageUrl
+                      if w.media && w.media.src
+                        img(src=w.media.src srcset=w.media.srcset sizes=w.media.sizes alt=w.title loading='lazy' decoding='async')
+                      else
+                        img(src=w.imageUrl alt=w.title loading='lazy' decoding='async')
+                    else
+                      span.ox-panel__thumb-empty Sin imagen
+                    if w.chip
+                      span.ox-panel__chip(class=`is-${w.chip.kind}`)= w.chip.label
+                  .ox-panel__card-body
+                    h3(translate='no')= w.title
+                    p.ox-panel__card-meta
+                      = [w.technique, w.size].filter(Boolean).join(' · ') || 'Sin técnica ni medidas'
+                    if w.status === 'published'
+                      p.ox-panel__card-meta #{w.views} vistas · #{w.favorites} favoritos
+                    else if w.missing.length
+                      p.ox-panel__card-warn Falta: #{w.missing.join(', ')}
+                    else
+                      p.ox-panel__card-meta Solo tú la ves
+                    if w.declinedNote
+                      p.ox-panel__card-note Nota de la galería: #{w.declinedNote}
+                  .ox-panel__card-actions
+                    if w.status === 'unpublished'
+                      button.ox-panel__btn.ox-panel__btn--primary.ox-panel__btn--sm(type='button' data-panel-action='publish' data-artwork-id=w._id) Publicar
+                    else if w.canRequestCuration
+                      button.ox-panel__btn.ox-panel__btn--primary.ox-panel__btn--sm(type='button' data-panel-action='curation-request' data-artwork-id=w._id) Postular a Selección Ox
+                    a.ox-panel__btn.ox-panel__btn--sm(href=`/artists/panel/artworks/new?artworkId=${w._id}`) Editar
+                    if w.status === 'published'
+                      button.ox-panel__btn.ox-panel__btn--sm.ox-panel__btn--quiet(type='button' data-panel-action='unpublish' data-artwork-id=w._id) Despublicar
+                    else
+                      button.ox-panel__btn.ox-panel__btn--sm.ox-panel__btn--quiet(type='button' data-panel-action='trash' data-artwork-id=w._id) Eliminar
+          else
+            .ox-panel__empty
+              if tab === 'published'
+                p Aún no tienes obras publicadas.
+                a.ox-panel__btn.ox-panel__btn--primary(href='/artists/panel/artworks/new') Sube tu primera obra
               else
-                h3.h4.mb-3.text-muted.artist-no-published-works= `${artist.name} aún no tiene obras publicadas`
-                 p.text-muted.artist-portfolio-message Este artista está preparando su portfolio. ¡Vuelve pronto para ver sus creaciones!
+                p No tienes obras sin publicar.
 
-    if isMyPanel
-      //- Gestión de obras del artista: no publicadas / publicadas
-      section.artist-manage-section.py-5
-        .container
-          .row
-            .col-12
-              h2.h4.mb-3 Gestión de mis obras
-              p.text-muted.small Publica tus obras cuando estén listas y postula las mejores a Selección Ox.
-              #artistPanelAlerts
-          .row.g-4
-            .col-12.col-lg-6
-              .card.shadow-sm
-                .card-header.bg-light.d-flex.align-items-center.justify-content-between
-                  span.fw-semibold No publicadas
-                    span#countUnpublished.badge.bg-secondary.ms-2 0
-                  button.btn.btn-sm.btn-outline-primary(type='button' data-action='reload-lists')
-                    i.fas.fa-rotate-right.me-1
-                    | Actualizar
-                .card-body
-                  ul.list-group.list-group-flush#artistUnpublishedList
-                    li.list-group-item.text-muted.small No tienes obras sin publicar.
-            .col-12.col-lg-6
-              .card.shadow-sm
-                .card-header.bg-light.d-flex.align-items-center.justify-content-between
-                  span.fw-semibold Publicadas
-                    span#countPublished.badge.bg-secondary.ms-2 0
-                  button.btn.btn-sm.btn-outline-primary(type='button' data-action='reload-lists')
-                    i.fas.fa-rotate-right.me-1
-                    | Actualizar
-                .card-body
-                  ul.list-group.list-group-flush#artistPublishedList
-                    li.list-group-item.text-muted.small Aún no tienes obras publicadas.
+        aside.ox-panel__plan-card(class=planId === 'free' ? 'is-offer' : 'is-active')
+          if planId === 'free'
+            span.ox-panel__plan-kicker Plan Fundador
+            h2 Muestra todo tu trabajo
+            p Los primeros artistas de la galería reciben los beneficios de Pro.
+            ul
+              li Hasta #{fmtMax(proPlan.maxPublished)} obras publicadas
+              li #{proPlan.maxImagesPerArtwork} fotos por obra
+              li #{proPlan.curationRequestsPerMonth} postulaciones a Selección Ox al mes
+              li Estadísticas por obra
+            a.ox-panel__btn.ox-panel__btn--dark(href='/contact') Quiero ser Fundador
+          else
+            span.ox-panel__plan-kicker= planLabel
+            h2 Tu plan está activo
+            ul
+              li Hasta #{fmtMax(proPlan.maxPublished)} obras publicadas
+              li #{proPlan.maxImagesPerArtwork} fotos por obra
+              li #{proPlan.curationRequestsPerMonth} postulaciones a Selección Ox al mes
+            if planExpiresAt
+              p Vence el #{new Date(planExpiresAt).toLocaleDateString((typeof dateLocale !== 'undefined' ? dateLocale : 'es-ES'))}
 
-    // Botón de volver
-  section.back-navigation.py-4
-    .container
-      .row
-        .col-12.text-center
-          a.btn.btn-outline-primary.btn-lg.artist-back-btn.ox-back-btn(href="/artists" aria-label="Volver")
-            i.fas.fa-arrow-left.me-2
-            | Volver
-
-  
-  if isMyPanel
-    // Modal para editar portada
-    //- include ./_artistAddArtworkModal.pug
-    include ./_artistCoverModal.pug
+  include ./_artistCoverModal.pug
 
 block scriptsExtra
-  if isMyPanel
-    script(src='https://unpkg.com/cropperjs@1.6.1/dist/cropper.min.js')
-    script(src='/js/artist-panel.js?v=' + assetVersion)
+  script(src='https://unpkg.com/cropperjs@1.6.1/dist/cropper.min.js')
+  script(src='/js/artist-panel.js?v=' + assetVersion)

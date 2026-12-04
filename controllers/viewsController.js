@@ -1147,11 +1147,6 @@ exports.getExhibitionDetail = catchAsync(async (req, res, next) => {
 
 // Panel de artista: muestra el propio perfil del artista autenticado
 exports.getMyArtistPanel = catchAsync(async (req, res, next) => {
-  const { buildArtistArtworkFilter, getArtworkSort } = require('@utils/artworkSearch');
-  const { getPaginationParams } = require('@utils/pagination');
-  const { getPriceRanges } = require('@utils/priceUtils');
-  const Follow = require('@models/followModel');
-
   const currentUser = (res.locals && res.locals.currentUser) || null;
   if (!currentUser) {
     const returnTo = encodeURIComponent(req.originalUrl || '/artists/panel');
@@ -1164,109 +1159,138 @@ exports.getMyArtistPanel = catchAsync(async (req, res, next) => {
     });
   }
 
-  const q = req.query || {};
+  const { getPlanForUser, getEffectivePlanId, remaining } = require('@config/plans');
+  const { publishBlockers } = require('@utils/planLimits');
+  const ArtworkView = require('@models/artworkViewModel');
+  const { buildPublicSrcSet } = require('@utils/media');
 
-  // Buscar el artista por ID del usuario autenticado (sin lanzar 404 si no hay slug)
-  let artistDoc = await User.findById(currentUser.id)
-    .select('name bio profileImage coverImage createdAt slug email location website social followersCount +roles')
+  const artist = await User.findById(currentUser.id)
+    .select('name bio profileImage coverImage createdAt slug location plan planExpiresAt +roles')
     .lean();
-  if (!artistDoc) {
-    // Fallback a los datos mínimos del usuario en sesión para no romper el panel
-    artistDoc = {
-      _id: currentUser.id,
-      name: currentUser.name,
-      roles: currentUser.roles || [],
-      profileImage: currentUser.profileImage,
-      coverImage: currentUser.coverImage,
-      bio: currentUser.bio,
-      website: currentUser.website,
-      location: currentUser.country,
-      social: currentUser.social,
-      createdAt: new Date()
-    };
-  }
-  const artist = artistDoc;
+  if (!artist) return res.redirect('/login?returnTo=%2Fartists%2Fpanel');
 
-  // Filtro base: obras del artista publicadas, visibles y no borradas
-  const baseFilter = {
-    artist: artist._id,
-    status: 'published', hiddenByAdmin: false,
-    deletedAt: null
-  };
+  const planId = getEffectivePlanId(artist);
+  const plan = getPlanForUser(artist);
+  const PLAN_LABELS = { free: 'Plan Gratis', pro: 'Plan Pro', founder: 'Plan Fundador' };
 
-  // Aplicar filtros adicionales (técnica, precio, etc.)
-  const artworkFilter = buildArtistArtworkFilter(q);
-  const combinedFilter = { ...baseFilter, ...artworkFilter };
+  // Todas las obras del artista que no están en la papelera
+  const works = await Artwork.find({ artist: artist._id, deletedAt: null, status: { $in: ['published', 'unpublished'] } })
+    .select('title slug imageUrl imagePublicId imageWidth_px imageHeight_px technique width_cm height_cm status curated curationRequest hiddenByAdmin views favoritesCount createdAt updatedAt')
+    .sort({ updatedAt: -1 })
+    .lean();
 
-  // Paginación (máximo 9 obras por página)
-  const { page, perPage, skip } = getPaginationParams(req.query, 9, 9);
-
-  // Ordenamiento
-  const sort = getArtworkSort(q.sort) || { createdAt: -1 };
-
-  // Consultas paralelas
-  const [
-    totalArtworks,
-    artworksRaw,
-    allArtworks, // Para estadísticas generales
-    techniques,
-    bounds
-  ] = await Promise.all([
-    Artwork.countDocuments(combinedFilter),
-    Artwork.find(combinedFilter)
-      .select('title slug imageUrl imagePublicId imageWidth_px imageHeight_px technique width_cm height_cm size completedAt views favoritesCount artist availability price_cents createdAt')
-      .populate({ path: 'artist', select: 'name' })
-      .sort(sort)
-      .skip(skip)
-      .limit(perPage)
-      .lean(),
-    Artwork.find(baseFilter).populate({ path: 'artist', select: 'name' }),
-    getArtistTechniques(Artwork, artist._id),
-    getArtistPriceBounds(Artwork, artist._id)
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const prevMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const ids = works.map((w) => w._id);
+  const [viewsThisMonth, viewsPrevMonth, curationUsed] = await Promise.all([
+    ids.length ? ArtworkView.countDocuments({ artwork: { $in: ids }, createdAt: { $gte: monthStart } }) : 0,
+    ids.length ? ArtworkView.countDocuments({ artwork: { $in: ids }, createdAt: { $gte: prevMonthStart, $lt: monthStart } }) : 0,
+    Artwork.countCurationRequestsThisMonth(artist._id, now)
   ]);
 
-  const totalPages = Math.max(1, Math.ceil(totalArtworks / perPage));
-  const { buildPublicSrcSet } = require('@utils/media');
-  const artworksMapped = artworksRaw.map(a => {
-    try {
-      if (a.imagePublicId) {
-        a._media = buildPublicSrcSet(a.imagePublicId, { widths: [400,800,1200], sizes: '(max-width: 768px) 90vw, (max-width: 1200px) 45vw, 33vw', type: 'upload' });
-      } else if (a.imageUrl) {
-        a._media = buildPublicSrcSet(a.imageUrl, { widths: [400,800,1200], sizes: '(max-width: 768px) 90vw, (max-width: 1200px) 45vw, 33vw', type: 'fetch' });
-      }
-    } catch(_) {}
-    return a;
-  });
-  const { appliedPrice, priceBounds } = getPriceRanges(q, bounds);
-
-  // Estado de seguimiento del usuario actual: en panel siempre es propio, pero mantenemos consistencia
-  let isFollowing = false;
-  try {
-    if (currentUser && currentUser.id) {
-      isFollowing = !!(await Follow.exists({ follower: currentUser.id, artist: artist._id }));
+  const FIELD_LABELS = { title: 'título', imageUrl: 'imagen', width_cm: 'medidas', height_cm: 'medidas', technique: 'técnica' };
+  const curationLeft = remaining(plan.curationRequestsPerMonth, curationUsed);
+  const toCard = (w) => {
+    const cr = w.curationRequest || {};
+    const requestedThisMonth = Boolean(cr.requestedAt && new Date(cr.requestedAt) >= monthStart);
+    let chip = null;
+    if (w.status === 'published') {
+      if (w.hiddenByAdmin) chip = { label: 'Oculta por la galería', kind: 'hidden' };
+      else if (w.curated) chip = { label: '★ Selección Ox', kind: 'curated' };
+      else if (cr.status === 'pending') chip = { label: 'Postulada', kind: 'pending' };
+    } else {
+      chip = { label: 'Sin publicar', kind: 'draft' };
     }
-  } catch (_) {}
+    const missing = w.status === 'unpublished'
+      ? Array.from(new Set(publishBlockers(w).missing.map((f) => FIELD_LABELS[f] || f)))
+      : [];
+    const canRequestCuration = w.status === 'published' && !w.hiddenByAdmin && !w.curated &&
+      cr.status !== 'pending' && !requestedThisMonth && (curationLeft === null || curationLeft > 0);
+    let media = null;
+    try {
+      if (w.imagePublicId) media = buildPublicSrcSet(w.imagePublicId, { widths: [400, 800], sizes: '(max-width: 768px) 90vw, 280px', type: 'upload' });
+      else if (w.imageUrl) media = buildPublicSrcSet(w.imageUrl, { widths: [400, 800], sizes: '(max-width: 768px) 90vw, 280px', type: 'fetch' });
+    } catch (_) {}
+    return {
+      _id: String(w._id),
+      title: w.title || '(Sin título)',
+      slug: w.slug,
+      imageUrl: w.imageUrl,
+      media,
+      technique: w.technique,
+      size: (w.width_cm && w.height_cm) ? `${w.height_cm} × ${w.width_cm} cm` : '',
+      views: Number(w.views) || 0,
+      favorites: Number(w.favoritesCount) || 0,
+      status: w.status,
+      chip,
+      missing,
+      canRequestCuration,
+      declinedNote: cr.status === 'declined' && cr.note ? cr.note : ''
+    };
+  };
+  const published = works.filter((w) => w.status === 'published').map(toCard);
+  const unpublished = works.filter((w) => w.status === 'unpublished').map(toCard);
 
-  const stats = buildArtistStats(allArtworks);
+  const pct = (n, max) => (max ? Math.min(100, Math.round((n / max) * 100)) : 100);
+  const fmtMax = (max) => (max === null || max === undefined ? 'Sin límite' : max);
+  const stats = [
+    {
+      label: 'Obras publicadas',
+      value: plan.maxPublished === null ? String(published.length) : `${published.length} / ${plan.maxPublished}`,
+      pct: pct(published.length, plan.maxPublished),
+      hint: PLAN_LABELS[planId],
+      tone: 'yellow'
+    },
+    {
+      label: 'Vistas este mes',
+      value: String(viewsThisMonth),
+      pct: pct(viewsThisMonth, Math.max(viewsThisMonth, viewsPrevMonth, 1)),
+      hint: `Mes pasado: ${viewsPrevMonth}`,
+      tone: 'orange'
+    },
+    {
+      label: 'Favoritos',
+      value: String(works.reduce((n, w) => n + (Number(w.favoritesCount) || 0), 0)),
+      pct: 100,
+      hint: 'En todas tus obras',
+      tone: 'blue'
+    },
+    {
+      label: 'Postulaciones a Selección Ox',
+      value: plan.curationRequestsPerMonth === null ? String(curationUsed) : `${curationUsed} / ${plan.curationRequestsPerMonth}`,
+      pct: pct(curationUsed, plan.curationRequestsPerMonth),
+      hint: curationLeft === null ? 'Sin límite este mes' : `Te quedan ${curationLeft} este mes`,
+      tone: 'yellow'
+    }
+  ];
+
+  const steps = [
+    { label: 'Foto de perfil', done: Boolean(artist.profileImage), href: '/edit-profile' },
+    { label: 'Portada', done: Boolean(artist.coverImage), href: '#', modal: '#artistCoverModal' },
+    { label: 'Escribe tu biografía', done: Boolean(artist.bio && artist.bio.trim()), href: '/edit-profile' },
+    { label: 'Publica tu primera obra', done: published.length > 0, href: '/artists/panel/artworks/new' },
+    { label: 'Postula a Selección Ox', done: works.some((w) => w.curated || (w.curationRequest && w.curationRequest.requestedAt)), href: '/artists/panel?tab=published' }
+  ];
+  const stepsDone = steps.filter((st) => st.done).length;
+
+  const tab = req.query.tab === 'unpublished' ? 'unpublished' : 'published';
 
   return res.status(200).render('public/artists/panel', {
-    title: `${artist.name} · Galería del Ox`,
+    title: 'Mi panel · Galería del Ox',
     artist,
-    artworks: artworksMapped,
-    stats,
-    techniques,
-    priceBounds,
-    appliedPrice,
-    page,
-    perPage,
-    totalPages,
-    totalArtworks,
-    q,
-    // En el panel, las acciones de filtro y paginación deben permanecer en esta ruta
-    actionUrl: `/artists/panel`,
-    isFollowing,
     isMyPanel: true,
-    maxDrafts: parseInt(process.env.MAX_DRAFTS_PER_ARTIST || '10', 10)
+    planId,
+    planLabel: PLAN_LABELS[planId],
+    planExpiresAt: planId !== 'free' ? artist.planExpiresAt : null,
+    proPlan: require('@config/plans').PLANS.pro,
+    fmtMax,
+    stats,
+    steps,
+    stepsDone,
+    tab,
+    published,
+    unpublished
   });
 });
 

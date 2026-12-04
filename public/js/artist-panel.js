@@ -45,13 +45,20 @@
     container.appendChild(el);
   }
 
-  // ---------- Acciones sobre obras ----------
+  // ---------- Acciones de las tarjetas de obra ----------
+  // Botones con data-panel-action = publish | unpublish | curation-request | trash
+  const ACTIONS = {
+    publish: { ok: "Obra publicada.", fail: "No se pudo publicar" },
+    unpublish: { ok: "La obra ya no está publicada.", fail: "No se pudo despublicar" },
+    "curation-request": { ok: "Tu obra fue postulada a Selección Ox.", fail: "No se pudo postular" },
+    trash: { ok: "Obra enviada a la papelera.", fail: "No se pudo eliminar", confirm: "¿Seguro que quieres eliminar esta obra?" },
+  };
+
   function errorMessage(err, fallback) {
     const d = err && err.response && err.response.data;
     return (
       (d && d.error && d.error.message) ||
       (d && d.message) ||
-      (err && err.normalized && err.normalized.message) ||
       (err && err.message) ||
       fallback
     );
@@ -65,198 +72,44 @@
   function patchAction(id, action) {
     const url = "/api/v1/artworks/" + encodeURIComponent(id) + "/" + action;
     if (window.api) return window.api.patch(url);
-    return fetch(url, { method: "PATCH", credentials: "same-origin" }).then(
-      (r) =>
-        r.json().then((body) => {
-          if (!r.ok) {
-            const e = new Error((body && body.error && body.error.message) || body.message || "Error");
-            e.response = { data: body };
-            throw e;
-          }
-          return body;
-        })
+    return fetch(url, { method: "PATCH", credentials: "same-origin" }).then((r) =>
+      r.json().then((body) => {
+        if (!r.ok) {
+          const e = new Error((body && body.error && body.error.message) || body.message || "Error");
+          e.response = { data: body };
+          throw e;
+        }
+        return body;
+      })
     );
   }
 
-  function editUrl(id) {
-    return "/artists/panel/artworks/new?artworkId=" + encodeURIComponent(id);
-  }
-
-  function runAction(id, action, okMsg, failMsg) {
-    return patchAction(id, action)
-      .then(() => {
-        alertToast("success", okMsg);
-        loadLists();
-      })
-      .catch((err) => {
-        alertToast("warning", errorMessage(err, failMsg));
-        // Si faltan datos para publicar, llevar al editor de la obra
-        if (errorCode(err) === "MISSING_FIELDS") {
-          setTimeout(() => { window.location.href = editUrl(id); }, 1200);
-        }
-      });
-  }
-
-  function makeButton(cls, text, onClick) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "btn btn-sm " + cls;
-    b.textContent = text;
-    b.addEventListener("click", onClick);
-    return b;
-  }
-
-  function makeBadge(cls, text) {
-    const s = document.createElement("span");
-    s.className = "badge " + cls;
-    s.textContent = text;
-    return s;
-  }
-
-  // ---------- Listas: No publicadas / Publicadas ----------
-  function renderList(listEl, items, status) {
-    if (!listEl) return;
-    listEl.innerHTML = "";
-    const countEl = qs(status === "published" ? "#countPublished" : "#countUnpublished");
-    if (countEl) countEl.textContent = String((items || []).length);
-
-    if (!Array.isArray(items) || items.length === 0) {
-      const li = document.createElement("li");
-      li.className = "list-group-item text-muted small";
-      li.textContent =
-        status === "published" ? "Aún no tienes obras publicadas." : "No tienes obras sin publicar.";
-      listEl.appendChild(li);
-      return;
-    }
-
-    items.forEach((a) => {
-      const li = document.createElement("li");
-      li.className = "list-group-item d-flex align-items-center justify-content-between gap-2 flex-wrap";
-
-      const left = document.createElement("div");
-      left.className = "d-flex align-items-center gap-2";
-      if (a.imageUrl) {
-        const img = document.createElement("img");
-        img.src = a.imageUrl;
-        img.alt = a.title || "obra";
-        img.className = "rounded artist-panel-thumb";
-        left.appendChild(img);
-      }
-      const title = document.createElement("div");
-      const strong = document.createElement("strong");
-      strong.textContent = a.title || "(Sin título)";
-      title.appendChild(strong);
-      if (a.technique) title.appendChild(document.createTextNode(" · " + a.technique));
-      left.appendChild(title);
-
-      const right = document.createElement("div");
-      right.className = "d-flex align-items-center gap-2 flex-wrap";
-
-      if (status === "unpublished") {
-        right.appendChild(makeButton("btn-primary", "Publicar", () =>
-          runAction(a._id, "publish", "Obra publicada.", "No se pudo publicar")));
-        right.appendChild(makeButton("btn-outline-secondary", "Editar", () => {
-          window.location.href = editUrl(a._id);
-        }));
-        right.appendChild(makeButton("btn-outline-danger", "Eliminar", () => trashArtwork(a._id, li)));
-      } else {
-        const cr = a.curationRequest || {};
-        if (a.hiddenByAdmin) {
-          right.appendChild(makeBadge("bg-secondary", "Oculta por la galería"));
-        } else if (a.curated) {
-          right.appendChild(makeBadge("bg-success", "Selección Ox"));
-        } else if (cr.status === "pending") {
-          right.appendChild(makeBadge("bg-warning text-dark", "Postulada a Selección Ox"));
-        } else {
-          right.appendChild(makeButton("btn-outline-primary", "Postular a Selección Ox", () =>
-            runAction(a._id, "curation-request", "Tu obra fue postulada a Selección Ox.", "No se pudo postular")));
-        }
-        if (cr.status === "declined" && cr.note) {
-          const note = document.createElement("div");
-          note.className = "small text-muted mt-1";
-          note.textContent = "Nota de la galería: " + cr.note;
-          title.appendChild(note);
-        }
-        right.appendChild(makeButton("btn-outline-secondary", "Editar", () => {
-          window.location.href = editUrl(a._id);
-        }));
-        right.appendChild(makeButton("btn-outline-secondary", "Despublicar", () =>
-          runAction(a._id, "unpublish", "La obra ya no está publicada.", "No se pudo despublicar")));
-      }
-
-      li.appendChild(left);
-      li.appendChild(right);
-      listEl.appendChild(li);
-    });
-  }
-
-  function fetchList(status) {
-    const url = "/api/v1/artworks/status/" + encodeURIComponent(status);
-    if (window.api) {
-      return window.api
-        .get(url, {
-          headers: { Accept: "application/json" },
-          withCredentials: true,
-        })
-        .then((res) => {
-          const data = (res && res.data && res.data.data) || [];
-          return Array.isArray(data) ? data : [];
+  function hookCardActions() {
+    document.addEventListener("click", function (e) {
+      const btn = e.target.closest && e.target.closest("[data-panel-action]");
+      if (!btn) return;
+      const action = btn.getAttribute("data-panel-action");
+      const id = btn.getAttribute("data-artwork-id");
+      const meta = ACTIONS[action];
+      if (!meta || !id) return;
+      if (meta.confirm && !window.confirm(meta.confirm)) return;
+      btn.disabled = true;
+      patchAction(id, action)
+        .then(() => {
+          alertToast("success", meta.ok);
+          setTimeout(() => window.location.reload(), 700);
         })
         .catch((err) => {
-          console.error("[ArtistPanel] fetchList error (axios)", err);
-          return [];
+          btn.disabled = false;
+          alertToast("warning", errorMessage(err, meta.fail));
+          // Si faltan datos para publicar, llevar al editor de la obra
+          if (errorCode(err) === "MISSING_FIELDS") {
+            setTimeout(() => {
+              window.location.href = "/artists/panel/artworks/new?artworkId=" + encodeURIComponent(id);
+            }, 1500);
+          }
         });
-    }
-    return fetch(url, { credentials: "same-origin" })
-      .then((r) => r.json())
-      .then((res) => {
-        const data = (res && res.data) || [];
-        return Array.isArray(data) ? data : [];
-      })
-      .catch((err) => {
-        console.error("[ArtistPanel] fetchList error (fetch)", err);
-        return [];
-      });
-  }
-
-  function trashArtwork(id, rowEl) {
-    if (!confirm("¿Seguro que quieres eliminar esta obra?")) return;
-    const url = "/api/v1/artworks/" + id + "/trash";
-    const req = window.api
-      ? window.api.patch(url)
-      : fetch(url, { method: "PATCH", credentials: "same-origin" }).then((r) =>
-          r.json()
-        );
-    req
-      .then(() => {
-        alertToast("success", "Obra enviada a la papelera.");
-        if (rowEl && rowEl.parentNode) rowEl.parentNode.removeChild(rowEl);
-      })
-      .catch((err) => {
-        const msg =
-          (err &&
-            err.response &&
-            err.response.data &&
-            err.response.data.message) ||
-          err.message ||
-          "No se pudo eliminar";
-        alertToast("danger", msg);
-      });
-  }
-
-  function loadLists() {
-    Promise.all([fetchList("unpublished"), fetchList("published")]).then(
-      ([unpublished, published]) => {
-        renderList(qs("#artistUnpublishedList"), unpublished, "unpublished");
-        renderList(qs("#artistPublishedList"), published, "published");
-      }
-    );
-  }
-
-  function hookReloadButtons() {
-    qsa("[data-action='reload-lists']").forEach((btn) =>
-      btn.addEventListener("click", loadLists)
-    );
+    });
   }
 
   function hookCoverForm() {
@@ -518,12 +371,10 @@
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", function () {
       hookCoverForm();
-      hookReloadButtons();
-      loadLists();
+      hookCardActions();
     });
   } else {
     hookCoverForm();
-    hookReloadButtons();
-    loadLists();
+    hookCardActions();
   }
 })();
