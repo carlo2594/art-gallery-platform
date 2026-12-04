@@ -756,25 +756,7 @@ body.loading .main-content { visibility: hidden; }
   X. PERSONAL HOME: EXHIBITIONS CAROUSEL
   Moved from views/personal/home.pug
   ========================================== */
-.home-exhibitions-carousel { --carousel-h: 440px; }
-@media (max-width: 576px) { .home-exhibitions-carousel { --carousel-h: 300px; } }
-.home-exhibitions-carousel .carousel-item,
-.home-exhibitions-carousel .carousel-item img { height: var(--carousel-h); }
-.home-exhibitions-carousel .carousel-item img { width: 100%; object-fit: cover; }
-.home-exhibitions-carousel .carousel-caption { text-align: left; padding: 1rem 1.25rem; left: 0; right: 0; top: 50%; bottom: auto; transform: translateY(-50%); z-index: 3; }
-@media (max-width: 576px) {
-  .home-exhibitions-carousel .carousel-caption { top: auto; bottom: 0; transform: none; padding: .75rem .75rem 1rem; }
-  .home-exhibitions-carousel .exhibition-hero-card { padding: .75rem !important; }
-  .home-exhibitions-carousel .exhibition-hero-card h3 { font-size: 1.25rem; margin-bottom: .5rem; }
-  .home-exhibitions-carousel .exhibition-hero-card .exhibition-description-style { display: none; }
-  .home-exhibitions-carousel .exhibition-hero-card .row.g-3 { row-gap: .5rem; }
-}
-.home-exhibitions-carousel .carousel-caption hr { border-color: rgba(255,255,255,0.35); opacity: .55; }
-.home-exhibitions-carousel .exhibition-hero-card { background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.25); border-radius: 12px; color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,0.3); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-.home-exhibitions-carousel .exhibition-hero-card h3,
-.home-exhibitions-carousel .exhibition-hero-card p,
-.home-exhibitions-carousel .exhibition-hero-card .small,
-.home-exhibitions-carousel .exhibition-hero-card .h6 { color: #fff; }
+
 
 /* ==========================================
   X. HOME INDEX: Z-ANIM EFFECTS
@@ -3462,6 +3444,74 @@ body.noscroll {
   animation: oxHeroFallback .8s ease 7s forwards;
 }
 @keyframes oxHeroFallback { to { opacity: 1; transform: none; } }
+
+/* =========================================================
+   Home "Para ti": personal band for signed-in users (views/public/home/_forYou.pug)
+   ========================================================= */
+.ox-fy { background: var(--ox-beige); color: var(--ox-blue); }
+.ox-fy__inner { max-width: 144rem; margin: 0 auto; padding: clamp(5.6rem, 8vw, 9.6rem) clamp(2.4rem, 6vw, 8rem) clamp(4rem, 6vw, 6.4rem); }
+.ox-fy__head { margin-bottom: clamp(3.2rem, 5vw, 5.6rem); }
+.ox-fy__eyebrow {
+  display: flex; align-items: center; gap: 1.4rem; margin: 0 0 1.6rem;
+  font-family: var(--font-title); font-size: 1.2rem; font-weight: 600;
+  letter-spacing: .32em; text-transform: uppercase; color: var(--ox-orange);
+}
+.ox-fy__eyebrow::before { content: ''; width: 4.2rem; height: 1px; background: currentColor; opacity: .8; }
+.ox-fy__greet {
+  margin: 0; font-family: var(--font-subtitle); font-weight: 400;
+  font-size: clamp(4rem, 5.4vw, 7.2rem); line-height: 1.04; letter-spacing: -.02em;
+}
+.ox-fy__name { font-style: italic; color: var(--ox-orange); }
+.ox-fy__name::after { content: '.'; color: var(--ox-blue); font-style: normal; }
+.ox-fy__context { margin: 1.6rem 0 0; font-size: 1.8rem; line-height: 1.5; color: rgba(16, 46, 80, .72); }
+.ox-fy__shortcuts { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2.4rem; }
+.ox-fy__chip {
+  display: inline-flex; align-items: baseline; gap: .6rem;
+  padding: .9rem 1.6rem; border: 1px solid rgba(16, 46, 80, .18); border-radius: 99rem;
+  font-size: 1.4rem; color: var(--ox-blue); text-decoration: none; background: #fff;
+  transition: border-color .3s ease, transform .3s cubic-bezier(.2, .7, .2, 1);
+}
+.ox-fy__chip strong { font-family: var(--font-subtitle); font-size: 1.9rem; font-weight: 400; }
+.ox-fy__chip.is-alert { border-color: rgba(231, 139, 72, .5); }
+.ox-fy__chip.is-alert strong { color: var(--ox-orange); }
+.ox-fy__chip:hover, .ox-fy__chip:focus-visible { border-color: var(--ox-orange); transform: translateY(-.2rem); }
+.ox-fy__empty { margin-top: -1.6rem; }
+
+.ox-fy__rail + .ox-fy__rail { margin-top: clamp(4rem, 5vw, 5.6rem); }
+.ox-fy__rail-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 2rem;
+  margin-bottom: 1.8rem; padding-bottom: 1.2rem; border-bottom: 1px solid rgba(16, 46, 80, .14);
+}
+.ox-fy__rail-title { margin: 0; font-family: var(--font-subtitle); font-weight: 400; font-size: clamp(2.4rem, 2.4vw, 3.2rem); line-height: 1.15; }
+.ox-fy__because { font-style: italic; color: var(--ox-orange); text-decoration: none; }
+.ox-fy__because:hover { text-decoration: underline; text-underline-offset: .3rem; }
+.ox-fy__more {
+  flex: none; font-family: var(--font-title); font-size: 1.15rem; font-weight: 600;
+  letter-spacing: .18em; text-transform: uppercase; text-decoration: none; color: rgba(16, 46, 80, .6);
+}
+.ox-fy__more:hover, .ox-fy__more:focus-visible { color: var(--ox-orange); }
+
+/* horizontal rail: scrolls sideways, snaps to cards */
+.ox-fy__row {
+  display: grid; grid-auto-flow: column; grid-auto-columns: clamp(20rem, 22vw, 28rem);
+  gap: clamp(1.6rem, 2vw, 2.4rem); margin: 0; padding: .4rem 0 1.6rem; list-style: none;
+  overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin;
+}
+.ox-fy__row > li { scroll-snap-align: start; }
+.ox-fy__card { display: flex; flex-direction: column; gap: .4rem; color: var(--ox-blue); text-decoration: none; }
+.ox-fy__media { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: #efe9dc; margin-bottom: .8rem; }
+.ox-fy__media img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.6s cubic-bezier(.16, .84, .24, 1); }
+.ox-fy__card:hover .ox-fy__media img, .ox-fy__card:focus-visible .ox-fy__media img { transform: scale(1.05); }
+.ox-fy__title { font-family: var(--font-subtitle); font-style: italic; font-size: 1.8rem; line-height: 1.2; }
+.ox-fy__artist { font-size: 1.3rem; letter-spacing: .04em; color: rgba(16, 46, 80, .6); }
+.ox-fy__badge {
+  position: absolute; left: 1rem; top: 1rem; padding: .4rem 1rem; border-radius: 99rem;
+  font-family: var(--font-title); font-size: 1.05rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+  background: rgba(255, 255, 255, .92); color: var(--ox-blue);
+}
+.ox-fy__badge.is-for_sale { color: #2f7d4c; }
+.ox-fy__badge.is-sold { background: var(--ox-blue); color: #fff; }
+.ox-fy__badge.is-reserved { color: var(--ox-orange); }
 
 /* =========================================================
    Home "La sala": exhibition as a gallery room (public/js/home-sala.js)
