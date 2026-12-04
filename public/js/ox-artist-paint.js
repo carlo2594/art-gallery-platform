@@ -81,10 +81,10 @@
       }
     }
     list.sort(function (a, b) { return a.order - b.order; });
-    var SPAN = 2100; // ms over which strokes start
+    var SPAN = 3000; // ms over which strokes start
     list.forEach(function (s, i) {
-      s.start = 650 + (i / list.length) * SPAN;
-      s.dur = rand(650, 900);
+      s.start = 800 + (i / list.length) * SPAN;
+      s.dur = rand(900, 1300);
     });
     // a final pass of wide, quick strokes to close any gaps
     for (var k = 0; k < 4; k++) {
@@ -93,7 +93,7 @@
         p0: { x: -base * 0.2, y: y + rand(-0.1, 0.1) * H },
         p1: { x: W / 2, y: y + rand(-0.12, 0.12) * H },
         p2: { x: W + base * 0.2, y: y + rand(-0.1, 0.1) * H },
-        w: H / 4 * 1.5, start: 650 + SPAN + k * 120, dur: 700, done: 0
+        w: H / 4 * 1.5, start: 800 + SPAN + k * 160, dur: 1000, done: 0
       });
     }
     return list;
@@ -178,7 +178,7 @@
       main.globalAlpha = 1;
       main.fillStyle = '#ebe6da';
       main.fillRect(0, 0, W, H);
-      main.globalAlpha = Math.min(1, t / 900);
+      main.globalAlpha = Math.min(1, t / 1100);
       main.drawImage(sketchC, 0, 0, W, H);
       main.globalAlpha = 1;
       // 2. colour through the brush mask

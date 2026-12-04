@@ -4048,14 +4048,14 @@ body:has(.ox-collect) .footer { margin-top: 0 !important; }
   --muted: rgba(247, 246, 239, .66);
   --faint: rgba(247, 246, 239, .18);
   --pad: clamp(2.4rem, 6.5vw, 10rem);
-  --hmax: min(66vh, 62rem);
+  --hmax: min(58vh, 62rem);
   --mat: clamp(1.4rem, 1.8vw, 2.4rem);
   --frame-shadow: 0 3rem 5rem -2.4rem rgba(0, 0, 0, .75), 0 0 0 1px rgba(0, 0, 0, .5);
   --frame-shadow-up: 0 4rem 6rem -2.4rem rgba(0, 0, 0, .85), 0 0 0 1px rgba(0, 0, 0, .5);
   position: relative;
   min-height: calc(100svh - 7rem);
   display: flex; flex-direction: column; justify-content: center;
-  padding: clamp(5rem, 7vw, 9rem) var(--pad) clamp(7rem, 8vw, 10rem);
+  padding: clamp(4rem, 5vw, 7rem) var(--pad) clamp(7rem, 8vw, 9rem);
   color: var(--chalk);
   background:
     radial-gradient(90rem 60rem at 74% 0%, rgba(255, 226, 170, .08), transparent 62%),
@@ -4103,7 +4103,7 @@ body:has(.ox-collect) .footer { margin-top: 0 !important; }
 
 .ox-artist-hero__facts {
   display: flex; flex-wrap: wrap; gap: 2rem clamp(3rem, 4vw, 5.6rem);
-  margin: 3.6rem 0 0; padding-top: 2.6rem; border-top: 1px solid var(--faint);
+  margin: 3.2rem 0 0; padding-top: 2.4rem; border-top: 1px solid var(--faint);
 }
 .ox-artist-hero__facts div { display: flex; flex-direction: column-reverse; gap: .4rem; }
 .ox-artist-hero__facts dt {
@@ -4114,7 +4114,7 @@ body:has(.ox-collect) .footer { margin-top: 0 !important; }
 .ox-artist-hero__techniques {
   margin: 2.2rem 0 0; font-family: var(--font-subtitle); font-style: italic; font-size: 1.7rem; color: var(--muted);
 }
-.ox-artist-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.4rem 1.6rem; margin-top: 4rem; }
+.ox-artist-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.4rem 1.6rem; margin-top: 3.2rem; }
 .ox-artist-hero .ox-hero__btn--primary.active { background: transparent; color: var(--ox-yellow); border-color: var(--ox-yellow); }
 .ox-artist-hero__ghost {
   display: inline-flex; align-items: center; min-height: 5rem; padding: 0 2.6rem;
