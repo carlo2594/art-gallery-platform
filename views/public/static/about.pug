@@ -13,24 +13,22 @@ block content
           p.ox-about__lede Galería del Ox nació como un proyecto familiar, sencillo y lleno de alma.
         figure.ox-about__work
           span.ox-about__light(aria-hidden='true')
-          span.ox-piece__frame.ox-about__frame
-            span.ox-piece__mat
-              span.ox-about__canvas(data-ox-paint-box)
-                picture
-                  source(srcset='/img/family-ox.webp' type='image/webp')
-                  img.ox-about__img(
-                    data-ox-paint-img
-                    src='/img/family-ox.jpg'
-                    width='1280'
-                    height='960'
-                    alt='La familia de Galería del Ox'
-                    fetchpriority='high'
-                    decoding='async'
-                  )
-          figcaption.ox-about__label
-            span.ox-about__label-no Obra n.º 1
-            span.ox-about__label-title La familia
-            span.ox-about__label-meta Heredia, Costa Rica · donde todo empezó
+          span.ox-about__photo
+            span.ox-about__canvas(data-ox-paint-box)
+              picture
+                source(srcset='/img/family-ox.webp' type='image/webp')
+                img.ox-about__img(
+                  data-ox-paint-img
+                  src='/img/family-ox.jpg'
+                  width='1280'
+                  height='960'
+                  alt='La familia de Galería del Ox'
+                  fetchpriority='high'
+                  decoding='async'
+                )
+            figcaption.ox-about__photo-note
+              span.ox-about__photo-who Nosotros
+              span.ox-about__photo-where Heredia, Costa Rica
       a.ox-about__cue(href='#historia')
         span Nuestra historia
         i.fas.fa-arrow-down(aria-hidden='true')

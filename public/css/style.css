@@ -4088,9 +4088,13 @@ html.ox-motion [data-ox-paint].is-armed.is-painted [data-ox-paint-img] { opacity
   font-family: var(--font-subtitle); font-style: italic; font-size: clamp(1.9rem, 1.6vw, 2.3rem); line-height: 1.55; color: var(--muted);
 }
 .ox-about__work { position: relative; margin: 0; display: flex; flex-direction: column; align-items: center; }
-.ox-about__frame { display: block; width: 100%; max-width: min(100%, calc(62vh * 4 / 3 + 1.8rem + var(--mat) * 2)); }
-.ox-about__frame:hover { transform: none; }
-.ox-about__frame .ox-piece__mat { padding: var(--mat); }
+.ox-about__photo { /* a printed photo, not a framed work */
+  position: relative; display: block; width: 100%; max-width: min(100%, calc(60vh * 4 / 3 + 3.2rem));
+  padding: clamp(1.2rem, 1.4vw, 1.8rem) clamp(1.2rem, 1.4vw, 1.8rem) 0;
+  background: #fbf8f1; border-radius: 3px;
+  box-shadow: 0 3rem 5rem -2.4rem rgba(0, 0, 0, .7), 0 .2rem .6rem rgba(0, 0, 0, .25);
+  transform: rotate(-1.6deg);
+}
 .ox-about__canvas {
   position: relative; display: block; width: 100%; aspect-ratio: 4 / 3;
   overflow: hidden; background: #ebe6da; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08);
@@ -4101,13 +4105,12 @@ html.ox-motion [data-ox-paint].is-armed.is-painted [data-ox-paint-img] { opacity
   background: radial-gradient(ellipse 48% 52% at 50% 42%, rgba(255, 232, 190, .15), transparent 70%);
   pointer-events: none;
 }
-.ox-about__label {
-  align-self: flex-start; display: flex; flex-direction: column; gap: .4rem;
-  margin-top: 2.6rem; padding-left: 1.6rem; border-left: 1px solid var(--faint);
+.ox-about__photo-note {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 1.2rem;
+  padding: clamp(1.4rem, 1.8vw, 2.2rem) .4rem clamp(1.6rem, 2vw, 2.4rem);
 }
-.ox-about__label-no { font-family: var(--font-title); font-size: 1.1rem; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; color: var(--ox-yellow); }
-.ox-about__label-title { font-family: var(--font-subtitle); font-style: italic; font-size: 2.4rem; color: var(--chalk); }
-.ox-about__label-meta { font-family: var(--font-title); font-size: 1.3rem; color: var(--muted); }
+.ox-about__photo-who { font-family: var(--font-subtitle); font-style: italic; font-size: clamp(2.2rem, 2vw, 2.8rem); color: var(--ox-blue); }
+.ox-about__photo-where { font-family: var(--font-title); font-size: 1.2rem; letter-spacing: .14em; text-transform: uppercase; color: rgba(16, 46, 80, .55); }
 .ox-about__cue {
   position: absolute; left: 50%; bottom: 2.6rem; transform: translateX(-50%);
   display: inline-flex; align-items: center; gap: 1rem;
@@ -4174,7 +4177,7 @@ body:has(.ox-about) .footer { margin-top: 0 !important; }
 @media (max-width: 991.98px) {
   .ox-about__open { min-height: 0; padding-top: 4rem; }
   .ox-about__open-inner { grid-template-columns: minmax(0, 1fr); gap: 4.8rem; }
-  .ox-about__frame { max-width: 100%; }
+  .ox-about__photo { max-width: 100%; transform: rotate(-1deg); }
 }
 @media (max-width: 575.98px) {
   .ox-about__open { --mat: 1.2rem; }
@@ -4186,7 +4189,6 @@ body:has(.ox-about) .footer { margin-top: 0 !important; }
 
 /* motion: the photo is painted first, the words follow softly */
 html.ox-motion .ox-about__intro > *,
-html.ox-motion .ox-about__label,
 html.ox-motion .ox-about__cue {
   opacity: 0; transform: translateY(1.4rem);
   transition: opacity 1.4s cubic-bezier(.2, .7, .2, 1), transform 1.6s cubic-bezier(.2, .7, .2, 1);
@@ -4194,13 +4196,14 @@ html.ox-motion .ox-about__cue {
 html.ox-motion .ox-about__cue { transform: translate(-50%, 1rem); }
 html.ox-motion .ox-about__title-line { display: block; opacity: 0; transform: translateY(1.6rem); transition: opacity 1.6s cubic-bezier(.2, .7, .2, 1), transform 1.8s cubic-bezier(.2, .7, .2, 1); }
 html.ox-motion .ox-about__light { opacity: 0; transition: opacity 2.4s ease; }
-html.ox-motion .ox-about__frame { opacity: 0; transition: opacity 1.2s ease; }
-html.ox-motion .ox-about__open.is-in .ox-about__frame { opacity: 1; }
+html.ox-motion .ox-about__photo { opacity: 0; transition: opacity 1.2s ease; }
+html.ox-motion .ox-about__open.is-in .ox-about__photo { opacity: 1; }
+html.ox-motion .ox-about__photo-note { opacity: 0; transition: opacity 1.4s ease .2s; }
+html.ox-motion .ox-about__open.is-painted .ox-about__photo-note { opacity: 1; }
 html.ox-motion .ox-about__open.is-in .ox-about__intro > * { opacity: 1; transform: none; }
 html.ox-motion .ox-about__open.is-in .ox-about__eyebrow { transition-delay: .4s; }
 html.ox-motion .ox-about__open.is-in .ox-about__title-line { opacity: 1; transform: none; transition-delay: .9s; }
 html.ox-motion .ox-about__open.is-in .ox-about__title-line--accent { transition-delay: 2.2s; }
 html.ox-motion .ox-about__open.is-in .ox-about__lede { transition-delay: 3.2s; }
 html.ox-motion .ox-about__open.is-painted .ox-about__light { opacity: 1; }
-html.ox-motion .ox-about__open.is-painted .ox-about__label { opacity: 1; transform: none; transition-delay: .2s; }
 html.ox-motion .ox-about__open.is-painted .ox-about__cue { opacity: 1; transform: translate(-50%, 0); transition-delay: 1s; }
