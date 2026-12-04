@@ -1,6 +1,3 @@
-const { PLANS } = require('@config/plans');
-const PAID_PLANS = Object.keys(PLANS).filter((id) => id !== 'free');
-
 /**
  * Utility para obtener artistas que tienen obras publicadas
  * Centraliza la lógica de aggregation para reutilización en múltiples controladores
@@ -44,24 +41,23 @@ function buildArtistsWithArtworksPipeline(search = '') {
               deletedAt: null
             }
           },
-          { $count: 'approvedCount' }
+          {
+            $group: {
+              _id: null,
+              approvedCount: { $sum: 1 },
+              curatedCount: { $sum: { $cond: [{ $eq: ['$curated', true] }, 1, 0] } }
+            }
+          }
         ],
         as: 'artworkStats'
       }
     },
     
-    // Gratis: mínimo de obras publicadas para aparecer (config/plans.js).
-    // Pro/Fundador vigente: basta con 1 obra publicada.
+    // El artista aparece en el directorio cuando tiene al menos 1 obra publicada
+    // aprobada por el admin (Selección Ox), en cualquier plan.
     {
       $match: {
-        'artworkStats.0.approvedCount': { $gt: 0 },
-        $or: [
-          { 'artworkStats.0.approvedCount': { $gte: PLANS.free.minPublishedForDirectory } },
-          {
-            plan: { $in: PAID_PLANS },
-            $or: [{ planExpiresAt: null }, { planExpiresAt: { $gt: new Date() } }]
-          }
-        ]
+        'artworkStats.0.curatedCount': { $gt: 0 }
       }
     },
     

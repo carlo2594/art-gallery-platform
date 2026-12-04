@@ -19,8 +19,6 @@ const PLANS = {
     maxImagesPerArtwork: 1,
     // Postulaciones a "Selección Ox" por mes calendario
     curationRequestsPerMonth: 1,
-    // Mínimo de obras publicadas para aparecer en el buscador de artistas
-    minPublishedForDirectory: 1,
     detailedStats: false,     // solo total de vistas
     customProfile: false,     // portada, bio larga, todas las redes, sitio web
     canApplyToExhibitions: false,
@@ -33,7 +31,6 @@ const PLANS = {
     maxUnpublished: null,
     maxImagesPerArtwork: 5,
     curationRequestsPerMonth: 5,
-    minPublishedForDirectory: 0,
     detailedStats: true,
     customProfile: true,
     canApplyToExhibitions: true,
@@ -45,6 +42,10 @@ const PLANS = {
 // Plan Fundador: mismos beneficios que Pro, asignado a mano a los primeros
 // artistas (sin pago). Se distingue solo por la insignia.
 PLANS.founder = { ...PLANS.pro, id: 'founder', badge: 'founder' };
+
+// Directorio de artistas (/artists): un artista aparece cuando tiene al menos
+// 1 obra publicada aprobada por el admin (Selección Ox), en cualquier plan.
+// Ver utils/artistsWithArtworks.js.
 
 // Requisitos mínimos para publicar una obra (aplican a todos los planes).
 // Es el control de calidad automático: no hay revisión humana para publicar.

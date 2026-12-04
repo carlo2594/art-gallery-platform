@@ -51,6 +51,7 @@ This is a Node.js backend for an art gallery, using Express, Mongoose (MongoDB),
 - **Status:** `unpublished → published` (artist decides), plus `trashed`. No pre-publication review. Endpoints: `/publish`, `/unpublish`, `/restore`, `/trash`.
 - **Publish requirements:** `PUBLISH_REQUIREMENTS` in `config/plans.js` (required fields, minimum image size).
 - **Ox Selection (curation):** `curated: true` marks artworks chosen by the gallery (home page, curated exhibitions). Artists apply with `/curation-request` (monthly quota by plan); admins use `/curate`, `/curation-decline`, `/uncurate`. Admin queue: `/admin/artworks?curation=pending`.
+- **Artists directory:** an artist shows in `/artists` once they have at least one published artwork in the Ox Selection (`curated`), on any plan (`utils/artistsWithArtworks.js`).
 - **Moderation:** `hiddenByAdmin` hides an artwork even if published (`/hide`, `/unhide`, admin only).
 - **Visibility filters:** use `Artwork.PUBLIC_FILTER` (published, not hidden, not trashed) and `Artwork.CURATED_FILTER`; don't rebuild these by hand.
 - **Email notifications:** Use `services/emailTemplates` (curation/moderation templates) and `services/mailer`.

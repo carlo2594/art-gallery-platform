@@ -93,6 +93,9 @@ async function main() {
   const leftover = await api('GET', '/api/v1/artworks/status/published', user);
   check('el artista empieza sin obras publicadas', (leftover.data || []).length === 0, `${(leftover.data || []).length}`);
 
+  const me = await api('GET', '/api/v1/users/me', user);
+  const artistName = (me.data && me.data.name) || '';
+
   // ---------- 2. Límites del plan Gratis ----------
   console.log('\n2. Límites del plan Gratis (5 publicadas, 3 sin publicar, 1 foto)');
   const twoPhotos = await create(user, 'Dos fotos', { images: [IMG, IMG + '?v=2'] });
@@ -137,6 +140,9 @@ async function main() {
   const mine = await api('GET', '/api/v1/artworks/status/unpublished', user);
   check('el artista ve sus obras sin publicar', mine.status === 200 && Array.isArray(mine.data) && mine.data.length === 2, `${mine.status} ${mine.data && mine.data.length}`);
 
+  const dirBefore = await page(`/artists?q=${encodeURIComponent(artistName)}`);
+  check('con obras publicadas pero sin aprobar, el artista no sale en /artists', dirBefore.status === 200 && !dirBefore.html.includes(`ox-artist__name" translate="no">${artistName}<`), `status ${dirBefore.status}`);
+
   // ---------- 4. Selección Ox ----------
   console.log('\n4. Postulaciones a Selección Ox');
   const reqA = await api('PATCH', `/api/v1/artworks/${ids.A}/curation-request`, user);
@@ -159,6 +165,8 @@ async function main() {
   check('la cola de postulaciones muestra la obra A', queue.status === 200 && queue.html.includes('Prueba A'), `status ${queue.status}`);
   const curate = await api('PATCH', `/api/v1/artworks/${ids.A}/curate`, admin);
   check('aceptar A en Selección Ox', curate.status === 200 && curate.data.curated === true, `${curate.status}`);
+  const dirAfter = await page(`/artists?q=${encodeURIComponent(artistName)}`);
+  check('con 1 obra aprobada, el artista sale en /artists', dirAfter.status === 200 && dirAfter.html.includes(`ox-artist__name" translate="no">${artistName}<`), `status ${dirAfter.status}`);
   const curatedList = await api('GET', '/api/v1/artworks?curated=1');
   const curatedIds = ((curatedList.data) || []).map((a) => String(a._id));
   check('A aparece en el listado de Selección Ox', curatedIds.includes(String(ids.A)));
