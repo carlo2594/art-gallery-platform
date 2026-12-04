@@ -30,7 +30,7 @@ router.get('/signUp', viewsController.getSignUp);   // (opcional) mantener compa
 router.get('/reset-password', viewsController.getResetPassword);
 router.get('/reset-link-invalid', viewsController.getResetLinkInvalid);
 router.get('/forgot-password', viewsController.getForgotPassword);
-router.get('/welcome', viewsController.getWelcome);
+router.get('/welcome', ensureLoggedInView, viewsController.getWelcome);
 
 // =================== MI CUENTA =========================
 router.get(ACCOUNT_EDIT_PATH, ensureLoggedInView, viewsController.getMyAccount);

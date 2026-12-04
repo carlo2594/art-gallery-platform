@@ -1,27 +1,146 @@
 extends /layouts/public
 
+//- Bienvenida (primer inicio de sesión): 3 pasos en una sola página.
+//-   1. "¿Qué te trae a la galería?"
+//-   2. Coleccionista/curioso: elegir obras (favoritos + seguir a sus artistas)
+//-      Artista: lista para completar perfil y subir/solicitar obra
+//-   3. Tarjeta de miembro descargable
+//- Sin JavaScript, los pasos se ven uno debajo del otro y todo funciona como enlaces.
+//- Lógica: public/js/welcome.js
+
 block content
-  // Página de bienvenida (primer login)
-  section.py-5
-    .container
-      .row.justify-content-center
-        .col-lg-8
-          .card.shadow-sm.rounded-4.border-0
-            .card-body.p-4.p-md-5
-              h1.h3.mb-3.text-ox-blue.font-title
-                | Hola
-                if currentUser && currentUser.name
-                  | , #{currentUser.name}
-                | !
+  - const __first = (currentUser && (currentUser.firstName || (currentUser.name || '').split(' ')[0])) || ''
+  - const __dl = (typeof dateLocale !== 'undefined' && dateLocale) ? dateLocale : 'es-ES'
+  - const __since = memberSince ? memberSince.toLocaleDateString(__dl, { month: 'long', year: 'numeric' }) : ''
+  - const __num = memberNumber ? String(memberNumber).padStart(4, '0') : ''
+  - const __img = (url, w) => (url && url.includes('res.cloudinary.com') && url.includes('/upload/')) ? url.replace('/upload/', `/upload/f_auto,q_auto,w_${w}/`) : url
 
-              p.mb-4
-                | Tu cuenta ya está lista. ¿Qué te gustaría hacer ahora?
+  main.ox-wel#oxWelcome(data-step='1' data-name=(currentUser && currentUser.name) || '')
+    //- ---------- Paso 1: intención ----------
+    section.ox-wel__step.is-active(data-step='1' aria-labelledby='oxWelTitle1')
+      p.ox-wel__eyebrow Bienvenido a la galería
+      h1.ox-wel__title#oxWelTitle1
+        if __first
+          span.ox-wel__line(translate='no')= `Hola, ${__first}.`
+        span.ox-wel__line.ox-wel__line--accent ¿Qué te trae por aquí?
+      .ox-wel__choices(role='group' aria-label='Elige una opción')
+        button.ox-wel__choice(type='button' data-intent='collect')
+          span.ox-wel__choice-num(aria-hidden='true') I
+          span.ox-wel__choice-label Quiero coleccionar
+          span.ox-wel__choice-desc Descubrir obras originales para mi casa o mi colección.
+        button.ox-wel__choice(type='button' data-intent='artist')
+          span.ox-wel__choice-num(aria-hidden='true') II
+          span.ox-wel__choice-label Soy artista
+          span.ox-wel__choice-desc Mostrar y vender mi obra en la galería.
+        button.ox-wel__choice(type='button' data-intent='browse')
+          span.ox-wel__choice-num(aria-hidden='true') III
+          span.ox-wel__choice-label Solo vengo a mirar
+          span.ox-wel__choice-desc Recorrer las exposiciones y conocer a los artistas.
+      a.ox-wel__skip(href='/personal/home') Saltar por ahora
 
-              .d-flex.flex-wrap.gap-3
-                a.btn.btn-primary.text-uppercase.fw-bold(href='/artworks')
-                  | Ver arte
-                a.btn.btn-outline-secondary.text-uppercase.fw-bold(href='/edit-profile')
-                  i.fas.fa-user-circle.me-2
-                  | Editar cuenta
+    //- ---------- Paso 2a: elegir obras ----------
+    section.ox-wel__step(data-step='2-pick' aria-labelledby='oxWelTitle2')
+      p.ox-wel__eyebrow Paso 2 de 3
+      h2.ox-wel__title#oxWelTitle2
+        span.ox-wel__line Elige lo que
+        span.ox-wel__line.ox-wel__line--accent te emociona
+      p.ox-wel__lead Toca al menos 3 obras. Las guardamos en tus favoritos y seguimos a sus artistas por ti.
+      if picks && picks.length
+        ul.ox-wel__picks
+          each a in picks
+            li
+              button.ox-wel__pick(
+                type='button'
+                aria-pressed='false'
+                data-artwork=String(a._id)
+                data-artist=String(a.artist._id)
+                data-img=__img(a.imageUrl, 360))
+                img(src=__img(a.imageUrl, 520) alt=a.title || '' loading='lazy' decoding='async')
+                span.ox-wel__pick-check(aria-hidden='true')
+                  i.fas.fa-check
+                span.ox-wel__pick-meta
+                  span.ox-wel__pick-title(translate='no')= a.title
+                  span.ox-wel__pick-artist(translate='no')= a.artist.name
+      .ox-wel__bar
+        p.ox-wel__count(aria-live='polite')
+          span.js-wel-count 0
+          |  / 3
+        .ox-wel__bar-actions
+          button.ox-wel__skip.ox-wel__skip--btn(type='button' data-go='3') Saltar
+          button.ox-hero__btn.ox-hero__btn--primary.js-wel-save(type='button' disabled) Continuar
 
-  .my-4
+    //- ---------- Paso 2b: artista ----------
+    section.ox-wel__step(data-step='2-artist' aria-labelledby='oxWelTitle2b')
+      p.ox-wel__eyebrow Paso 2 de 3
+      h2.ox-wel__title#oxWelTitle2b
+        span.ox-wel__line Tu obra merece
+        span.ox-wel__line.ox-wel__line--accent ser vista
+      p.ox-wel__lead Tres pasos para empezar a mostrar tu trabajo en la galería.
+      ol.ox-wel__tasks
+        li
+          a.ox-wel__task(href='/edit-profile')
+            span.ox-wel__task-num(aria-hidden='true') I
+            span.ox-wel__task-body
+              span.ox-wel__task-label Completa tu perfil
+              span.ox-wel__task-desc Foto, biografía y de dónde eres: los coleccionistas quieren conocerte.
+            span.ox-wel__task-go(aria-hidden='true') →
+        li
+          if isArtist
+            a.ox-wel__task(href='/artists/panel/artworks/new')
+              span.ox-wel__task-num(aria-hidden='true') II
+              span.ox-wel__task-body
+                span.ox-wel__task-label Sube tu primera obra
+                span.ox-wel__task-desc Buenas fotos, medidas, técnica y precio.
+              span.ox-wel__task-go(aria-hidden='true') →
+          else
+            a.ox-wel__task(href='/become-artist')
+              span.ox-wel__task-num(aria-hidden='true') II
+              span.ox-wel__task-body
+                span.ox-wel__task-label Solicita ser artista de la galería
+                span.ox-wel__task-desc Revisamos tu portafolio y te avisamos por correo.
+              span.ox-wel__task-go(aria-hidden='true') →
+        li
+          a.ox-wel__task(href='/exhibitions')
+            span.ox-wel__task-num(aria-hidden='true') III
+            span.ox-wel__task-body
+              span.ox-wel__task-label Conoce las exposiciones
+              span.ox-wel__task-desc Así presentamos a nuestros artistas.
+            span.ox-wel__task-go(aria-hidden='true') →
+      .ox-wel__bar
+        span
+        .ox-wel__bar-actions
+          button.ox-hero__btn.ox-hero__btn--primary(type='button' data-go='3') Continuar
+
+    //- ---------- Paso 3: tarjeta de miembro ----------
+    section.ox-wel__step(data-step='3' aria-labelledby='oxWelTitle3')
+      p.ox-wel__eyebrow Paso 3 de 3
+      h2.ox-wel__title#oxWelTitle3
+        span.ox-wel__line Ya eres parte
+        span.ox-wel__line.ox-wel__line--accent de la galería
+      .ox-wel__card-wrap
+        .ox-wel__card#oxMemberCard(aria-label='Tarjeta de miembro')
+          .ox-wel__card-top
+            img.ox-wel__card-logo(src='/Logos/GOX_LOGO_06.png' alt='')
+            span.ox-wel__card-brand Galería del Ox
+          p.ox-wel__card-kicker Miembro
+          p.ox-wel__card-name(translate='no')= currentUser && currentUser.name
+          .ox-wel__card-foot
+            if __since
+              span.ox-wel__card-since
+                span.ox-wel__card-label Miembro desde
+                span.ox-wel__card-value= __since
+            if __num
+              span.ox-wel__card-no
+                span.ox-wel__card-label N.º
+                span.ox-wel__card-value(translate='no')= __num
+      .ox-wel__chosen(hidden)
+        p.ox-wel__chosen-title Tu colección empieza aquí
+        .ox-wel__chosen-list.js-wel-chosen
+      .ox-wel__final
+        button.ox-wel__download(type='button')
+          i.fas.fa-arrow-down(aria-hidden='true')
+          span Descargar mi tarjeta
+        a.ox-hero__btn.ox-hero__btn--primary.js-wel-finish(href='/personal/home') Ir a mi espacio
+
+block scriptsExtra
+  script(src='/js/welcome.js?v=' + assetVersion)
