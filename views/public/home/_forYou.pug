@@ -38,12 +38,19 @@ section.ox-fy#para-ti(aria-labelledby='oxFyTitle')
                 i.fas.fa-check(aria-hidden='true')
                 |  Panel de admin al día
           if personal.artist
-            a.ox-fy__chip(href='/artists/panel')
-              strong= personal.artist.weekViews
-              |  vistas esta semana
-            a.ox-fy__chip(href='/artists/panel')
-              strong= personal.artist.favorites
-              |  favoritos en tus obras
+            //- en cero no motivan: en ese caso solo el acceso al panel
+            if personal.artist.weekViews
+              a.ox-fy__chip(href='/artists/panel')
+                strong= personal.artist.weekViews
+                |  vistas esta semana
+            if personal.artist.favorites
+              a.ox-fy__chip(href='/artists/panel')
+                strong= personal.artist.favorites
+                |  favoritos en tus obras
+            if !personal.artist.weekViews && !personal.artist.favorites
+              a.ox-fy__chip(href='/artists/panel')
+                i.fas.fa-palette(aria-hidden='true')
+                |  Tu panel de artista
 
     if personal.isEmpty
       .ox-fy__empty(data-ox-reveal)
