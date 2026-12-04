@@ -4203,7 +4203,7 @@ html.ox-motion .ox-about__open.is-painted .ox-about__light { opacity: 1; }
 html.ox-motion .ox-about__open.is-painted .ox-about__cue { opacity: 1; transform: translate(-50%, 0); transition-delay: 1s; }
 
 /* ===================== Panel de artista ===================== */
-.ox-panel { background: var(--ox-beige); color: var(--ox-blue); }
+.ox-panel { width: 100%; align-self: stretch; background: var(--ox-beige); color: var(--ox-blue); }
 .ox-panel__wrap { max-width: 1180px; margin: 0 auto; padding: 2rem 1.25rem 4rem; display: flex; flex-direction: column; gap: 1.75rem; }
 .ox-panel h2 { font-family: var(--font-subtitle); font-weight: 600; margin: 0; }
 
