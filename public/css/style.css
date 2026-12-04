@@ -3807,3 +3807,182 @@ body:has(.ox-collect) .footer { margin-top: 0 !important; }
   .main-navbar .navbar-icons { margin-left: 2rem; padding-left: 2rem; border-left: 1px solid rgba(16, 46, 80, .15); }
 }
 
+
+/* ==========================================
+  BIENVENIDA · recorrido de 3 pasos (views/public/auth/welcome.pug, public/js/welcome.js)
+  ========================================== */
+.ox-wel {
+  max-width: 128rem; margin: 0 auto;
+  min-height: calc(100vh - 6.5rem);
+  padding: clamp(4rem, 7vw, 8rem) clamp(2.4rem, 6vw, 8rem) 6rem;
+  color: var(--ox-blue);
+}
+.ox-wel.is-js .ox-wel__step:not(.is-active) { display: none; }
+.ox-wel__step + .ox-wel__step { margin-top: 8rem; } /* sin JS: pasos uno tras otro */
+.ox-wel.is-js .ox-wel__step + .ox-wel__step { margin-top: 0; }
+
+/* each step enters softly, piece by piece */
+.ox-wel.is-js .ox-wel__step.is-active > * { animation: oxWelIn 1s cubic-bezier(.16, .84, .24, 1) both; }
+.ox-wel.is-js .ox-wel__step.is-active > *:nth-child(2) { animation-delay: .12s; }
+.ox-wel.is-js .ox-wel__step.is-active > *:nth-child(3) { animation-delay: .24s; }
+.ox-wel.is-js .ox-wel__step.is-active > *:nth-child(4) { animation-delay: .36s; }
+.ox-wel.is-js .ox-wel__step.is-active > *:nth-child(5) { animation-delay: .48s; }
+@keyframes oxWelIn { from { opacity: 0; transform: translateY(2rem); } to { opacity: 1; transform: none; } }
+
+.ox-wel__eyebrow {
+  display: flex; align-items: center; gap: 1.4rem; margin: 0 0 2rem;
+  font-family: var(--font-title); font-size: 1.2rem; font-weight: 600;
+  letter-spacing: .32em; text-transform: uppercase; color: var(--ox-orange);
+}
+.ox-wel__eyebrow::before { content: ''; width: 4.2rem; height: 1px; background: currentColor; opacity: .8; }
+.ox-wel__title {
+  margin: 0 0 3.2rem; font-family: var(--font-subtitle); font-weight: 400;
+  font-size: clamp(4.2rem, 6vw, 8.4rem); line-height: 1.02; letter-spacing: -.02em; color: var(--ox-blue);
+}
+.ox-wel__title:focus { outline: none; }
+.ox-wel__line { display: block; }
+.ox-wel__line--accent { font-style: italic; color: var(--ox-orange); padding-left: .8em; }
+.ox-wel__lead { margin: -1.2rem 0 3.6rem; max-width: 56rem; font-size: 1.7rem; line-height: 1.6; color: rgba(16, 46, 80, .72); }
+.ox-wel__skip {
+  display: inline-block; margin-top: 3.2rem;
+  font-family: var(--font-title); font-size: 1.2rem; font-weight: 600;
+  letter-spacing: .18em; text-transform: uppercase; text-decoration: none;
+  color: rgba(16, 46, 80, .55); border-bottom: 1px solid transparent;
+}
+.ox-wel__skip:hover, .ox-wel__skip:focus-visible { color: var(--ox-blue); border-color: currentColor; }
+.ox-wel__skip--btn { margin: 0; background: none; border-width: 0 0 1px; padding: 0 0 .2rem; cursor: pointer; }
+
+/* step 1: three choices, like entries in a catalogue */
+.ox-wel__choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+.ox-wel__choice {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1rem;
+  padding: 2.8rem 2.4rem 3.2rem; text-align: left; cursor: pointer;
+  background: transparent; border: 0; border-top: 1px solid rgba(16, 46, 80, .2);
+  color: var(--ox-blue);
+  transition: background .4s ease, box-shadow .4s ease, transform .5s cubic-bezier(.2, .7, .2, 1);
+}
+.ox-wel__choice-num { font-family: var(--font-subtitle); font-style: italic; font-size: 2rem; color: var(--ox-orange); }
+.ox-wel__choice-label { font-family: var(--font-subtitle); font-size: clamp(2.6rem, 2.4vw, 3.4rem); line-height: 1.1; }
+.ox-wel__choice-desc { font-size: 1.5rem; line-height: 1.55; color: rgba(16, 46, 80, .68); }
+.ox-wel__choice:hover, .ox-wel__choice:focus-visible {
+  background: #fff; transform: translateY(-.4rem);
+  box-shadow: 0 1px 2px rgba(16, 46, 80, .06), 0 20px 40px -18px rgba(16, 46, 80, .32);
+}
+.ox-wel__choice:focus-visible { outline: 2px solid var(--ox-orange); outline-offset: 2px; }
+
+/* step 2: pick artworks (masonry by CSS columns) */
+.ox-wel__picks { list-style: none; margin: 0; padding: 0; columns: 4 22rem; column-gap: 1.6rem; }
+.ox-wel__picks li { break-inside: avoid; margin-bottom: 1.6rem; }
+.ox-wel__pick {
+  position: relative; display: block; width: 100%; padding: 0; border: 0; cursor: pointer;
+  background: #efe9dc; overflow: hidden; text-align: left;
+  outline: 0 solid var(--ox-orange); outline-offset: -0px;
+  transition: outline-width .25s ease, outline-offset .25s ease;
+}
+.ox-wel__pick img { display: block; width: 100%; height: auto; transition: transform .8s cubic-bezier(.2, .7, .2, 1), filter .4s ease; }
+.ox-wel__pick:hover img { transform: scale(1.03); }
+.ox-wel__pick:focus-visible { outline: 2px solid var(--ox-blue); outline-offset: 2px; }
+.ox-wel__pick[aria-pressed='true'] { outline-width: 4px; outline-offset: -4px; }
+.ox-wel__pick[aria-pressed='true'] img { transform: scale(1.04); filter: brightness(.82); }
+.ox-wel__pick-check {
+  position: absolute; top: 1.2rem; right: 1.2rem;
+  display: grid; place-items: center; width: 3.4rem; height: 3.4rem; border-radius: 50%;
+  background: rgba(255, 255, 255, .85); color: transparent; font-size: 1.4rem;
+  box-shadow: 0 2px 8px rgba(16, 46, 80, .25);
+  transform: scale(.85); transition: transform .3s cubic-bezier(.2, .7, .2, 1), background .3s ease, color .3s ease;
+}
+.ox-wel__pick[aria-pressed='true'] .ox-wel__pick-check { background: var(--ox-orange); color: #fff; transform: scale(1); }
+.ox-wel__pick-meta {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 3.2rem 1.4rem 1.2rem;
+  display: flex; flex-direction: column; gap: .2rem;
+  background: linear-gradient(0deg, rgba(var(--ox-ink), .75), rgba(var(--ox-ink), 0));
+  color: #fff; opacity: 0; transition: opacity .35s ease;
+}
+.ox-wel__pick:hover .ox-wel__pick-meta, .ox-wel__pick:focus-visible .ox-wel__pick-meta,
+.ox-wel__pick[aria-pressed='true'] .ox-wel__pick-meta { opacity: 1; }
+.ox-wel__pick-title { font-family: var(--font-subtitle); font-style: italic; font-size: 1.7rem; line-height: 1.2; }
+.ox-wel__pick-artist { font-size: 1.25rem; letter-spacing: .06em; opacity: .85; }
+
+.ox-wel__bar {
+  position: sticky; bottom: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between; gap: 2rem;
+  margin-top: 3.2rem; padding: 1.6rem 0;
+  background: linear-gradient(0deg, var(--ox-beige) 70%, rgba(247, 246, 239, 0));
+}
+.ox-wel__count { margin: 0; font-family: var(--font-subtitle); font-size: 2.6rem; color: rgba(16, 46, 80, .45); transition: color .3s ease; }
+.ox-wel.has-enough .ox-wel__count { color: var(--ox-orange); }
+.ox-wel__bar-actions { display: flex; align-items: center; gap: 2.4rem; }
+.ox-wel .ox-hero__btn[disabled] { opacity: .45; cursor: not-allowed; }
+.ox-wel .ox-hero__btn.is-busy { opacity: .7; pointer-events: none; }
+.ox-wel .ox-hero__btn--primary:not([disabled]):hover, .ox-wel .ox-hero__btn--primary:not([disabled]):focus-visible { background: var(--ox-blue); color: #fff; }
+
+/* step 2 (artist): checklist */
+.ox-wel__tasks { list-style: none; margin: 0; padding: 0; max-width: 76rem; }
+.ox-wel__task {
+  display: grid; grid-template-columns: 4.8rem 1fr auto; align-items: center; gap: 2rem;
+  padding: 2.4rem 1.2rem; border-top: 1px solid rgba(16, 46, 80, .16);
+  color: var(--ox-blue); text-decoration: none; transition: background .4s ease;
+}
+.ox-wel__tasks li:last-child .ox-wel__task { border-bottom: 1px solid rgba(16, 46, 80, .16); }
+.ox-wel__task:hover, .ox-wel__task:focus-visible { background: #fff; }
+.ox-wel__task-num { font-family: var(--font-subtitle); font-style: italic; font-size: 2.2rem; color: var(--ox-orange); }
+.ox-wel__task-body { display: flex; flex-direction: column; gap: .4rem; }
+.ox-wel__task-label { font-family: var(--font-subtitle); font-size: 2.6rem; line-height: 1.15; }
+.ox-wel__task-desc { font-size: 1.5rem; color: rgba(16, 46, 80, .65); }
+.ox-wel__task-go { font-size: 2.2rem; transition: transform .4s cubic-bezier(.2, .7, .2, 1); }
+.ox-wel__task:hover .ox-wel__task-go { transform: translateX(.6rem); color: var(--ox-orange); }
+
+/* step 3: member card */
+.ox-wel__card-wrap { perspective: 1400px; margin: 0 0 4rem; }
+.ox-wel__card {
+  position: relative; overflow: hidden;
+  width: min(100%, 60rem); aspect-ratio: 1200 / 750;
+  padding: clamp(2.4rem, 4vw, 4.4rem);
+  display: flex; flex-direction: column;
+  background: linear-gradient(135deg, #16395f 0%, var(--ox-blue) 100%);
+  color: var(--ox-beige);
+  box-shadow: 0 30px 60px -24px rgba(16, 46, 80, .55), 0 2px 6px rgba(16, 46, 80, .2);
+}
+.ox-wel__card::before { content: ''; position: absolute; inset: 1.8rem; border: 1px solid rgba(245, 196, 94, .55); pointer-events: none; }
+.ox-wel__card::after { /* one slow shine across the card */
+  content: ''; position: absolute; top: -50%; bottom: -50%; left: -60%; width: 40%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .14), rgba(255, 255, 255, 0));
+  transform: rotate(18deg) translateX(-100%); pointer-events: none;
+}
+.ox-wel.is-js [data-step='3'].is-active .ox-wel__card { animation: oxCardIn 1.4s cubic-bezier(.16, .84, .24, 1) .25s both; }
+.ox-wel.is-js [data-step='3'].is-active .ox-wel__card::after { animation: oxCardShine 2.2s ease 1.4s both; }
+@keyframes oxCardIn { from { opacity: 0; transform: rotateX(24deg) translateY(4rem) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes oxCardShine { to { transform: rotate(18deg) translateX(520%); } }
+.ox-wel__card-top { display: flex; align-items: center; gap: 1.2rem; }
+.ox-wel__card-logo { width: 3.2rem; height: auto; filter: brightness(0) invert(1); }
+.ox-wel__card-brand { font-family: var(--font-title); font-size: 1.15rem; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; }
+.ox-wel__card-kicker { margin: auto 0 .8rem; font-family: var(--font-title); font-size: 1.1rem; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: var(--ox-yellow); }
+.ox-wel__card-name { margin: 0 0 2rem; font-family: var(--font-subtitle); font-size: clamp(3rem, 4.4vw, 5rem); line-height: 1.05; }
+.ox-wel__card-foot { display: flex; justify-content: space-between; gap: 2rem; padding-top: 1.6rem; border-top: 1px solid rgba(247, 246, 239, .2); }
+.ox-wel__card-foot > span { display: flex; flex-direction: column; gap: .4rem; }
+.ox-wel__card-label { font-family: var(--font-title); font-size: 1rem; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; color: rgba(247, 246, 239, .6); }
+.ox-wel__card-value { font-family: var(--font-subtitle); font-style: italic; font-size: 2rem; }
+
+.ox-wel__chosen { margin: 0 0 4rem; }
+.ox-wel__chosen-title { margin: 0 0 1.4rem; font-family: var(--font-title); font-size: 1.15rem; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; color: rgba(16, 46, 80, .6); }
+.ox-wel__chosen-list { display: flex; flex-wrap: wrap; gap: 1rem; }
+.ox-wel__chosen-list img { width: 8.8rem; height: 8.8rem; object-fit: cover; box-shadow: 0 6px 16px -8px rgba(16, 46, 80, .4); }
+.ox-wel__final { display: flex; flex-wrap: wrap; align-items: center; gap: 2.4rem 3.2rem; }
+.ox-wel__download {
+  display: inline-flex; align-items: center; gap: 1rem; padding: 0 0 .4rem;
+  background: none; border: 0; border-bottom: 1px solid var(--ox-yellow); cursor: pointer;
+  font-family: var(--font-title); font-size: 1.25rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--ox-blue);
+}
+.ox-wel__download:hover, .ox-wel__download:focus-visible { color: var(--ox-orange); border-color: var(--ox-orange); }
+
+@media (max-width: 991.98px) {
+  .ox-wel__choices { grid-template-columns: 1fr; gap: 0; }
+  .ox-wel__choice { padding: 2.2rem 0; }
+  .ox-wel__choice:hover { transform: none; box-shadow: none; background: transparent; }
+  .ox-wel__picks { columns: 2; column-gap: 1rem; }
+  .ox-wel__picks li { margin-bottom: 1rem; }
+  .ox-wel__task { grid-template-columns: 3.6rem 1fr auto; gap: 1.4rem; padding: 2rem 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ox-wel.is-js .ox-wel__step.is-active > *, .ox-wel__card, .ox-wel__card::after { animation: none !important; }
+}

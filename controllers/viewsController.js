@@ -710,12 +710,43 @@ exports.getForgotPassword = (req, res) => {
 };
 
 
-// Vista de bienvenida (primera vez)
-exports.getWelcome = (req, res) => {
+// Vista de bienvenida (primera vez): pregunta de intención, elegir obras que
+// gustan (favoritos + seguir artistas) o lista para artistas, y tarjeta de miembro.
+exports.getWelcome = catchAsync(async (req, res) => {
+  const user = res.locals.currentUser; // ruta protegida con ensureLoggedInView
+
+  // Obras para elegir: aprobadas, con imagen y de artistas; mezcladas para variedad
+  let picks = await Artwork.find({ status: 'approved', deletedAt: null, imageUrl: { $exists: true, $ne: '' } })
+    .select('_id title slug imageUrl artist')
+    .sort({ createdAt: -1 })
+    .limit(24)
+    .populate({ path: 'artist', select: 'name' })
+    .lean();
+  picks = picks.filter((a) => a.artist && a.artist.name);
+  for (let i = picks.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [picks[i], picks[j]] = [picks[j], picks[i]];
+  }
+  picks = picks.slice(0, 12);
+
+  // Número de miembro: posición de la cuenta por fecha de creación
+  let memberNumber = null;
+  let memberSince = null;
+  const account = user ? await User.findById(user.id).select('createdAt').lean() : null;
+  if (account && account.createdAt) {
+    memberNumber = await User.countDocuments({ createdAt: { $lte: account.createdAt } });
+    memberSince = new Date(account.createdAt);
+  }
+
   res.status(200).render('public/auth/welcome', {
     title: 'Bienvenido · Galería del Ox',
+    hideFooter: true,
+    picks,
+    memberNumber,
+    memberSince,
+    isArtist: hasRole(user, 'artist')
   });
-};
+});
 
 
 
