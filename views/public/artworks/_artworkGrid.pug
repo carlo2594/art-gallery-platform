@@ -12,68 +12,66 @@ ul.artwork-grid(id=__gridId)
     - const src768 = isCld ? _url.replace('/upload/', '/upload/f_auto,q_auto,dpr_auto,w_768/') : _url
     - const src1200 = isCld ? _url.replace('/upload/', '/upload/f_auto,q_auto,dpr_auto,w_1200/') : _url
     - const srcsetFallback = isCld ? `${src480} 480w, ${src768} 768w, ${src1200} 1200w` : undefined
+    - const __status = { for_sale: 'En venta', reserved: 'Reservada', sold: 'Vendida', not_for_sale: 'Colección privada', on_loan: 'En préstamo' }
+    - const __year = (function (v) { try { var y = new Date(v).getFullYear(); return Number.isFinite(y) ? y : null; } catch (_) { return null; } })(a.completedAt)
+    - const __size = a.size || ((a.width_cm && a.height_cm) ? `${a.height_cm} × ${a.width_cm} cm` : '')
+    - const __artist = a.artist && a.artist.name ? a.artist.name : ''
     li
-      a(href=`/artworks/${a.slug || a._id}`)
-        span.artwork-grid__media
-          if hasMedia
-            img.artwork-grid__image(
-              src=a._media.src,
-              srcset=a._media.srcset,
-              sizes=a._media.sizes || _sizes,
-              alt=a.title,
-              loading='eager',
-              fetchpriority=(idx < eagerCount ? 'high' : 'auto'),
-              decoding='async',
-              width=a._media.width || a.imageWidth_px,
-              height=a._media.height || a.imageHeight_px,
-              data-fallback-src=a.imageUrl || null,
-              data-hide-on-error=(a.imageUrl ? null : 'true')
-            )
-          else
-            img.artwork-grid__image(
-              src=src480,
-              srcset=srcsetFallback,
-              sizes=_sizes,
-              alt=a.title,
-              loading='eager',
-              fetchpriority=(idx < eagerCount ? 'high' : 'auto'),
-              decoding='async',
-              width=a.imageWidth_px,
-              height=a.imageHeight_px,
-              data-fallback-src=a.imageUrl || null,
-              data-hide-on-error=(a.imageUrl ? null : 'true')
-            )
-        .artwork-grid__body.artwork-info-glass
-          .artwork-grid__content
-            .artwork-grid__info
-              if a.title
-                h3.artwork-grid__title= a.title
-              if a.artist && a.artist.name
-                .artwork-grid__artist= a.artist.name
-              .artwork-grid__details
-                if a.technique
-                  .artwork-grid__detail-item= a.technique
-                // Preferir size textual; si no, fallback a HxW
-                if a.size
-                  .artwork-grid__detail-item= a.size
-                else if a.width_cm && a.height_cm
-                  .artwork-grid__detail-item #{a.height_cm} x #{a.width_cm} cm
-                if a.completedAt
-                  - const __y = (function(v){ try { var d = new Date(v); var y = d.getFullYear(); return Number.isFinite(y) ? y : null; } catch(_) { return null; } })(a.completedAt)
-                  if __y
-                    .artwork-grid__detail-item= __y
-            .artwork-grid__stats
-              if a.price_cents && a.price_cents > 0
-                .artwork-grid__price
-                  | $#{(a.price_cents / 100).toLocaleString('en-US')} USD
-              if typeof a.availability === 'string'
-                - const __isForSale = a.availability === 'for_sale'
-                .artwork-grid__availability
-                  span.badge.rounded-pill(class=__isForSale ? 'text-bg-success' : 'text-bg-secondary')= __isForSale ? 'En venta' : 'No disponible'
-              .artwork-grid__meta
-                .artwork-grid__stat
-                  i.fas.fa-eye.me-1
-                  span= (typeof a.views === 'number' ? a.views.toLocaleString('en-US') : '—')
-                .artwork-grid__stat.ms-3
-                  i.fas.fa-heart.me-1
-                  span= (typeof a.favoritesCount === 'number' ? a.favoritesCount.toLocaleString('en-US') : '—')
+      //- Cuadro enmarcado (mismo componente que la home, variante fluida:
+      //- llena la columna y la altura sigue la proporción de la obra) + ficha.
+      a.ox-piece.ox-piece--fluid(href=`/artworks/${a.slug || a._id}`)
+        span.ox-piece__frame
+          span.ox-piece__mat
+            span.ox-piece__canvas.artwork-grid__media
+              if hasMedia
+                img.artwork-grid__image(
+                  src=a._media.src,
+                  srcset=a._media.srcset,
+                  sizes=a._media.sizes || _sizes,
+                  alt=a.title,
+                  loading='eager',
+                  fetchpriority=(idx < eagerCount ? 'high' : 'auto'),
+                  decoding='async',
+                  width=a._media.width || a.imageWidth_px,
+                  height=a._media.height || a.imageHeight_px,
+                  data-fallback-src=a.imageUrl || null,
+                  data-hide-on-error=(a.imageUrl ? null : 'true')
+                )
+              else
+                img.artwork-grid__image(
+                  src=src480,
+                  srcset=srcsetFallback,
+                  sizes=_sizes,
+                  alt=a.title,
+                  loading='eager',
+                  fetchpriority=(idx < eagerCount ? 'high' : 'auto'),
+                  decoding='async',
+                  width=a.imageWidth_px,
+                  height=a.imageHeight_px,
+                  data-fallback-src=a.imageUrl || null,
+                  data-hide-on-error=(a.imageUrl ? null : 'true')
+                )
+        span.ox-piece__caption
+          if a.title
+            span.ox-piece__title(translate='no')= a.title
+          span.ox-piece__meta
+            if __artist
+              span(translate='no')= __artist
+            if __artist && a.technique
+              | &nbsp;·&nbsp;
+            if a.technique
+              span= a.technique
+          if __size || __year
+            span.ox-piece__meta
+              if __size
+                span= __size
+              if __size && __year
+                | &nbsp;·&nbsp;
+              if __year
+                span= __year
+          if (a.price_cents && a.price_cents > 0) || __status[a.availability]
+            span.ox-piece__sale
+              if a.price_cents && a.price_cents > 0 && a.availability !== 'sold'
+                span.ox-piece__price $#{(a.price_cents / 100).toLocaleString('en-US')} USD
+              if __status[a.availability]
+                span.ox-piece__status(class=a.availability === 'for_sale' ? 'is-available' : '')= __status[a.availability]
