@@ -3111,17 +3111,6 @@ body.noscroll {
   white-space: pre-line;
 }
 
-/* Social links in artist detail hero */
-.artist-social-link,
-.artist-social-link i {
-  color: #fff !important;
-}
-.artist-social-link:hover,
-.artist-social-link:focus {
-  color: #fff !important;
-  text-decoration: underline;
-}
-
 .artwork-detail__info,
 .artwork-detail__info * {
   word-break: break-word;
