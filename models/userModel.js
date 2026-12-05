@@ -101,6 +101,9 @@ const userSchema = new mongoose.Schema({
 });
 
 userSchema.pre('validate', function (next) {
+  // `roles` es select:false. Si el documento se cargó sin '+roles', this.roles
+  // viene vacío aunque en la BD tenga roles; no debemos sobrescribirlos.
+  if (!this.isNew && !this.isSelected('roles')) return next();
   if (!Array.isArray(this.roles) || this.roles.length === 0) {
     this.roles = ['collector'];
   }
