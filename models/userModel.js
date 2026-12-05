@@ -100,13 +100,6 @@ const userSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now }
 });
 
-userSchema.pre('validate', function (next) {
-  if (!Array.isArray(this.roles) || this.roles.length === 0) {
-    this.roles = ['collector'];
-  }
-  next();
-});
-
 /* ---------- Índices optimizados para viewsController ---------- */
 // 1. Índice único para slug solo (para garantizar unicidad global)
 userSchema.index({ slug: 1 }, { unique: true, sparse: true });
